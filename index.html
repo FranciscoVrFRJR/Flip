@@ -10,9 +10,8 @@
   <link rel="apple-touch-icon" href="memorizei.ico" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-  
 
-<style>
+  <style>
     ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
     ::-webkit-scrollbar { width: 16px; height: 16px; }
     ::-webkit-scrollbar-track { background-color: #0b1324 !important; border-radius: 999px; }
@@ -58,11 +57,14 @@
       pointer-events: none;
     }
 
+    /* Mantém exatamente o layout, tamanho, cor e design originais de .neon-sign-board */
     .neon-sign-board {
+      position: relative;
       background: linear-gradient(180deg, #0b1638 0%, #050a1c 100%);
       border: 3px solid #00c4ff; border-radius: 16px; padding: 14px 28px; text-align: center;
       box-shadow: 0 0 22px rgba(0, 196, 255, 0.55), 0 0 48px rgba(255, 30, 122, 0.3), inset 0 0 18px rgba(0, 196, 255, 0.25);
       max-width: 95vw;
+      overflow: hidden;
     }
 
     .neon-title {
@@ -76,20 +78,121 @@
       font-family: 'Press Start 2P', monospace; font-size: 10px; letter-spacing: 1px;
     }
 
+    /* Efeito de LED / neon de boate falhando (open bar) apenas nas letras dentro de .neon-sign-board */
+    .neon-sign-board .club-led-flicker {
+      display: inline-block;
+      animation: clubLedMalfunction 5.2s infinite;
+    }
+
+    .neon-sign-board .neon-title .club-led-flicker {
+      animation: clubTitleNeonFault 4.4s infinite;
+    }
+
+    .neon-sign-board .neon-open-badge .club-led-flicker {
+      animation: clubBadgeStrobeFault 3.7s infinite;
+    }
+
+    @keyframes clubLedMalfunction {
+      0%, 17%, 19%, 52%, 53.5%, 55%, 83%, 84.2%, 100% {
+        opacity: 1;
+        filter: brightness(1);
+      }
+      17.4%, 18.2% {
+        opacity: 0.28;
+        filter: brightness(0.55);
+      }
+      53.8%, 54.4% {
+        opacity: 0.18;
+        filter: brightness(0.45);
+      }
+      83.5% {
+        opacity: 0.4;
+        filter: brightness(0.7);
+      }
+    }
+
+    @keyframes clubTitleNeonFault {
+      0%, 11%, 13.5%, 15%, 44%, 45.2%, 47.5%, 76%, 77.2%, 79%, 100% {
+        opacity: 1;
+        color: #ffffff;
+        text-shadow: 0 0 8px #00c4ff, 0 0 18px #0088ff, 0 0 32px #ff1e7a;
+      }
+      11.6% {
+        opacity: 0.22;
+        color: #bae6fd;
+        text-shadow: 0 0 3px #00c4ff;
+      }
+      12.4% {
+        opacity: 0.92;
+        color: #ffffff;
+        text-shadow: 0 0 14px #00c4ff, 0 0 26px #ff1e7a;
+      }
+      14.2% {
+        opacity: 0.14;
+        color: #7dd3fc;
+        text-shadow: none;
+      }
+      45.7% {
+        opacity: 0.18;
+        color: #e0f2fe;
+        text-shadow: 0 0 4px #0088ff;
+      }
+      46.5% {
+        opacity: 0.85;
+        color: #ffffff;
+        text-shadow: 0 0 12px #ff1e7a, 0 0 24px #00c4ff;
+      }
+      77.8% {
+        opacity: 0.12;
+        color: #93c5fd;
+        text-shadow: none;
+      }
+      78.4% {
+        opacity: 0.95;
+        color: #ffffff;
+        text-shadow: 0 0 10px #00c4ff, 0 0 22px #ff1e7a;
+      }
+    }
+
+    @keyframes clubBadgeStrobeFault {
+      0%, 23%, 24.5%, 26%, 61%, 62%, 63.8%, 65%, 89%, 100% {
+        opacity: 1;
+        color: #ffb703;
+        text-shadow: 0 0 6px rgba(255, 183, 3, 0.65);
+      }
+      23.6%, 25.1% {
+        opacity: 0.2;
+        color: #b45309;
+        text-shadow: none;
+      }
+      62.5% {
+        opacity: 0.15;
+        color: #92400e;
+        text-shadow: none;
+      }
+      63.2% {
+        opacity: 0.9;
+        color: #fde68a;
+        text-shadow: 0 0 10px #ff7b00;
+      }
+    }
+
     .storefront-row { display: flex; align-items: stretch; justify-content: center; gap: 20px; width: 100%; max-width: 960px; padding-top: 6px; }
 
     .side-window {
       display: flex; width: 152px; height: 410px; flex-shrink: 0;
       background: linear-gradient(180deg, #081433 0%, #030714 100%);
       border: 4px solid #1e293b; border-bottom: none; border-radius: 12px 12px 0 0;
-      padding: 10px; gap: 10px; flex-direction: column; justify-content: space-between; overflow: hidden;
+      padding: 8px; gap: 8px; flex-direction: column; justify-content: space-between; overflow: hidden;
     }
 
-    @media (min-width: 640px) { .side-window { width: 215px; height: 410px; padding: 12px; gap: 10px; } }
+    @media (min-width: 640px) { .side-window { width: 215px; height: 410px; padding: 10px; gap: 8px; } }
 
-    .retro-poster { flex: 1 1 0; min-height: 0; border: 2px solid rgba(0, 245, 212, 0.45); border-radius: 8px; padding: 8px 6px; background: linear-gradient(135deg, rgba(0, 85, 255, 0.25), rgba(230, 0, 126, 0.25)); text-align: center; }
+    .retro-poster { flex: 1 1 0; min-height: 0; border: 2px solid rgba(0, 245, 212, 0.45); border-radius: 8px; padding: 6px 5px; background: linear-gradient(135deg, rgba(0, 85, 255, 0.25), rgba(230, 0, 126, 0.25)); text-align: center; }
     .android-poster { cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
     .android-poster:hover { transform: translateY(-2px); border-color: rgba(74, 222, 128, 0.75); }
+    .qr-poster { cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .qr-poster:hover { transform: translateY(-2px); border-color: rgba(74, 222, 128, 0.75); }
 
     .door-frame {
       width: 260px; height: 410px; flex-shrink: 0;
@@ -182,15 +285,15 @@
   <div id="appViewport">
     <section id="entranceFacade" aria-label="Entrada da Casa de Jogos Memorizei">
       <header class="neon-sign-board">
-        <div class="font-tech font-bold text-xs tracking-[0.35em] text-cyan-300 uppercase mb-1">EST. 1985 • FLIPERAMA &amp; ARCADE</div>
-        <h1 class="neon-title">MEMORIZEI GAMES</h1>
-        <div class="neon-open-badge">★ ABERTO • FICHAS LIBERADAS ★</div>
+        <div class="font-tech font-bold text-xs tracking-[0.35em] text-cyan-300 uppercase mb-1"><span class="club-led-flicker">EST. 1985 • FLIPERAMA &amp; ARCADE</span></div>
+        <h1 class="neon-title"><span class="club-led-flicker">MEMORIZEI GAMES</span></h1>
+        <div class="neon-open-badge"><span class="club-led-flicker">★ ABERTO • FICHAS LIBERADAS ★</span></div>
       </header>
 
       <div class="storefront-row">
         <aside class="side-window" aria-hidden="true">
-          <div class="retro-poster flex flex-col items-center justify-center">
-            <img src="imagens/qrcode-pix.png" alt="QR Code PIX" class="w-20 h-20 sm:w-24 sm:h-24 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1" />
+          <div class="retro-poster qr-poster flex flex-col items-center justify-center">
+            <img src="imagens/qrcode-pix.png" alt="QR Code PIX" class="w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1" />
             <div class="font-tech font-bold text-[11px] sm:text-xs text-pink-300 leading-tight">❤️Faça uma doação via PIX❤️</div>
             <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">❤️Obrigado pelo carinho!❤️</div>
           </div>
@@ -234,13 +337,13 @@
         </div>
 
         <aside class="side-window" aria-hidden="true">
-          <div class="retro-poster flex flex-col items-center justify-center">
-            <img src="imagens/qrcode-btc.png" alt="QR Code Bitcoin" class="w-20 h-20 sm:w-24 sm:h-24 object-contain bg-white p-1 rounded-md border border-amber-300 mb-1" />
+          <div class="retro-poster qr-poster flex flex-col items-center justify-center">
+            <img src="imagens/qrcode-btc.png" alt="QR Code Bitcoin" class="w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-amber-300 mb-1" />
             <div class="font-tech font-bold text-[11px] sm:text-xs text-amber-200 leading-tight">₿❤️Aceito Bitcoin❤️₿</div>
             <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">Obrigado pela força.</div>
           </div>
-          <div class="retro-poster flex flex-col items-center justify-center">
-            <img src="imagens/qrcode-ln.jpg" alt="QR Code Lightning Network" class="w-20 h-20 sm:w-24 sm:h-24 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1" />
+          <div class="retro-poster qr-poster flex flex-col items-center justify-center">
+            <img src="imagens/qrcode-ln.jpg" alt="QR Code Lightning Network" class="w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1" />
             <div class="font-tech font-bold text-[11px] sm:text-xs text-amber-300 leading-tight">⚡Aceito BTC na LN.⚡</div>
             <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">⚡Lightning Network⚡</div>
           </div>
