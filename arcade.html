@@ -1814,12 +1814,12 @@
   <div class="door-panel right"></div>
 </div>
 
-<div class="fixed top-4 right-4 z-50 flex items-center gap-1.5 px-2.5 py-2 rounded-full bg-slate-950/90 border-2 border-cyan-400 text-amber-300 shadow-lg">
+<div class="fixed top-[clamp(8px,1.2vw,36px)] right-[clamp(8px,1.2vw,36px)] z-50 flex items-center gap-[clamp(4px,0.5vw,16px)] px-[clamp(8px,0.9vw,28px)] py-[clamp(6px,0.65vw,20px)] rounded-full bg-slate-950/90 border-[clamp(1.5px,0.16vw,4px)] border-cyan-400 text-amber-300 shadow-lg">
     <button
       type="button"
       id="prevMusicBtn"
       onclick="requestParentPrevMusic()"
-      class="px-2 py-1 rounded-full hover:bg-cyan-500/20 hover:text-cyan-200 transition cursor-pointer text-sm leading-none"
+      class="px-[clamp(6px,0.6vw,18px)] py-[clamp(3px,0.35vw,10px)] rounded-full hover:bg-cyan-500/20 hover:text-cyan-200 transition cursor-pointer text-[clamp(12px,1.1vw,32px)] leading-none"
       title="Música anterior"
       aria-label="Música anterior"
     >
@@ -1830,18 +1830,18 @@
       type="button"
       id="musicToggleBtn"
       onclick="requestParentToggleMusic()"
-      class="px-2.5 py-1 rounded-full hover:bg-amber-400/20 transition-all duration-300 flex items-center justify-center cursor-pointer"
+      class="px-[clamp(8px,0.8vw,24px)] py-[clamp(3px,0.35vw,10px)] rounded-full hover:bg-amber-400/20 transition-all duration-300 flex items-center justify-center cursor-pointer"
       title="Play ou Pause na música de fundo"
       aria-label="Play ou Pause na música de fundo"
     >
-      <span id="musicIcon" class="text-base leading-none">▶️</span>
+      <span id="musicIcon" class="text-[clamp(14px,1.3vw,38px)] leading-none">▶️</span>
     </button>
 
     <button
       type="button"
       id="nextMusicBtn"
       onclick="requestParentNextMusic()"
-      class="px-2 py-1 rounded-full hover:bg-cyan-500/20 hover:text-cyan-200 transition cursor-pointer text-sm leading-none"
+      class="px-[clamp(6px,0.6vw,18px)] py-[clamp(3px,0.35vw,10px)] rounded-full hover:bg-cyan-500/20 hover:text-cyan-200 transition cursor-pointer text-[clamp(12px,1.1vw,32px)] leading-none"
       title="Próxima música"
       aria-label="Próxima música"
     >
