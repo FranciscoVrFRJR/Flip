@@ -10,12 +10,12 @@
   "theme_color": "#040d2b",
   "icons": [
     {
-      "src": "imagens/memorizei.png",
+      "src": "imagens/IconeAndroid.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "imagens/memorizei.png",
+      "src": "imagens/IconeAndroid.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
