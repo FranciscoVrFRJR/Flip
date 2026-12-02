@@ -3263,7 +3263,7 @@ function syncArcadeMobileLandscape() {
       fitArcadeStageToViewport();
     });
     syncArcadeMobileLandscape();
-    applyArcadeScaleAbove1366();
+    applyArcadeScale1366Baseline();
 
   function requestParentToggleMusic() {
     if (window.parent && window.parent !== window) {
@@ -3300,26 +3300,28 @@ function syncArcadeMobileLandscape() {
     }
   }
 
-function applyArcadeScaleAbove1366() {
+function applyArcadeScale1366Baseline() {
       const isPortrait = window.innerHeight > window.innerWidth;
       const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
       const isForcedMobile = document.documentElement.classList.contains('force-landscape-mobile');
       const root = document.documentElement;
 
-      if (!isPortrait && !isForcedMobile && !(isTouch && window.innerWidth <= 1100) && (window.innerWidth > 1366 || window.innerHeight > 768)) {
-        const scale = Math.max(1, Math.min(window.innerWidth / 1366, window.innerHeight / 768, 3.2));
+      // Mantém o mesmo layout e proporção do 1366x768 tanto acima (>1366x768) quanto abaixo (<1366x768),
+      // exceto quando forçado o modo mobile retrato / touch pequeno.
+      if (!isPortrait && !isForcedMobile && !(isTouch && window.innerWidth <= 900)) {
+        const scale = Math.max(0.35, Math.min(window.innerWidth / 1366, window.innerHeight / 768, 3.2));
         root.style.setProperty('--arcade-scale-1366', scale.toFixed(4));
-        root.classList.add('scale-above-1366');
+        root.classList.add('scale-baseline-1366');
         document.body.style.zoom = scale.toFixed(4);
       } else {
-        root.classList.remove('scale-above-1366');
+        root.classList.remove('scale-baseline-1366');
         root.style.removeProperty('--arcade-scale-1366');
         document.body.style.zoom = '';
       }
     }
 
 function fitArcadeStageToViewport() {
-      applyArcadeScaleAbove1366();
+      applyArcadeScale1366Baseline();
 
       const stage = document.querySelector('.arcade-stage');
       if (!stage) return;
