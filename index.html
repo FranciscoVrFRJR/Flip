@@ -299,62 +299,99 @@
     }
 
     /* =====================================================================
-       AJUSTE EXCLUSIVO PARA TELAS GRANDES (>= 1024x768: HD, FULL HD, 4K)
-       Celulares e telas menores mantêm exatamente o layout original acima.
+       AJUSTE PARA RESOLUÇÕES >= 1024px de largura e >= 580px de altura
+       (cobrindo 1024x768, 1280x800 e 1366x768), mantendo .neon-sign-board
+       próximo à porta em vez de afastar com espaço excessivo.
     ===================================================================== */
-    @media (min-width: 1024px) and (min-height: 768px) {
-      html, body {
+    @media (min-width: 1024px) and (min-height: 580px) {
+      html:not(.force-landscape-mobile),
+      html:not(.force-landscape-mobile) body {
         overflow: hidden;
       }
 
-      #appViewport {
+      html:not(.force-landscape-mobile) #appViewport {
         height: 100dvh;
         min-height: 100dvh;
         overflow: hidden;
       }
 
-      #entranceFacade {
+      html:not(.force-landscape-mobile) #entranceFacade {
         position: fixed;
         inset: 0;
         width: 100%;
         height: 100dvh;
         min-height: 100dvh;
-        gap: 12px;
-        padding: clamp(16px, 3vh, 32px) 16px 0;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 12px 16px 0;
         transform-origin: 50% 55%;
         overflow: hidden;
       }
 
-      .neon-sign-board {
+      html:not(.force-landscape-mobile) .neon-sign-board {
         flex-shrink: 0;
+        padding: 10px 24px;
       }
 
-      .storefront-row {
+      html:not(.force-landscape-mobile) .neon-title {
+        font-size: clamp(1.35rem, 3.2vw, 2.7rem);
+      }
+
+      html:not(.force-landscape-mobile) .neon-open-badge {
+        margin-top: 6px;
+        padding: 4px 12px;
+        font-size: 9px;
+      }
+
+      html:not(.force-landscape-mobile) .storefront-row {
         align-items: flex-end;
-        gap: clamp(20px, 2.5vw, 34px);
+        justify-content: center;
+        gap: 24px;
+        width: 100%;
         max-width: 1200px;
-        flex: 1 1 auto;
+        flex: 0 1 auto;
         min-height: 0;
-        padding-top: 8px;
+        padding-top: 4px;
       }
 
-      .side-window {
+      html:not(.force-landscape-mobile) .side-window {
         width: clamp(215px, 18vw, 270px);
-        height: clamp(410px, 64vh, 660px);
-        max-height: 100%;
-        padding: clamp(10px, 1.2vh, 14px);
-        gap: clamp(8px, 1.2vh, 14px);
+        height: min(560px, calc(100dvh - 185px));
+        max-height: 560px;
+        padding: 10px;
+        gap: 10px;
       }
 
-      .door-frame {
-        width: clamp(290px, 24vw, 380px);
-        height: clamp(410px, 64vh, 660px);
-        max-height: 100%;
+      html:not(.force-landscape-mobile) .side-window .qr-copy-img {
+        width: clamp(64px, 10.5vh, 112px);
+        height: clamp(64px, 10.5vh, 112px);
       }
 
-      .sidewalk-floor {
+      html:not(.force-landscape-mobile) .door-frame {
+        width: clamp(280px, 24vw, 380px);
+        height: min(560px, calc(100dvh - 185px));
+        max-height: 560px;
+      }
+
+      html:not(.force-landscape-mobile) .sidewalk-floor {
         flex-shrink: 0;
+        height: 32px;
       }
+    }
+
+    /* =====================================================================
+       ESCALA UNIFORME BASE 1366x768 (ACIMA E ABAIXO DE 1366x768):
+       Aplica o fator de escala calculado via JS (--ui-scale-1366) para
+       manter o mesmo layout e proporção visual de 1366x768 tanto em
+       resoluções maiores quanto em resoluções menores em paisagem/desktop.
+    ===================================================================== */
+    html.scale-baseline-1366:not(.force-landscape-mobile) #entranceFacade {
+      --s: var(--ui-scale-1366, 1);
+    }
+    html.scale-baseline-1366:not(.force-landscape-mobile) .neon-sign-board,
+    html.scale-baseline-1366:not(.force-landscape-mobile) .storefront-row,
+    html.scale-baseline-1366:not(.force-landscape-mobile) .sidewalk-floor {
+      zoom: var(--ui-scale-1366, 1);
     }
 
     /* Mantém o arcade.html totalmente oculto atrás da fachada até a porta terminar de abrir */
@@ -384,7 +421,7 @@
 
   <div id="portraitNoticeBanner" role="status" aria-live="polite">
     <span>📱↔️</span>
-    <span>Celular na vertical detectado — modo horizontal ativo (role ou gire o aparelho).</span>
+    <span>Tela na vertical detectada — modo horizontal ativo (role ou gire o aparelho).</span>
     <button type="button" onclick="this.parentElement.style.display='none'" class="ml-1 text-cyan-300 hover:text-white font-bold cursor-pointer" aria-label="Fechar aviso">✕</button>
   </div>
 
@@ -491,7 +528,7 @@
     </section>
 
     <div id="arcadeFrameWrapper">
-      <iframe id="arcadeIframe" src="arcade.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad" onload="sendMusicStateToArcade(); if (hasEntered) sendPlayArcadeEntranceCrt();"></iframe>
+      <iframe id="arcadeIframe" src="arcade-v2.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad" onload="sendMusicStateToArcade(); if (hasEntered) sendPlayArcadeEntranceCrt();"></iframe>
     </div>
   </div>
 
@@ -596,10 +633,29 @@
       showCopyToast('📲 Baixando Memorizei Games.apk...');
     }
 
+    function sync1366BaselineScale() {
+      const root = document.documentElement;
+      const isForcedMobile = root.classList.contains('force-landscape-mobile');
+      const isTouchSmall = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && window.innerWidth <= 900;
+      // Base de referência: 1366x768, aplicada tanto acima quanto abaixo de 1366x768
+      if (!isForcedMobile && !isTouchSmall) {
+        const scaleW = window.innerWidth / 1366;
+        const scaleH = window.innerHeight / 768;
+        const scale = Math.min(scaleW, scaleH);
+        const clampedScale = Math.max(0.35, Math.min(scale, 3.2));
+        root.style.setProperty('--ui-scale-1366', clampedScale.toFixed(4));
+        root.classList.add('scale-baseline-1366');
+      } else {
+        root.classList.remove('scale-baseline-1366');
+        root.style.removeProperty('--ui-scale-1366');
+      }
+    }
+
     function syncMobileLandscape() {
-      const isMobileDevice = window.matchMedia('(max-width: 900px)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+      const isTouchOrMobile = window.matchMedia('(max-width: 1100px)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
       const isPortrait = window.innerHeight > window.innerWidth;
-      document.documentElement.classList.toggle('force-landscape-mobile', isMobileDevice && isPortrait);
+      document.documentElement.classList.toggle('force-landscape-mobile', isTouchOrMobile && isPortrait);
+      sync1366BaselineScale();
     }
 
     window.addEventListener('resize', syncMobileLandscape);
