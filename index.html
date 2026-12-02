@@ -26,17 +26,17 @@
     ::-webkit-scrollbar-thumb:horizontal { background-image: linear-gradient(90deg, #00b8ff 0%, #0055ff 26%, #7a2cff 54%, #ff1e7a 78%, #ff7b00 100%) !important; border-radius: 999px; border: 3px solid #0b1324 !important; }
 
     * { box-sizing: border-box; user-select: none; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #040814; color: #fff; font-family: 'Montserrat', sans-serif; overflow-x: hidden; overflow-y: auto; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background-color: #040814; color: #fff; font-family: 'Montserrat', sans-serif; overflow: hidden; }
     .font-pixel { font-family: 'Press Start 2P', monospace; }
     .font-tech { font-family: 'Rajdhani', sans-serif; }
 
-    #appViewport { position: relative; width: 100%; min-height: 100dvh; background-color: #040814; overflow-x: hidden; overflow-y: auto; }
+    #appViewport { position: relative; width: 100%; height: 100dvh; background-color: #040814; overflow: hidden; }
 
     html.force-landscape-mobile body { overflow: hidden; }
     html.force-landscape-mobile #appViewport {
       position: fixed; top: 50%; left: 50%; width: calc(100dvh + 24px); height: calc(100dvw + 24px); min-height: unset;
       transform: translate(-50%, -50%) rotate(90deg); transform-origin: center center;
-      overflow-y: auto; overflow-x: hidden;
+      overflow: hidden;
     }
 
     #portraitNoticeBanner {
@@ -76,14 +76,14 @@
     }
 
     #entranceFacade {
-      position: relative; width: 100%; min-height: 100%; flex: 1 0 auto; z-index: 50;
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 20px;
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: 50;
+      display: flex; align-items: center; justify-content: center;
       background:
         radial-gradient(circle at 50% 25%, rgba(0, 196, 255, 0.16), transparent 55%),
         radial-gradient(circle at 20% 80%, rgba(255, 30, 122, 0.14), transparent 50%),
         repeating-linear-gradient(0deg, #090f24 0px, #090f24 28px, #040814 28px, #040814 31px);
-      padding: 20px 16px 0;
-      transform-origin: 50% 50%;
+      overflow: hidden;
+      transform-origin: 50% 55%;
     }
 
     #entranceFacade.entering-arcade {
@@ -93,17 +93,41 @@
       pointer-events: none;
     }
 
+    /* Palco base exato 1280x720 escalado uniformemente para resoluções abaixo de 1280x720 e acima até 8K+ */
+    .facade-stage-1280 {
+      width: 1280px;
+      height: 720px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-top: 16px;
+      transform-origin: center center;
+      will-change: transform;
+    }
+
+    /* Mantém a placa neon-sign-board sempre fixada imediatamente acima da porta, sem nunca se separar */
+    .facade-building-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
     .neon-sign-board {
       position: relative;
+      z-index: 15;
+      margin-bottom: 12px;
       background: linear-gradient(180deg, #0b1638 0%, #050a1c 100%);
-      border: 3px solid #00c4ff; border-radius: 16px; padding: 14px 28px; text-align: center;
+      border: 3px solid #00c4ff; border-radius: 16px; padding: 14px 32px; text-align: center;
       box-shadow: 0 0 22px rgba(0, 196, 255, 0.55), 0 0 48px rgba(255, 30, 122, 0.3), inset 0 0 18px rgba(0, 196, 255, 0.25);
-      max-width: 95vw;
       overflow: hidden;
     }
 
     .neon-title {
-      font-weight: 900; font-size: clamp(1.5rem, 4vw, 2.7rem); letter-spacing: 2px; color: #ffffff;
+      font-weight: 900; font-size: 2.55rem; letter-spacing: 2px; color: #ffffff;
       text-shadow: 0 0 8px #00c4ff, 0 0 18px #0088ff, 0 0 32px #ff1e7a; line-height: 1.1;
     }
 
@@ -211,16 +235,14 @@
       }
     }
 
-    .storefront-row { display: flex; align-items: stretch; justify-content: center; gap: 20px; width: 100%; max-width: 960px; padding-top: 6px; }
+    .storefront-row { display: flex; align-items: flex-end; justify-content: center; gap: 24px; width: 100%; max-width: 960px; padding-top: 0; }
 
     .side-window {
-      display: flex; width: 152px; height: 410px; flex-shrink: 0;
+      display: flex; width: 225px; height: 465px; flex-shrink: 0;
       background: linear-gradient(180deg, #081433 0%, #030714 100%);
       border: 4px solid #1e293b; border-bottom: none; border-radius: 12px 12px 0 0;
-      padding: 8px; gap: 8px; flex-direction: column; justify-content: space-between; overflow: hidden;
+      padding: 10px; gap: 10px; flex-direction: column; justify-content: space-between; overflow: hidden;
     }
-
-    @media (min-width: 640px) { .side-window { width: 215px; height: 410px; padding: 10px; gap: 8px; } }
 
     .retro-poster { flex: 1 1 0; min-height: 0; border: 2px solid rgba(0, 245, 212, 0.45); border-radius: 8px; padding: 6px 5px; background: linear-gradient(135deg, rgba(0, 85, 255, 0.25), rgba(230, 0, 126, 0.25)); text-align: center; }
     .android-poster { cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
@@ -232,13 +254,11 @@
     .qr-copy-img:active { transform: scale(0.97); }
 
     .door-frame {
-      width: 260px; height: 410px; flex-shrink: 0;
+      width: 300px; height: 465px; flex-shrink: 0;
       background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border-top: 8px solid #334155; border-left: 8px solid #334155; border-right: 8px solid #334155;
       border-radius: 16px 16px 0 0; padding: 10px 10px 0; position: relative; cursor: pointer;
     }
-
-    @media (min-width: 640px) { .door-frame { width: 290px; } }
 
     .arcade-interior-glow {
       position: absolute; inset: 10px 10px 0 10px;
@@ -286,98 +306,17 @@
       background-size: 24px 24px; background-position: 0 0, 0 12px, 12px -12px, -12px 0;
       background-color: #090d1a; border-top: 3px solid #00c4ff;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .sidewalk-credit {
       position: relative; z-index: 2;
       font-family: 'Rajdhani', sans-serif; font-weight: 600;
-      font-size: clamp(11px, 1.4vw, 13px); letter-spacing: 0.08em;
+      font-size: 13px; letter-spacing: 0.08em;
       color: rgba(250, 204, 21, 0.58);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       pointer-events: none;
-    }
-
-    /* =====================================================================
-       AJUSTE PARA RESOLUÇÕES HD / XGA / WXGA (>= 1024px de largura e >= 580px
-       de altura útil da janela do navegador, cobrindo 1024x768, 1280x720,
-       1366x768 mesmo com barras de abas/endereços do navegador, até 4K).
-    ===================================================================== */
-    @media (min-width: 1024px) and (min-height: 580px) {
-      html:not(.force-landscape-mobile),
-      html:not(.force-landscape-mobile) body {
-        overflow: hidden;
-      }
-
-      html:not(.force-landscape-mobile) #appViewport {
-        height: 100dvh;
-        min-height: 100dvh;
-        overflow: hidden;
-      }
-
-      html:not(.force-landscape-mobile) #entranceFacade {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100dvh;
-        min-height: 100dvh;
-        gap: clamp(6px, 1.2vh, 14px);
-        padding: clamp(10px, 2vh, 28px) 16px 0;
-        transform-origin: 50% 55%;
-        overflow: hidden;
-      }
-
-
-
-      html:not(.force-landscape-mobile) .neon-sign-board {
-        flex-shrink: 0;
-        padding: clamp(8px, 1.4vh, 14px) clamp(18px, 2.5vw, 28px);
-      }
-
-      html:not(.force-landscape-mobile) .neon-title {
-        font-size: clamp(1.35rem, 3.2vw, 2.7rem);
-      }
-
-      html:not(.force-landscape-mobile) .neon-open-badge {
-        margin-top: clamp(4px, 0.8vh, 8px);
-        padding: 4px 12px;
-        font-size: clamp(8px, 1.1vh, 10px);
-      }
-
-      html:not(.force-landscape-mobile) .storefront-row {
-        align-items: flex-end;
-        justify-content: center;
-        gap: clamp(18px, 2.4vw, 34px);
-        width: 100%;
-        max-width: 1200px;
-        flex: 1 1 auto;
-        min-height: 0;
-        padding-top: 4px;
-      }
-
-      html:not(.force-landscape-mobile) .side-window {
-        width: clamp(215px, 18vw, 270px);
-        height: 100%;
-        max-height: 660px;
-        padding: clamp(6px, 1vh, 14px);
-        gap: clamp(6px, 1vh, 14px);
-      }
-
-      html:not(.force-landscape-mobile) .side-window .qr-copy-img {
-        width: clamp(64px, 10.5vh, 112px);
-        height: clamp(64px, 10.5vh, 112px);
-      }
-
-      html:not(.force-landscape-mobile) .door-frame {
-        width: clamp(280px, 24vw, 380px);
-        height: 100%;
-        max-height: 660px;
-      }
-
-      html:not(.force-landscape-mobile) .sidewalk-floor {
-        flex-shrink: 0;
-        height: clamp(28px, 4vh, 34px);
-      }
     }
 
     /* Mantém o arcade.html totalmente oculto atrás da fachada até a porta terminar de abrir */
@@ -422,95 +361,99 @@
 
   <div id="appViewport">
     <section id="entranceFacade" aria-label="Entrada da Casa de Jogos Memorizei">
-      <header class="neon-sign-board">
-        <div class="font-tech font-bold text-xs tracking-[0.35em] text-cyan-300 uppercase mb-1"><span class="club-led-flicker">EST. 1985 • FLIPERAMA &amp; ARCADE</span></div>
-        <h1 class="neon-title"><span class="club-led-flicker">MEMORIZEI GAMES</span></h1>
-        <div class="neon-open-badge"><span class="club-led-flicker">★ ABERTO • FICHAS LIBERADAS ★</span></div>
-      </header>
+      <div id="facadeStage1280" class="facade-stage-1280">
+        <div class="facade-building-unit">
+          <header class="neon-sign-board">
+            <div class="font-tech font-bold text-xs tracking-[0.35em] text-cyan-300 uppercase mb-1"><span class="club-led-flicker">EST. 1985 • FLIPERAMA &amp; ARCADE</span></div>
+            <h1 class="neon-title"><span class="club-led-flicker">MEMORIZEI GAMES</span></h1>
+            <div class="neon-open-badge"><span class="club-led-flicker">★ ABERTO • FICHAS LIBERADAS ★</span></div>
+          </header>
 
-      <div class="storefront-row">
-        <aside class="side-window" aria-hidden="true">
-          <div class="retro-poster qr-poster flex flex-col items-center justify-center">
-            <img
-              src="imagens/qrcode-pix.png"
-              alt="Clique para copiar chave PIX"
-              title="Clique para copiar a chave PIX"
-              onclick="copyCodeToClipboard(event, 'b3d5cfff-274a-440c-b020-7faa0850827f', 'PIX')"
-              class="qr-copy-img w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1"
-            />
-            <div class="font-tech font-bold text-[11px] sm:text-xs text-pink-300 leading-tight">❖Faça uma doação via PIX❖</div>
-            <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">❤️Clique para copiar❤️</div>
-          </div>
-          <div id="androidDownloadPoster" class="retro-poster android-poster flex flex-col items-center justify-center" data-apk-url="Memorizei Games.apk" onclick="handleAndroidAppClick(event)">
-            <img src="imagens/Android.png" alt="Ícone Android" class="w-9 h-9 sm:w-10 sm:h-10 object-contain mx-auto mb-1" />
-            <div class="font-tech font-bold text-[11px] sm:text-xs text-emerald-300 leading-tight">Faça download do meu app!📱</div>
-            <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">O App é simplesmente esse site, porém adaptado para o Android.</div>
-          </div>
-        </aside>
+          <div class="storefront-row">
+            <aside class="side-window" aria-hidden="true">
+              <div class="retro-poster qr-poster flex flex-col items-center justify-center">
+                <img
+                  src="imagens/qrcode-pix.png"
+                  alt="Clique para copiar chave PIX"
+                  title="Clique para copiar a chave PIX"
+                  onclick="copyCodeToClipboard(event, 'b3d5cfff-274a-440c-b020-7faa0850827f', 'PIX')"
+                  class="qr-copy-img w-28 h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1"
+                />
+                <div class="font-tech font-bold text-xs text-pink-300 leading-tight">❖Faça uma doação via PIX❖</div>
+                <div class="font-tech text-xs text-cyan-200 leading-tight mt-0.5">❤️Clique para copiar❤️</div>
+              </div>
+              <div id="androidDownloadPoster" class="retro-poster android-poster flex flex-col items-center justify-center" data-apk-url="Memorizei Games.apk" onclick="handleAndroidAppClick(event)">
+                <img src="imagens/Android.png" alt="Ícone Android" class="w-10 h-10 object-contain mx-auto mb-1" />
+                <div class="font-tech font-bold text-xs text-emerald-300 leading-tight">Faça download do meu app!📱</div>
+                <div class="font-tech text-xs text-cyan-200 leading-tight mt-0.5">O App é simplesmente esse site, porém adaptado para o Android.</div>
+              </div>
+            </aside>
 
-        <div id="arcadeDoor" class="door-frame" role="button" tabindex="0" onclick="enterArcadeHouse()" onkeydown="if(event.key==='Enter'||event.key===' ') enterArcadeHouse()" title="Clique para abrir a porta e entrar na casa de jogos">
-          <div class="arcade-interior-glow">
-            <img
-              src="imagens/Designer.png"
-              alt="Fliperama Memorizei Games"
-              class="w-24 h-36 sm:w-28 sm:h-44 object-contain rounded-lg shadow-lg mb-2"
-            />
-            <div class="font-pixel text-[10px] text-white leading-relaxed">BEM-VINDO!</div>
-            <div class="font-tech font-bold text-sm text-cyan-200 mt-1">ENTRANDO NO SALÃO...</div>
-          </div>
+            <div id="arcadeDoor" class="door-frame" role="button" tabindex="0" onclick="enterArcadeHouse()" onkeydown="if(event.key==='Enter'||event.key===' ') enterArcadeHouse()" title="Clique para abrir a porta e entrar na casa de jogos">
+              <div class="arcade-interior-glow">
+                <img
+                  src="imagens/Designer.png"
+                  alt="Fliperama Memorizei Games"
+                  class="w-28 h-44 object-contain rounded-lg shadow-lg mb-2"
+                />
+                <div class="font-pixel text-[10px] text-white leading-relaxed">BEM-VINDO!</div>
+                <div class="font-tech font-bold text-sm text-cyan-200 mt-1">ENTRANDO NO SALÃO...</div>
+              </div>
 
-          <div class="door-leaf left">
-            <div class="door-glass">
-              <span class="font-pixel text-[8px] text-cyan-300 leading-relaxed">ARCADE</span>
-              <span class="text-2xl my-1">🎮</span>
-              <span class="font-tech font-bold text-[11px] text-white tracking-widest">8-BITS</span>
+              <div class="door-leaf left">
+                <div class="door-glass">
+                  <span class="font-pixel text-[8px] text-cyan-300 leading-relaxed">ARCADE</span>
+                  <span class="text-2xl my-1">🎮</span>
+                  <span class="font-tech font-bold text-[11px] text-white tracking-widest">8-BITS</span>
+                </div>
+                <div class="self-end pr-1"><div class="door-handle"></div></div>
+                <div class="door-bottom-panel"></div>
+              </div>
+
+              <div class="door-leaf right">
+                <div class="door-glass">
+                  <span class="font-pixel text-[8px] text-amber-300 leading-relaxed">FLIPERAMA</span>
+                  <span class="text-2xl my-1">🕹️</span>
+                  <span class="font-tech font-bold text-[11px] text-white tracking-widest">16-BITS</span>
+                </div>
+                <div class="self-start pl-1"><div class="door-handle"></div></div>
+                <div class="door-bottom-panel"></div>
+              </div>
+
+              <div class="push-sign-wrap">
+                <div class="push-sign">▶ ENTRAR NA CASA</div>
+              </div>
             </div>
-            <div class="self-end pr-1"><div class="door-handle"></div></div>
-            <div class="door-bottom-panel"></div>
-          </div>
 
-          <div class="door-leaf right">
-            <div class="door-glass">
-              <span class="font-pixel text-[8px] text-amber-300 leading-relaxed">FLIPERAMA</span>
-              <span class="text-2xl my-1">🕹️</span>
-              <span class="font-tech font-bold text-[11px] text-white tracking-widest">16-BITS</span>
-            </div>
-            <div class="self-start pl-1"><div class="door-handle"></div></div>
-            <div class="door-bottom-panel"></div>
-          </div>
-
-          <div class="push-sign-wrap">
-            <div class="push-sign">▶ ENTRAR NA CASA</div>
+            <aside class="side-window" aria-hidden="true">
+              <div class="retro-poster qr-poster flex flex-col items-center justify-center">
+                <img
+                  src="imagens/qrcode-btc.png"
+                  alt="QR Code Bitcoin - Clique para copiar"
+                  title="Clique para copiar o endereço Bitcoin"
+                  onclick="copyCodeToClipboard(event, 'bc1qqsyg7e4587pg25qphj93c4pzrz2vtavs5cdp7f9ucvathm9g4jcq5kh923', 'Bitcoin')"
+                  class="qr-copy-img w-28 h-28 object-contain bg-white p-1 rounded-md border border-amber-300 mb-1"
+                />
+                <div class="font-tech font-bold text-xs text-amber-200 leading-tight">Aceito Bitcoin-clique e copie</div>
+                <div class="font-tech text-xs text-cyan-200 leading-tight mt-0.5">₿ Obrigado pelo força ₿</div>
+              </div>
+              <div class="retro-poster qr-poster flex flex-col items-center justify-center">
+                <img
+                  src="imagens/qrcode-ln.jpg"
+                  alt="QR Code Lightning Network - Clique para copiar"
+                  title="Clique para copiar a invoice Lightning Network"
+                  onclick="copyCodeToClipboard(event, 'LNBC1P4SMFK9PP5EVTWPK6VC3SV2NN2L7GRUQ5WKPFZSFXFS8NJZ3XXM3Q9AKEQ935QDQQCQZZGXQYZ5VQRZJQ2JVJHY8WN25PU8E66NSSNP2DRL2NJ30UM5U4WZAFGQENY8PKKHJAKX6MUHN2DK0YUQQQQRYQQQQTHQQPYRZJQFLQSHHRGTW70SYLVSVUNYQ793C206P2XDQ02EQ65YPPEYGGFQNSTKX6MUHN2DK0YUQQQQRYQQQQTHQQPYSP56DRLZYA6YFRNUXFYU05SWM5UWSMUGG0QG6DVWVKXQYS3VR6M5U2S9QRSGQ4C8Y53TN2MYCXMF36CW7K2WAH8XXSAP7W30YJULL3GQQX0TRATFHQ97DURE05LQMAT7XGU8TQ675VX7088A483HS5WT4TAR2TV7A5VCQ3VW9CL', 'Lightning Network')"
+                  class="qr-copy-img w-28 h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1"
+                />
+                <div class="font-tech font-bold text-xs text-amber-300 leading-tight">⚡Aceito BTC na LN.⚡</div>
+                <div class="font-tech text-xs text-cyan-200 leading-tight mt-0.5">⚡Lightning Network⚡</div>
+              </div>
+            </aside>
           </div>
         </div>
 
-        <aside class="side-window" aria-hidden="true">
-          <div class="retro-poster qr-poster flex flex-col items-center justify-center">
-            <img
-              src="imagens/qrcode-btc.png"
-              alt="QR Code Bitcoin - Clique para copiar"
-              title="Clique para copiar o endereço Bitcoin"
-              onclick="copyCodeToClipboard(event, 'bc1qqsyg7e4587pg25qphj93c4pzrz2vtavs5cdp7f9ucvathm9g4jcq5kh923', 'Bitcoin')"
-              class="qr-copy-img w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-amber-300 mb-1"
-            />
-            <div class="font-tech font-bold text-[11px] sm:text-xs text-amber-200 leading-tight">Aceito Bitcoin-clique e copie</div>
-            <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">₿ Obrigado pelo força ₿</div>
-          </div>
-          <div class="retro-poster qr-poster flex flex-col items-center justify-center">
-            <img
-              src="imagens/qrcode-ln.jpg"
-              alt="QR Code Lightning Network - Clique para copiar"
-              title="Clique para copiar a invoice Lightning Network"
-              onclick="copyCodeToClipboard(event, 'LNBC1P4SMFK9PP5EVTWPK6VC3SV2NN2L7GRUQ5WKPFZSFXFS8NJZ3XXM3Q9AKEQ935QDQQCQZZGXQYZ5VQRZJQ2JVJHY8WN25PU8E66NSSNP2DRL2NJ30UM5U4WZAFGQENY8PKKHJAKX6MUHN2DK0YUQQQQRYQQQQTHQQPYRZJQFLQSHHRGTW70SYLVSVUNYQ793C206P2XDQ02EQ65YPPEYGGFQNSTKX6MUHN2DK0YUQQQQRYQQQQTHQQPYSP56DRLZYA6YFRNUXFYU05SWM5UWSMUGG0QG6DVWVKXQYS3VR6M5U2S9QRSGQ4C8Y53TN2MYCXMF36CW7K2WAH8XXSAP7W30YJULL3GQQX0TRATFHQ97DURE05LQMAT7XGU8TQ675VX7088A483HS5WT4TAR2TV7A5VCQ3VW9CL', 'Lightning Network')"
-              class="qr-copy-img w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1"
-            />
-            <div class="font-tech font-bold text-[11px] sm:text-xs text-amber-300 leading-tight">⚡Aceito BTC na LN.⚡</div>
-            <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">⚡Lightning Network⚡</div>
-          </div>
-        </aside>
+        <div class="sidewalk-floor"><span class="sidewalk-credit">Site desenvolvido por: Francisco Virgilio Fortes Junior</span></div>
       </div>
-
-      <div class="sidewalk-floor"><span class="sidewalk-credit">Site desenvolvido por: Francisco Virgilio Fortes Junior</span></div>
     </section>
 
     <div id="arcadeFrameWrapper">
@@ -581,22 +524,22 @@
       }
     }
 
- const MUSIC_PLAYLIST = [
-  { label: 'M',   src: 'MUSICA/M.mp3' },
-  { label: 'M2',  src: 'MUSICA/M2.mp3' },
-  { label: 'M3',  src: 'MUSICA/M3.mp3' },
-  { label: 'M4',  src: 'MUSICA/M4.mp3' },
-  { label: 'M5',  src: 'MUSICA/M5.mp3' },
-  { label: 'M6',  src: 'MUSICA/M6.mp3' },
-  { label: 'M7',  src: 'MUSICA/M7.mp3' },
-  { label: 'M8',  src: 'MUSICA/M8.mp3' },
-  { label: 'M9',  src: 'MUSICA/M9.mp3' },
-  { label: 'M10', src: 'MUSICA/M10.mp3' },
-  { label: 'M11', src: 'MUSICA/M11.mp3' },
-  { label: 'M12', src: 'MUSICA/M12.mp3' },
-  { label: 'M13', src: 'MUSICA/M13.mp3' },
-  { label: 'M14', src: 'MUSICA/M14.mp3' }
-];
+    const MUSIC_PLAYLIST = [
+      { label: 'M',   src: 'MUSICA/M.mp3' },
+      { label: 'M2',  src: 'MUSICA/M2.mp3' },
+      { label: 'M3',  src: 'MUSICA/M3.mp3' },
+      { label: 'M4',  src: 'MUSICA/M4.mp3' },
+      { label: 'M5',  src: 'MUSICA/M5.mp3' },
+      { label: 'M6',  src: 'MUSICA/M6.mp3' },
+      { label: 'M7',  src: 'MUSICA/M7.mp3' },
+      { label: 'M8',  src: 'MUSICA/M8.mp3' },
+      { label: 'M9',  src: 'MUSICA/M9.mp3' },
+      { label: 'M10', src: 'MUSICA/M10.mp3' },
+      { label: 'M11', src: 'MUSICA/M11.mp3' },
+      { label: 'M12', src: 'MUSICA/M12.mp3' },
+      { label: 'M13', src: 'MUSICA/M13.mp3' },
+      { label: 'M14', src: 'MUSICA/M14.mp3' }
+    ];
 
     let mode = 'intro';
     let playlistIndex = 0;
@@ -625,9 +568,31 @@
       document.documentElement.classList.toggle('force-landscape-mobile', isTouchOrMobile && isPortrait);
     }
 
-    window.addEventListener('resize', syncMobileLandscape);
-    window.addEventListener('orientationchange', syncMobileLandscape);
+    function fitFacadeTo1280x720() {
+      const stage = document.getElementById('facadeStage1280');
+      if (!stage) return;
+
+      const isRotatedMobile = document.documentElement.classList.contains('force-landscape-mobile');
+      const vw = isRotatedMobile ? window.innerHeight : window.innerWidth;
+      const vh = isRotatedMobile ? window.innerWidth : window.innerHeight;
+
+      const scaleX = vw / 1280;
+      const scaleY = vh / 720;
+      const scale = Math.min(scaleX, scaleY);
+
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    window.addEventListener('resize', () => {
+      syncMobileLandscape();
+      fitFacadeTo1280x720();
+    });
+    window.addEventListener('orientationchange', () => {
+      syncMobileLandscape();
+      fitFacadeTo1280x720();
+    });
     syncMobileLandscape();
+    fitFacadeTo1280x720();
 
     function pickRandomShuffleIndex(excludeIndex = -1) {
       const candidateIndices = [];
@@ -781,6 +746,7 @@
       facade.style.removeProperty('opacity');
       facade.style.removeProperty('transform');
       facade.classList.remove('entering-arcade');
+      fitFacadeTo1280x720();
       void facade.offsetWidth;
 
       // 1º: Abre apenas as portas (arcade.html continua totalmente oculto)
@@ -839,6 +805,7 @@
           facade.classList.remove('entering-arcade');
           facade.style.opacity = '0';
           facade.style.transform = 'scale(1)';
+          fitFacadeTo1280x720();
           void facade.offsetWidth;
 
           facade.style.transition = `opacity ${fadeMs}ms ease-in-out`;
@@ -856,6 +823,7 @@
           facade.style.display = 'flex';
           facade.style.opacity = '1';
           facade.style.transform = 'scale(1)';
+          fitFacadeTo1280x720();
           void facade.offsetWidth;
           facade.style.removeProperty('transition');
           facade.style.removeProperty('opacity');
@@ -890,6 +858,7 @@
           facade.classList.remove('entering-arcade');
           facade.style.opacity = '1';
           facade.style.transform = 'scale(1)';
+          fitFacadeTo1280x720();
           void facade.offsetWidth;
           facade.style.removeProperty('transition');
           facade.style.removeProperty('opacity');

@@ -97,11 +97,15 @@
       user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
-      padding: 14px;
-      min-height: 100vh;
-      min-width: 100%;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
       background-color: var(--memo-navy-deep);
       background-image:
         radial-gradient(circle at 50% 25%, rgba(0, 196, 255, 0.18), transparent 50%),
@@ -113,12 +117,23 @@
       color: #f8fafc;
       font-family: 'Montserrat', sans-serif;
       display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Palco base travado em 1280x720 e escalado proporcionalmente para qualquer resolução (mobile até 8K+) */
+    #arcadeViewport1280 {
+      width: 1280px;
+      height: 720px;
+      flex-shrink: 0;
+      padding: 12px 24px 10px;
+      display: flex;
       flex-direction: column;
-      align-items: flex-start;
+      align-items: center;
       justify-content: flex-start;
-      padding-top: 18px;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      transform-origin: center center;
+      will-change: transform;
+      position: relative;
     }
 
     .font-brand {
@@ -140,11 +155,11 @@
       flex-direction: row;
       flex-wrap: nowrap;
       align-items: flex-start;
-      justify-content: flex-start;
-      gap: 20px;
+      justify-content: center;
+      gap: 24px;
       width: max-content;
-      margin: 8px auto 0;
-      transform-origin: top left;
+      margin: 2px auto 0;
+      transform-origin: center center;
     }
 
 
@@ -1834,8 +1849,8 @@
     </button>
   </div>
 
-
-  <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
+  <div id="arcadeViewport1280">
+  <div class="w-full max-w-5xl flex items-center justify-between mb-2 px-2">
     <div class="flex items-center gap-2.5">
       <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
       <span class="font-brand font-extrabold text-xs tracking-wider text-white">
@@ -2068,6 +2083,7 @@
     </aside>
 
   </main>
+  </div>
 
   <div class="emulator-fullscreen-modal" id="emulatorModal" role="dialog" aria-modal="true">
     <div class="emulator-topbar">
@@ -3204,7 +3220,7 @@
       resetScreensaverTimer();
     }
 
-        window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', () => {
       renderPlatforms();
       renderGames();
       initFloatingLogoInteractions();
@@ -3216,29 +3232,29 @@
       bindScreensaverListeners();
     });
 
-  window.addEventListener('message', (event) => {
-    const data = event.data;
-    if (!data || typeof data !== 'object') return;
-    if (data.type === 'ARCADE_MUSIC_STATE') {
-      bgMusicPlaying = Boolean(data.playing);
-      applyParentMusicState(Boolean(data.playing), data.trackLabel || '');
-    } else if (
-      data.type === 'ENTRAR_NA_CASA' ||
-      data.type === 'ENTER_HOUSE' ||
-      data.type === 'PLAY_ARCADE_ENTRANCE_CRT'
-    ) {
-      startBackgroundMusicOnEnterHouse();
-      triggerCrtEntranceEffect();
-      requestAnimationFrame(() => {
-        playSideMenusSlideIn();
-      });
-    } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
-      bgMusicPlaying = false;
-      applyParentMusicState(false, data.trackLabel || '');
-    }
-  });
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'ARCADE_MUSIC_STATE') {
+        bgMusicPlaying = Boolean(data.playing);
+        applyParentMusicState(Boolean(data.playing), data.trackLabel || '');
+      } else if (
+        data.type === 'ENTRAR_NA_CASA' ||
+        data.type === 'ENTER_HOUSE' ||
+        data.type === 'PLAY_ARCADE_ENTRANCE_CRT'
+      ) {
+        startBackgroundMusicOnEnterHouse();
+        triggerCrtEntranceEffect();
+        requestAnimationFrame(() => {
+          playSideMenusSlideIn();
+        });
+      } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
+        bgMusicPlaying = false;
+        applyParentMusicState(false, data.trackLabel || '');
+      }
+    });
 
-function syncArcadeMobileLandscape() {
+    function syncArcadeMobileLandscape() {
       const isInsideIframe = window.self !== window.top;
       if (isInsideIframe) {
         document.documentElement.classList.remove('force-landscape-mobile');
@@ -3258,64 +3274,58 @@ function syncArcadeMobileLandscape() {
     window.addEventListener('orientationchange', syncArcadeMobileLandscape);
     syncArcadeMobileLandscape();
 
-  function requestParentToggleMusic() {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'TOGGLE_BG_MUSIC' }, '*');
-    }
-  }
-
-  function requestParentPrevMusic() {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'PREV_BG_MUSIC' }, '*');
-    }
-  }
-
-  function requestParentNextMusic() {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'NEXT_BG_MUSIC' }, '*');
-    }
-  }
-
-  function applyParentMusicState(playing, trackLabel) {
-    const icon = document.getElementById('musicIcon');
-    const label = document.getElementById('musicLabel');
-    const btn = document.getElementById('musicToggleBtn');
-
-    if (icon) icon.textContent = playing ? '⏸️' : '▶️';
-    if (label) {
-      label.textContent = playing
-        ? (trackLabel ? `PAUSE • ${trackLabel}` : 'PAUSE')
-        : (trackLabel ? `PLAY • ${trackLabel}` : 'PLAY');
-    }
-    if (btn) {
-      btn.classList.toggle('bg-amber-900/60', Boolean(playing));
-      btn.classList.toggle('animate-pulse', Boolean(playing));
-    }
-  }
-
-function fitArcadeStageToViewport() {
-      const stage = document.querySelector('.arcade-stage');
-      if (!stage) return;
-
-      stage.style.transform = 'none';
-      stage.style.height = 'auto';
-      stage.style.marginLeft = 'auto';
-      stage.style.marginRight = 'auto';
-
-      const stageRect = stage.getBoundingClientRect();
-      const availableWidth = Math.max(260, document.documentElement.clientWidth - 28);
-
-      if (stageRect.width > availableWidth) {
-        const scale = Math.max(0.32, availableWidth / stageRect.width);
-        stage.style.marginLeft = '0px';
-        stage.style.marginRight = '0px';
-        stage.style.transform = `scale(${scale})`;
-        stage.style.height = `${Math.ceil(stageRect.height * scale)}px`;
+    function requestParentToggleMusic() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'TOGGLE_BG_MUSIC' }, '*');
       }
+    }
+
+    function requestParentPrevMusic() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PREV_BG_MUSIC' }, '*');
+      }
+    }
+
+    function requestParentNextMusic() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'NEXT_BG_MUSIC' }, '*');
+      }
+    }
+
+    function applyParentMusicState(playing, trackLabel) {
+      const icon = document.getElementById('musicIcon');
+      const label = document.getElementById('musicLabel');
+      const btn = document.getElementById('musicToggleBtn');
+
+      if (icon) icon.textContent = playing ? '⏸️' : '▶️';
+      if (label) {
+        label.textContent = playing
+          ? (trackLabel ? `PAUSE • ${trackLabel}` : 'PAUSE')
+          : (trackLabel ? `PLAY • ${trackLabel}` : 'PLAY');
+      }
+      if (btn) {
+        btn.classList.toggle('bg-amber-900/60', Boolean(playing));
+        btn.classList.toggle('animate-pulse', Boolean(playing));
+      }
+    }
+
+    function fitArcadeStageToViewport() {
+      const viewport = document.getElementById('arcadeViewport1280');
+      if (!viewport) return;
+
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
+
+      const scaleX = vw / 1280;
+      const scaleY = vh / 720;
+      const scale = Math.min(scaleX, scaleY);
+
+      viewport.style.transform = `scale(${scale})`;
     }
 
     window.addEventListener('resize', fitArcadeStageToViewport);
     window.addEventListener('orientationchange', fitArcadeStageToViewport);
+    fitArcadeStageToViewport();
 
   </script>
 </body>
