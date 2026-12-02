@@ -299,10 +299,11 @@
     }
 
     /* =====================================================================
-       AJUSTE EXCLUSIVO PARA TELAS GRANDES (>= 1024x768: HD, FULL HD, 4K)
-       Celulares e telas menores mantêm exatamente o layout original acima.
+       AJUSTE PARA RESOLUÇÕES HD / XGA / WXGA (>= 1024px de largura e >= 580px
+       de altura útil da janela do navegador, cobrindo 1024x768, 1280x720,
+       1366x768 mesmo com barras de abas/endereços do navegador, até 4K).
     ===================================================================== */
-    @media (min-width: 1024px) and (min-height: 768px) {
+    @media (min-width: 1024px) and (min-height: 580px) {
       html, body {
         overflow: hidden;
       }
@@ -319,41 +320,58 @@
         width: 100%;
         height: 100dvh;
         min-height: 100dvh;
-        gap: 12px;
-        padding: clamp(16px, 3vh, 32px) 16px 0;
+        gap: clamp(6px, 1.2vh, 14px);
+        padding: clamp(10px, 2vh, 28px) 16px 0;
         transform-origin: 50% 55%;
         overflow: hidden;
       }
 
       .neon-sign-board {
         flex-shrink: 0;
+        padding: clamp(8px, 1.4vh, 14px) clamp(18px, 2.5vw, 28px);
+      }
+
+      .neon-title {
+        font-size: clamp(1.35rem, 3.2vw, 2.7rem);
+      }
+
+      .neon-open-badge {
+        margin-top: clamp(4px, 0.8vh, 8px);
+        padding: 4px 12px;
+        font-size: clamp(8px, 1.1vh, 10px);
       }
 
       .storefront-row {
         align-items: flex-end;
-        gap: clamp(20px, 2.5vw, 34px);
+        gap: clamp(18px, 2.4vw, 34px);
         max-width: 1200px;
         flex: 1 1 auto;
         min-height: 0;
-        padding-top: 8px;
+        padding-top: 4px;
       }
 
       .side-window {
         width: clamp(215px, 18vw, 270px);
-        height: clamp(410px, 64vh, 660px);
+        height: min(100%, clamp(370px, 64vh, 660px));
         max-height: 100%;
-        padding: clamp(10px, 1.2vh, 14px);
-        gap: clamp(8px, 1.2vh, 14px);
+        padding: clamp(6px, 1vh, 14px);
+        gap: clamp(6px, 1vh, 14px);
+      }
+
+      .side-window .qr-copy-img {
+        width: clamp(64px, 10.5vh, 112px);
+        height: clamp(64px, 10.5vh, 112px);
       }
 
       .door-frame {
-        width: clamp(290px, 24vw, 380px);
-        height: clamp(410px, 64vh, 660px);
+        width: clamp(280px, 24vw, 380px);
+        height: min(100%, clamp(370px, 64vh, 660px));
         max-height: 100%;
       }
 
       .sidewalk-floor {
         flex-shrink: 0;
+        height: clamp(28px, 4vh, 34px);
       }
     }
 
