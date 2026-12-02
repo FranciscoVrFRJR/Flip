@@ -299,9 +299,9 @@
     }
 
     /* =====================================================================
-       AJUSTE PARA RESOLUÇÕES >= 1024px de largura e >= 580px de altura
-       (cobrindo 1024x768, 1280x800 e 1366x768), mantendo .neon-sign-board
-       próximo à porta em vez de afastar com espaço excessivo.
+       AJUSTE PARA RESOLUÇÕES HD / XGA / WXGA (>= 1024px de largura e >= 580px
+       de altura útil da janela do navegador, cobrindo 1024x768, 1280x720,
+       1366x768 mesmo com barras de abas/endereços do navegador, até 4K).
     ===================================================================== */
     @media (min-width: 1024px) and (min-height: 580px) {
       html:not(.force-landscape-mobile),
@@ -321,16 +321,15 @@
         width: 100%;
         height: 100dvh;
         min-height: 100dvh;
-        justify-content: flex-end;
-        gap: 10px;
-        padding: 12px 16px 0;
+        gap: clamp(6px, 1.2vh, 14px);
+        padding: clamp(10px, 2vh, 28px) 16px 0;
         transform-origin: 50% 55%;
         overflow: hidden;
       }
 
       html:not(.force-landscape-mobile) .neon-sign-board {
         flex-shrink: 0;
-        padding: 10px 24px;
+        padding: clamp(8px, 1.4vh, 14px) clamp(18px, 2.5vw, 28px);
       }
 
       html:not(.force-landscape-mobile) .neon-title {
@@ -338,28 +337,26 @@
       }
 
       html:not(.force-landscape-mobile) .neon-open-badge {
-        margin-top: 6px;
+        margin-top: clamp(4px, 0.8vh, 8px);
         padding: 4px 12px;
-        font-size: 9px;
+        font-size: clamp(8px, 1.1vh, 10px);
       }
 
       html:not(.force-landscape-mobile) .storefront-row {
         align-items: flex-end;
-        justify-content: center;
-        gap: 24px;
-        width: 100%;
+        gap: clamp(18px, 2.4vw, 34px);
         max-width: 1200px;
-        flex: 0 1 auto;
+        flex: 1 1 auto;
         min-height: 0;
         padding-top: 4px;
       }
 
       html:not(.force-landscape-mobile) .side-window {
         width: clamp(215px, 18vw, 270px);
-        height: min(560px, calc(100dvh - 185px));
-        max-height: 560px;
-        padding: 10px;
-        gap: 10px;
+        height: 100%;
+        max-height: 660px;
+        padding: clamp(6px, 1vh, 14px);
+        gap: clamp(6px, 1vh, 14px);
       }
 
       html:not(.force-landscape-mobile) .side-window .qr-copy-img {
@@ -369,29 +366,14 @@
 
       html:not(.force-landscape-mobile) .door-frame {
         width: clamp(280px, 24vw, 380px);
-        height: min(560px, calc(100dvh - 185px));
-        max-height: 560px;
+        height: 100%;
+        max-height: 660px;
       }
 
       html:not(.force-landscape-mobile) .sidewalk-floor {
         flex-shrink: 0;
-        height: 32px;
+        height: clamp(28px, 4vh, 34px);
       }
-    }
-
-    /* =====================================================================
-       ESCALA UNIFORME BASE 1366x768 (ACIMA E ABAIXO DE 1366x768):
-       Aplica o fator de escala calculado via JS (--ui-scale-1366) para
-       manter o mesmo layout e proporção visual de 1366x768 tanto em
-       resoluções maiores quanto em resoluções menores em paisagem/desktop.
-    ===================================================================== */
-    html.scale-baseline-1366:not(.force-landscape-mobile) #entranceFacade {
-      --s: var(--ui-scale-1366, 1);
-    }
-    html.scale-baseline-1366:not(.force-landscape-mobile) .neon-sign-board,
-    html.scale-baseline-1366:not(.force-landscape-mobile) .storefront-row,
-    html.scale-baseline-1366:not(.force-landscape-mobile) .sidewalk-floor {
-      zoom: var(--ui-scale-1366, 1);
     }
 
     /* Mantém o arcade.html totalmente oculto atrás da fachada até a porta terminar de abrir */
@@ -528,7 +510,7 @@
     </section>
 
     <div id="arcadeFrameWrapper">
-      <iframe id="arcadeIframe" src="arcade-v2.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad" onload="sendMusicStateToArcade(); if (hasEntered) sendPlayArcadeEntranceCrt();"></iframe>
+      <iframe id="arcadeIframe" src="arcade.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad" onload="sendMusicStateToArcade(); if (hasEntered) sendPlayArcadeEntranceCrt();"></iframe>
     </div>
   </div>
 
@@ -633,29 +615,10 @@
       showCopyToast('📲 Baixando Memorizei Games.apk...');
     }
 
-    function sync1366BaselineScale() {
-      const root = document.documentElement;
-      const isForcedMobile = root.classList.contains('force-landscape-mobile');
-      const isTouchSmall = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && window.innerWidth <= 900;
-      // Base de referência: 1366x768, aplicada tanto acima quanto abaixo de 1366x768
-      if (!isForcedMobile && !isTouchSmall) {
-        const scaleW = window.innerWidth / 1366;
-        const scaleH = window.innerHeight / 768;
-        const scale = Math.min(scaleW, scaleH);
-        const clampedScale = Math.max(0.35, Math.min(scale, 3.2));
-        root.style.setProperty('--ui-scale-1366', clampedScale.toFixed(4));
-        root.classList.add('scale-baseline-1366');
-      } else {
-        root.classList.remove('scale-baseline-1366');
-        root.style.removeProperty('--ui-scale-1366');
-      }
-    }
-
     function syncMobileLandscape() {
       const isTouchOrMobile = window.matchMedia('(max-width: 1100px)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
       const isPortrait = window.innerHeight > window.innerWidth;
       document.documentElement.classList.toggle('force-landscape-mobile', isTouchOrMobile && isPortrait);
-      sync1366BaselineScale();
     }
 
     window.addEventListener('resize', syncMobileLandscape);
