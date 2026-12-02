@@ -30,11 +30,11 @@
     .font-pixel { font-family: 'Press Start 2P', monospace; }
     .font-tech { font-family: 'Rajdhani', sans-serif; }
 
-    #appViewport { position: relative; width: 100%; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
+    #appViewport { position: relative; width: 100%; min-height: 100dvh; background-color: #040814; overflow-x: hidden; overflow-y: auto; }
 
     html.force-landscape-mobile body { overflow: hidden; }
     html.force-landscape-mobile #appViewport {
-      position: fixed; top: 50%; left: 50%; width: 100dvh; height: 100dvw; min-height: unset;
+      position: fixed; top: 50%; left: 50%; width: calc(100dvh + 2px); height: calc(100dvw + 2px); min-height: unset;
       transform: translate(-50%, -50%) rotate(90deg); transform-origin: center center;
       overflow-y: auto; overflow-x: hidden;
     }
@@ -76,7 +76,7 @@
     }
 
     #entranceFacade {
-      position: relative; width: 100%; min-height: 100%; z-index: 50;
+      position: relative; width: 100%; min-height: 100%; flex: 1 0 auto; z-index: 50;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 20px;
       background:
         radial-gradient(circle at 50% 25%, rgba(0, 196, 255, 0.16), transparent 55%),
