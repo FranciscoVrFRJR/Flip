@@ -19,26 +19,18 @@
   <style>
 
 /* =========================================================
-   SCROLLBAR GRADIENTE - LOGO MEMORIZEI (DESKTOP + MOBILE)
+   SCROLLBAR GRADIENTE - LOGO MEMORIZEI (SEM AMARELO/VERDE)
    ========================================================= */
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: #7a2cff #0b1324;
-}
-
 ::-webkit-scrollbar-button {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 ::-webkit-scrollbar {
   width: 16px;
   height: 16px;
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
 }
 
 ::-webkit-scrollbar-track {
@@ -60,10 +52,9 @@
   ) !important;
   border-radius: 999px;
   border: 3px solid #0b1324 !important;
-  min-height: 36px;
 }
 
-/* Barra horizontal (90deg) */
+/* Barra horizontal (90deg), combinando com o visual da segunda foto */
 ::-webkit-scrollbar-thumb:horizontal {
   background-color: transparent !important;
   background-image: linear-gradient(
@@ -76,7 +67,6 @@
   ) !important;
   border-radius: 999px;
   border: 3px solid #0b1324 !important;
-  min-width: 36px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -87,46 +77,7 @@
   background-color: #0b1324 !important;
 }
 
-/* Garante visibilidade explícita da barra também em telas mobile / WebView */
-@media (hover: none), (pointer: coarse), (max-width: 900px) {
-  ::-webkit-scrollbar {
-    width: 14px !important;
-    height: 14px !important;
-    display: block !important;
-    -webkit-appearance: scrollbar !important;
-  }
 
-  ::-webkit-scrollbar-track {
-    background-color: #0b1324 !important;
-    border-radius: 999px;
-  }
-
-  ::-webkit-scrollbar-thumb:vertical {
-    background-image: linear-gradient(
-      180deg,
-      #00b8ff 0%,
-      #0055ff 26%,
-      #7a2cff 54%,
-      #ff1e7a 78%,
-      #ff7b00 100%
-    ) !important;
-    border-radius: 999px;
-    border: 2.5px solid #0b1324 !important;
-  }
-
-  ::-webkit-scrollbar-thumb:horizontal {
-    background-image: linear-gradient(
-      90deg,
-      #00b8ff 0%,
-      #0055ff 26%,
-      #7a2cff 54%,
-      #ff1e7a 78%,
-      #ff7b00 100%
-    ) !important;
-    border-radius: 999px;
-    border: 2.5px solid #0b1324 !important;
-  }
-}
 
     :root {
       /* Paleta extraída da Logo Memorizei */
@@ -589,6 +540,7 @@
       animation: ledFlickerSub 5.5s infinite;
     }
 
+    /* Falha irregular de LED mantendo as cores originais */
     @keyframes ledFlickerTitle {
       0%, 14%, 16%, 29%, 31%, 33%, 58%, 60%, 84%, 86%, 88%, 100% {
         opacity: 1;
@@ -732,6 +684,7 @@
       animation: crt80sVerticalHold 7.5s infinite, crt80sPhosphorFlicker 0.14s infinite;
     }
 
+    /* Faixa de varredura (V-Sync / Roll Bar) subindo como TV antiga dos anos 80 */
     .logo-stage::before {
       content: '';
       position: absolute;
@@ -751,6 +704,7 @@
       animation: crt80sScanBar 4.2s linear infinite;
     }
 
+    /* Aberração cromática RGB + leve tremor horizontal de sincronismo */
     .logo-stage .brand-memorizei {
       animation: logoFloat 2.6s ease-in-out infinite alternate, crt80sRgbGlitch 5.2s infinite;
     }
@@ -759,6 +713,7 @@
       animation: crt80sHorizontalJitter 6.4s infinite;
     }
 
+    /* Barra de varredura descendo lentamente na tela CRT */
     @keyframes crt80sScanBar {
       0% {
         top: -50px;
@@ -768,6 +723,7 @@
       }
     }
 
+    /* Tremor periódico de sincronismo vertical (V-Hold anos 80) */
     @keyframes crt80sVerticalHold {
       0%, 44%, 48%, 86%, 90%, 100% {
         transform: translateY(0px) skewX(0deg);
@@ -795,6 +751,7 @@
       }
     }
 
+    /* Micro-oscilação de fósforo da lâmpada CRT (60Hz) */
     @keyframes crt80sPhosphorFlicker {
       0%, 100% {
         opacity: 0.99;
@@ -804,6 +761,7 @@
       }
     }
 
+    /* Deslocamento RGB (vermelho/ciano) típico de tubo de imagem antigo */
     @keyframes crt80sRgbGlitch {
       0%, 38%, 42%, 78%, 82%, 100% {
         filter: drop-shadow(0 4px 0 #003580) drop-shadow(0 0 16px rgba(0, 196, 255, 0.55));
@@ -825,6 +783,7 @@
       }
     }
 
+    /* Puxão horizontal rápido no sinal RF */
     @keyframes crt80sHorizontalJitter {
       0%, 60%, 64%, 100% {
         transform: translateX(0px);
@@ -907,6 +866,7 @@
       animation: crt80sVerticalHold 7.5s infinite, crt80sPhosphorFlicker 0.14s infinite;
     }
 
+    /* Faixa de varredura (V-Sync / Roll Bar) também na tela de preview do jogo */
     .game-preview-stage.visible::before {
       content: '';
       position: absolute;
@@ -926,6 +886,7 @@
       animation: crt80sScanBar 4.2s linear infinite;
     }
 
+    /* Aberração cromática RGB no título e ícone do jogo selecionado */
     .game-preview-stage.visible #previewTitle {
       animation: crt80sRgbGlitch 5.2s infinite;
     }
@@ -1665,6 +1626,9 @@
       transform: translateY(-55px) scale(1.15);
     }
 
+    /* =========================================================
+       QUADRO DE ALERTA DE CONTROLES (ESTILO MARQUEE MEMORIZEI)
+    ========================================================= */
     .emu-controls-alert-overlay {
       position: absolute;
       inset: 0;
@@ -1686,6 +1650,7 @@
       visibility: hidden;
     }
 
+    /* Moldura externa escura estilo marquee-retainer */
     .emu-controls-alert-retainer {
       width: 100%;
       max-width: 610px;
@@ -1699,6 +1664,7 @@
         0 0 42px rgba(255, 123, 0, 0.32);
     }
 
+    /* Caixa interna iluminada igual à imagem da marquee (azul claro luminoso + reflexo diagonal) */
     .emu-controls-alert-box {
       position: relative;
       border-radius: 12px;
@@ -1712,6 +1678,7 @@
         0 0 24px rgba(0, 196, 255, 0.45);
     }
 
+    /* Reflexo vítreo diagonal idêntico ao marquee-box */
     .emu-controls-alert-box::after {
       content: '';
       position: absolute;
@@ -1720,6 +1687,7 @@
       pointer-events: none;
     }
 
+    /* Barra superior colorida (Azul Claro -> Azul Escuro -> Vermelho -> Laranja) */
     .emu-controls-alert-box::before {
       content: '';
       position: absolute;
@@ -2127,6 +2095,7 @@
       <div id="emuActiveBox" class="hidden w-full max-w-5xl h-[82vh] bg-black border-4 border-cyan-400 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.4)] overflow-hidden relative">
         <div id="emuGameContainer" class="w-full h-full"></div>
 
+        <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (5s + FADE OUT LENTO) -->
         <div id="emuControlsAlert" class="emu-controls-alert-overlay" aria-live="polite">
           <div class="emu-controls-alert-retainer">
             <div class="emu-controls-alert-box">
@@ -2167,6 +2136,7 @@
       </div>
 
       <div id="emuFallbackBox" class="w-full max-w-4xl aspect-video bg-[#040d2b] border-4 border-cyan-500/50 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.28)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+        <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (5s + FADE OUT LENTO) -->
         <div id="emuControlsAlertFallback" class="emu-controls-alert-overlay" aria-live="polite">
           <div class="emu-controls-alert-retainer">
             <div class="emu-controls-alert-box">
@@ -3042,12 +3012,14 @@
         void el.offsetWidth;
       });
 
+      // Permanece visível por 15 segundos e inicia o Fade Out lento (2.2s)
       emuAlertFadeTimeout = setTimeout(() => {
         alerts.forEach((el) => {
           if (el) el.classList.add('fade-out-alert');
         });
       }, 15000);
 
+      // Oculta completamente ao finalizar o Fade Out (15000ms + 2200ms)
       emuAlertHideTimeout = setTimeout(() => {
         alerts.forEach((el) => {
           if (el) el.style.display = 'none';
@@ -3066,6 +3038,7 @@
       const modal = document.getElementById('emulatorModal');
       modal.classList.add('engulf-active');
 
+      // Exibe o alerta centralizado durante o carregamento por 5s + Fade Out lento
       triggerEmuControlsAlert();
 
       if (selectedGame.romPath) {
@@ -3189,6 +3162,7 @@
         '.arcade-btn-round, .deck-play-rect-btn, .crt-cta-btn, .coin-slot, .return-door-btn, .joystick-base'
       );
 
+      // Clicar na camada do protetor de tela (karateca.gif) fecha e reinicia os 30s
       if (screensaverEl && screensaverEl.dataset.ssBound !== '1') {
         screensaverEl.dataset.ssBound = '1';
         screensaverEl.addEventListener('click', (e) => {
@@ -3198,6 +3172,7 @@
         });
       }
 
+      // 1) Clique na tela do arcade (CRT monitor)
       if (crtMonitor && crtMonitor.dataset.ssCrtBound !== '1') {
         crtMonitor.dataset.ssCrtBound = '1';
         crtMonitor.addEventListener('click', () => {
@@ -3205,6 +3180,7 @@
         });
       }
 
+      // 2) Clique nos menubars laterais (Plataformas / Melhores Jogos)
       sideMenubars.forEach((menu) => {
         if (menu.dataset.ssMenuBound !== '1') {
           menu.dataset.ssMenuBound = '1';
@@ -3214,6 +3190,7 @@
         }
       });
 
+      // 3) Clique nos botões do arcade
       arcadeButtons.forEach((btn) => {
         if (btn.dataset.ssBtnBound !== '1') {
           btn.dataset.ssBtnBound = '1';
@@ -3223,6 +3200,7 @@
         }
       });
 
+      // Não escuta mousemove, pointermove, scroll/wheel nem cliques fora dos alvos citados
       resetScreensaverTimer();
     }
 
