@@ -299,81 +299,88 @@
     }
 
     /* =====================================================================
-       AJUSTE PARA RESOLUÇÕES HD / XGA / WXGA (>= 1024px de largura e >= 580px
-       de altura útil da janela do navegador, cobrindo 1024x768, 1280x720,
-       1366x768 mesmo com barras de abas/endereços do navegador, até 4K).
+       LAYOUT HD PADRÃO (1280x720) UNIFORME PARA TODAS AS RESOLUÇÕES
+       (MENORES, IGUAIS E MAIORES QUE 1280x720):
+       Aplica o fator de escala calculado via JS (--ui-scale-1280) em
+       relação à base 1280x720 para manter exatamente o mesmo layout e
+       proporção visual do HD padrão (1280x720) em qualquer resolução.
     ===================================================================== */
-    @media (min-width: 1024px) and (min-height: 580px) {
-      html:not(.force-landscape-mobile),
-      html:not(.force-landscape-mobile) body {
-        overflow: hidden;
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile),
+    html.scale-baseline-1280:not(.force-landscape-mobile) body {
+      overflow: hidden;
+    }
 
-      html:not(.force-landscape-mobile) #appViewport {
-        height: 100dvh;
-        min-height: 100dvh;
-        overflow: hidden;
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) #appViewport {
+      height: 100dvh;
+      min-height: 100dvh;
+      overflow: hidden;
+    }
 
-      html:not(.force-landscape-mobile) #entranceFacade {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100dvh;
-        min-height: 100dvh;
-        gap: clamp(6px, 1.2vh, 14px);
-        padding: clamp(10px, 2vh, 28px) 16px 0;
-        transform-origin: 50% 55%;
-        overflow: hidden;
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) #entranceFacade {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100dvh;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 12px 16px 0;
+      transform-origin: 50% 55%;
+      overflow: hidden;
+      --s: var(--ui-scale-1280, 1);
+    }
 
-      html:not(.force-landscape-mobile) .neon-sign-board {
-        flex-shrink: 0;
-        padding: clamp(8px, 1.4vh, 14px) clamp(18px, 2.5vw, 28px);
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) .neon-sign-board {
+      flex-shrink: 0;
+      padding: 10px 24px;
+      zoom: var(--ui-scale-1280, 1);
+    }
 
-      html:not(.force-landscape-mobile) .neon-title {
-        font-size: clamp(1.35rem, 3.2vw, 2.7rem);
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) .neon-title {
+      font-size: clamp(1.35rem, 3.2vw, 2.7rem);
+    }
 
-      html:not(.force-landscape-mobile) .neon-open-badge {
-        margin-top: clamp(4px, 0.8vh, 8px);
-        padding: 4px 12px;
-        font-size: clamp(8px, 1.1vh, 10px);
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) .neon-open-badge {
+      margin-top: 6px;
+      padding: 4px 12px;
+      font-size: 9px;
+    }
 
-      html:not(.force-landscape-mobile) .storefront-row {
-        align-items: flex-end;
-        gap: clamp(18px, 2.4vw, 34px);
-        max-width: 1200px;
-        flex: 1 1 auto;
-        min-height: 0;
-        padding-top: 4px;
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) .storefront-row {
+      align-items: flex-end;
+      justify-content: center;
+      gap: 24px;
+      width: 100%;
+      max-width: 1200px;
+      flex: 0 1 auto;
+      min-height: 0;
+      padding-top: 4px;
+      zoom: var(--ui-scale-1280, 1);
+    }
 
-      html:not(.force-landscape-mobile) .side-window {
-        width: clamp(215px, 18vw, 270px);
-        height: 100%;
-        max-height: 660px;
-        padding: clamp(6px, 1vh, 14px);
-        gap: clamp(6px, 1vh, 14px);
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) .side-window {
+      width: clamp(215px, 18vw, 270px);
+      height: min(560px, calc(100dvh - 185px));
+      max-height: 560px;
+      padding: 10px;
+      gap: 10px;
+    }
 
-      html:not(.force-landscape-mobile) .side-window .qr-copy-img {
-        width: clamp(64px, 10.5vh, 112px);
-        height: clamp(64px, 10.5vh, 112px);
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) .side-window .qr-copy-img {
+      width: clamp(64px, 10.5vh, 112px);
+      height: clamp(64px, 10.5vh, 112px);
+    }
 
-      html:not(.force-landscape-mobile) .door-frame {
-        width: clamp(280px, 24vw, 380px);
-        height: 100%;
-        max-height: 660px;
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) .door-frame {
+      width: clamp(280px, 24vw, 380px);
+      height: min(560px, calc(100dvh - 185px));
+      max-height: 560px;
+    }
 
-      html:not(.force-landscape-mobile) .sidewalk-floor {
-        flex-shrink: 0;
-        height: clamp(28px, 4vh, 34px);
-      }
+    html.scale-baseline-1280:not(.force-landscape-mobile) .sidewalk-floor {
+      flex-shrink: 0;
+      height: 32px;
+      zoom: var(--ui-scale-1280, 1);
     }
 
     /* Mantém o arcade.html totalmente oculto atrás da fachada até a porta terminar de abrir */
@@ -615,10 +622,29 @@
       showCopyToast('📲 Baixando Memorizei Games.apk...');
     }
 
+    function sync1280BaselineScale() {
+      const root = document.documentElement;
+      const isForcedMobile = root.classList.contains('force-landscape-mobile');
+      const isTouchSmall = (('ontouchstart' in window) || navigator.maxTouchPoints > 0) && window.innerWidth <= 900;
+      // Layout de referência: HD padrão 1280x720, aplicado de forma uniforme em resoluções menores e maiores
+      if (!isForcedMobile && !isTouchSmall) {
+        const scaleW = window.innerWidth / 1280;
+        const scaleH = window.innerHeight / 720;
+        const scale = Math.min(scaleW, scaleH);
+        const clampedScale = Math.max(0.35, Math.min(scale, 3.5));
+        root.style.setProperty('--ui-scale-1280', clampedScale.toFixed(4));
+        root.classList.add('scale-baseline-1280');
+      } else {
+        root.classList.remove('scale-baseline-1280');
+        root.style.removeProperty('--ui-scale-1280');
+      }
+    }
+
     function syncMobileLandscape() {
       const isTouchOrMobile = window.matchMedia('(max-width: 1100px)').matches || ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
       const isPortrait = window.innerHeight > window.innerWidth;
       document.documentElement.classList.toggle('force-landscape-mobile', isTouchOrMobile && isPortrait);
+      sync1280BaselineScale();
     }
 
     window.addEventListener('resize', syncMobileLandscape);

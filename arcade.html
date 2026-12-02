@@ -77,8 +77,6 @@
   background-color: #0b1324 !important;
 }
 
-
-
     :root {
       /* Paleta extraída da Logo Memorizei */
       --memo-navy-deep: #040d2b;
@@ -134,7 +132,6 @@
     }
 
     /* Container Principal Lado a Lado: menus pareados pelo topo */
-
     .arcade-stage {
       display: flex;
       flex-direction: row;
@@ -146,7 +143,6 @@
       margin: 8px auto 0;
       transform-origin: top left;
     }
-
 
     /* Coluna esquerda mantém a logo acima sem empurrar o menu para baixo do menu direito */
     .left-column-stage {
@@ -197,24 +193,12 @@
     }
 
     @keyframes coinSpinDecelerate {
-      0% {
-        transform: perspective(750px) rotateY(0deg) scale(0.94);
-      }
-      20% {
-        transform: perspective(750px) rotateY(1800deg) scale(1.05);
-      }
-      45% {
-        transform: perspective(750px) rotateY(3240deg) scale(1.03);
-      }
-      72% {
-        transform: perspective(750px) rotateY(4100deg) scale(1.01);
-      }
-      89% {
-        transform: perspective(750px) rotateY(4292deg) scale(1);
-      }
-      100% {
-        transform: perspective(750px) rotateY(4320deg) scale(1);
-      }
+      0% { transform: perspective(750px) rotateY(0deg) scale(0.94); }
+      20% { transform: perspective(750px) rotateY(1800deg) scale(1.05); }
+      45% { transform: perspective(750px) rotateY(3240deg) scale(1.03); }
+      72% { transform: perspective(750px) rotateY(4100deg) scale(1.01); }
+      89% { transform: perspective(750px) rotateY(4292deg) scale(1); }
+      100% { transform: perspective(750px) rotateY(4320deg) scale(1); }
     }
 
     .floating-logo-container:hover .floating-logo-img {
@@ -226,15 +210,9 @@
     }
 
     @keyframes floatLogo {
-      0% {
-        transform: translateY(0px);
-      }
-      50% {
-        transform: translateY(-8px);
-      }
-      100% {
-        transform: translateY(0px);
-      }
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0px); }
     }
 
     /* =========================================================
@@ -259,39 +237,24 @@
       will-change: transform, opacity;
     }
 
-    /* Efeito Slide de entrada: Menu de Plataformas (esquerda -> direita até a posição atual, 5s) */
     .side-menubar-left.slide-enter-left {
       animation: slideMenuFromLeftToCurrent 10s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    /* Efeito Slide de entrada: Menu de Jogos (direita -> esquerda até a posição atual, 5s) */
     .side-menubar-right.slide-enter-right {
       animation: slideMenuFromRightToCurrent 10s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
     }
 
     @keyframes slideMenuFromLeftToCurrent {
-      0% {
-        opacity: 0;
-        transform: translate3d(-160%, 0, 0);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
+      0% { opacity: 0; transform: translate3d(-160%, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     @keyframes slideMenuFromRightToCurrent {
-      0% {
-        opacity: 0;
-        transform: translate3d(160%, 0, 0);
-      }
-      100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
+      0% { opacity: 0; transform: translate3d(160%, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
-    /* Barra superior colorida da logo nos menus */
     .side-menubar::before {
       content: '';
       position: absolute;
@@ -356,9 +319,6 @@
         0 0 18px rgba(230, 0, 126, 0.55);
     }
 
-    /* =========================================================
-       ABERTURA VERTICAL GRADUAL DOS CATÁLOGOS APÓS O SLIDE
-    ========================================================= */
     .catalog-list-wrapper {
       position: relative;
       overflow: visible;
@@ -540,44 +500,24 @@
       animation: ledFlickerSub 5.5s infinite;
     }
 
-    /* Falha irregular de LED mantendo as cores originais */
     @keyframes ledFlickerTitle {
       0%, 14%, 16%, 29%, 31%, 33%, 58%, 60%, 84%, 86%, 88%, 100% {
         opacity: 1;
         color: #051650;
-        text-shadow:
-          0 1px 0 rgba(255, 255, 255, 0.9),
-          0 0 8px rgba(0, 196, 255, 0.35);
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9), 0 0 8px rgba(0, 196, 255, 0.35);
       }
-      15%, 30%, 59%, 85% {
-        opacity: 0.16;
-        color: #64748b;
-        text-shadow: none;
-      }
-      32%, 87% {
-        opacity: 0.45;
-        color: #1e3a8a;
-        text-shadow: none;
-      }
+      15%, 30%, 59%, 85% { opacity: 0.16; color: #64748b; text-shadow: none; }
+      32%, 87% { opacity: 0.45; color: #1e3a8a; text-shadow: none; }
     }
 
     @keyframes ledFlickerBadge {
       0%, 21%, 23%, 47%, 49%, 51%, 76%, 78%, 100% {
         opacity: 1;
         filter: brightness(1.05);
-        box-shadow:
-          0 2px 6px rgba(5, 22, 80, 0.35),
-          0 0 12px rgba(230, 0, 126, 0.45);
+        box-shadow: 0 2px 6px rgba(5, 22, 80, 0.35), 0 0 12px rgba(230, 0, 126, 0.45);
       }
-      22%, 48%, 77% {
-        opacity: 0.22;
-        filter: brightness(0.6);
-        box-shadow: none;
-      }
-      50% {
-        opacity: 0.55;
-        filter: brightness(0.8);
-      }
+      22%, 48%, 77% { opacity: 0.22; filter: brightness(0.6); box-shadow: none; }
+      50% { opacity: 0.55; filter: brightness(0.8); }
     }
 
     @keyframes ledFlickerSub {
@@ -586,14 +526,8 @@
         color: #0047ab;
         text-shadow: 0 0 6px rgba(0, 196, 255, 0.3);
       }
-      11%, 42%, 72%, 94% {
-        opacity: 0.15;
-        color: #94a3b8;
-        text-shadow: none;
-      }
-      74% {
-        opacity: 0.48;
-      }
+      11%, 42%, 72%, 94% { opacity: 0.15; color: #94a3b8; text-shadow: none; }
+      74% { opacity: 0.48; }
     }
 
     .speaker-panel {
@@ -684,7 +618,6 @@
       animation: crt80sVerticalHold 7.5s infinite, crt80sPhosphorFlicker 0.14s infinite;
     }
 
-    /* Faixa de varredura (V-Sync / Roll Bar) subindo como TV antiga dos anos 80 */
     .logo-stage::before {
       content: '';
       position: absolute;
@@ -704,7 +637,6 @@
       animation: crt80sScanBar 4.2s linear infinite;
     }
 
-    /* Aberração cromática RGB + leve tremor horizontal de sincronismo */
     .logo-stage .brand-memorizei {
       animation: logoFloat 2.6s ease-in-out infinite alternate, crt80sRgbGlitch 5.2s infinite;
     }
@@ -713,90 +645,45 @@
       animation: crt80sHorizontalJitter 6.4s infinite;
     }
 
-    /* Barra de varredura descendo lentamente na tela CRT */
     @keyframes crt80sScanBar {
-      0% {
-        top: -50px;
-      }
-      100% {
-        top: 105%;
-      }
+      0% { top: -50px; }
+      100% { top: 105%; }
     }
 
-    /* Tremor periódico de sincronismo vertical (V-Hold anos 80) */
     @keyframes crt80sVerticalHold {
       0%, 44%, 48%, 86%, 90%, 100% {
         transform: translateY(0px) skewX(0deg);
         filter: contrast(1.04) brightness(1);
       }
-      45% {
-        transform: translateY(-4px) skewX(-1.4deg);
-        filter: contrast(1.2) brightness(1.12);
-      }
-      46% {
-        transform: translateY(3px) skewX(1.6deg);
-      }
-      47% {
-        transform: translateY(-1px) skewX(-0.5deg);
-      }
-      87% {
-        transform: translateY(5px) skewX(2deg);
-        filter: contrast(1.25) brightness(1.15);
-      }
-      88% {
-        transform: translateY(-3px) skewX(-1.2deg);
-      }
-      89% {
-        transform: translateY(1px) skewX(0.4deg);
-      }
+      45% { transform: translateY(-4px) skewX(-1.4deg); filter: contrast(1.2) brightness(1.12); }
+      46% { transform: translateY(3px) skewX(1.6deg); }
+      47% { transform: translateY(-1px) skewX(-0.5deg); }
+      87% { transform: translateY(5px) skewX(2deg); filter: contrast(1.25) brightness(1.15); }
+      88% { transform: translateY(-3px) skewX(-1.2deg); }
+      89% { transform: translateY(1px) skewX(0.4deg); }
     }
 
-    /* Micro-oscilação de fósforo da lâmpada CRT (60Hz) */
     @keyframes crt80sPhosphorFlicker {
-      0%, 100% {
-        opacity: 0.99;
-      }
-      50% {
-        opacity: 0.955;
-      }
+      0%, 100% { opacity: 0.99; }
+      50% { opacity: 0.955; }
     }
 
-    /* Deslocamento RGB (vermelho/ciano) típico de tubo de imagem antigo */
     @keyframes crt80sRgbGlitch {
       0%, 38%, 42%, 78%, 82%, 100% {
         filter: drop-shadow(0 4px 0 #003580) drop-shadow(0 0 16px rgba(0, 196, 255, 0.55));
       }
-      39% {
-        filter: drop-shadow(-3px 0 0 rgba(255, 0, 85, 0.85)) drop-shadow(3px 0 0 rgba(0, 245, 212, 0.85));
-      }
-      40% {
-        filter: drop-shadow(4px 1px 0 rgba(255, 0, 85, 0.8)) drop-shadow(-4px -1px 0 rgba(0, 245, 212, 0.8));
-      }
-      41% {
-        filter: drop-shadow(-1px 0 0 rgba(255, 0, 85, 0.5)) drop-shadow(1px 0 0 rgba(0, 245, 212, 0.5));
-      }
-      79% {
-        filter: drop-shadow(3px 0 0 rgba(255, 123, 0, 0.85)) drop-shadow(-3px 0 0 rgba(0, 196, 255, 0.85));
-      }
-      80% {
-        filter: drop-shadow(-2px 0 0 rgba(230, 0, 126, 0.85)) drop-shadow(2px 0 0 rgba(0, 245, 212, 0.85));
-      }
+      39% { filter: drop-shadow(-3px 0 0 rgba(255, 0, 85, 0.85)) drop-shadow(3px 0 0 rgba(0, 245, 212, 0.85)); }
+      40% { filter: drop-shadow(4px 1px 0 rgba(255, 0, 85, 0.8)) drop-shadow(-4px -1px 0 rgba(0, 245, 212, 0.8)); }
+      41% { filter: drop-shadow(-1px 0 0 rgba(255, 0, 85, 0.5)) drop-shadow(1px 0 0 rgba(0, 245, 212, 0.5)); }
+      79% { filter: drop-shadow(3px 0 0 rgba(255, 123, 0, 0.85)) drop-shadow(-3px 0 0 rgba(0, 196, 255, 0.85)); }
+      80% { filter: drop-shadow(-2px 0 0 rgba(230, 0, 126, 0.85)) drop-shadow(2px 0 0 rgba(0, 245, 212, 0.85)); }
     }
 
-    /* Puxão horizontal rápido no sinal RF */
     @keyframes crt80sHorizontalJitter {
-      0%, 60%, 64%, 100% {
-        transform: translateX(0px);
-      }
-      61% {
-        transform: translateX(-5px);
-      }
-      62% {
-        transform: translateX(4px);
-      }
-      63% {
-        transform: translateX(-2px);
-      }
+      0%, 60%, 64%, 100% { transform: translateX(0px); }
+      61% { transform: translateX(-5px); }
+      62% { transform: translateX(4px); }
+      63% { transform: translateX(-2px); }
     }
 
     .crt-brand-pill {
@@ -866,7 +753,6 @@
       animation: crt80sVerticalHold 7.5s infinite, crt80sPhosphorFlicker 0.14s infinite;
     }
 
-    /* Faixa de varredura (V-Sync / Roll Bar) também na tela de preview do jogo */
     .game-preview-stage.visible::before {
       content: '';
       position: absolute;
@@ -886,18 +772,9 @@
       animation: crt80sScanBar 4.2s linear infinite;
     }
 
-    /* Aberração cromática RGB no título e ícone do jogo selecionado */
-    .game-preview-stage.visible #previewTitle {
-      animation: crt80sRgbGlitch 5.2s infinite;
-    }
-
-    .game-preview-stage.visible #previewIcon {
-      animation: crt80sRgbGlitch 5.2s infinite;
-    }
-
-    .game-preview-stage.visible #previewPlatformBadge {
-      animation: crt80sHorizontalJitter 6.4s infinite;
-    }
+    .game-preview-stage.visible #previewTitle { animation: crt80sRgbGlitch 5.2s infinite; }
+    .game-preview-stage.visible #previewIcon { animation: crt80sRgbGlitch 5.2s infinite; }
+    .game-preview-stage.visible #previewPlatformBadge { animation: crt80sHorizontalJitter 6.4s infinite; }
 
     .crt-cta-btn {
       background: var(--memo-gradient);
@@ -938,23 +815,10 @@
       will-change: transform;
     }
 
-    .static-half.left {
-      left: 0;
-      border-right: 1px solid rgba(0, 196, 255, 0.45);
-    }
-
-    .static-half.right {
-      right: 0;
-      border-left: 1px solid rgba(255, 123, 0, 0.45);
-    }
-
-    .static-split-container.split-open .static-half.left {
-      transform: translateX(-102%);
-    }
-
-    .static-split-container.split-open .static-half.right {
-      transform: translateX(102%);
-    }
+    .static-half.left { left: 0; border-right: 1px solid rgba(0, 196, 255, 0.45); }
+    .static-half.right { right: 0; border-left: 1px solid rgba(255, 123, 0, 0.45); }
+    .static-split-container.split-open .static-half.left { transform: translateX(-102%); }
+    .static-split-container.split-open .static-half.right { transform: translateX(102%); }
 
     .static-canvas {
       position: absolute;
@@ -981,10 +845,7 @@
       transition: transform 0.22s ease-out, opacity 0.35s ease;
     }
 
-    .split-flash-line.flash {
-      transform: translateX(-50%) scaleY(1);
-      opacity: 1;
-    }
+    .split-flash-line.flash { transform: translateX(-50%) scaleY(1); opacity: 1; }
 
     .static-hud {
       position: absolute;
@@ -1000,7 +861,6 @@
       z-index: 12;
       transition: opacity 0.2s;
     }
-
 
     /* =========================================================
        MODO PROTETOR DE TELA (SCREENSAVER KARATECA)
@@ -1093,21 +953,11 @@
     }
 
     @keyframes karatecaDanceBop {
-      0% {
-        transform: translateX(-18px) translateY(0px) rotate(-3deg) scale(1);
-      }
-      25% {
-        transform: translateX(0px) translateY(-7px) rotate(2.5deg) scale(1.04);
-      }
-      50% {
-        transform: translateX(18px) translateY(0px) rotate(3deg) scale(1);
-      }
-      75% {
-        transform: translateX(0px) translateY(-7px) rotate(-2.5deg) scale(1.04);
-      }
-      100% {
-        transform: translateX(-18px) translateY(0px) rotate(-3deg) scale(1);
-      }
+      0% { transform: translateX(-18px) translateY(0px) rotate(-3deg) scale(1); }
+      25% { transform: translateX(0px) translateY(-7px) rotate(2.5deg) scale(1.04); }
+      50% { transform: translateX(18px) translateY(0px) rotate(3deg) scale(1); }
+      75% { transform: translateX(0px) translateY(-7px) rotate(-2.5deg) scale(1.04); }
+      100% { transform: translateX(-18px) translateY(0px) rotate(-3deg) scale(1); }
     }
 
     .screensaver-bottom-bar {
@@ -1133,10 +983,7 @@
     .crt-scanlines {
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        rgba(18, 16, 16, 0) 50%,
-        rgba(0, 0, 0, 0.32) 50%
-      );
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.32) 50%);
       background-size: 100% 4px;
       z-index: 20;
       pointer-events: none;
@@ -1273,9 +1120,7 @@
       font-size: 10px;
       letter-spacing: 0.5px;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
-      box-shadow:
-        0 3px 0 #450a0a,
-        0 0 14px rgba(239, 68, 68, 0.55);
+      box-shadow: 0 3px 0 #450a0a, 0 0 14px rgba(239, 68, 68, 0.55);
       cursor: pointer;
       transition: all 0.12s ease;
       white-space: nowrap;
@@ -1284,9 +1129,7 @@
     .return-door-btn:hover {
       background: linear-gradient(180deg, #ff5c52 0%, #ef4444 55%, #991b1b 100%);
       transform: translateY(-1px);
-      box-shadow:
-        0 4px 0 #450a0a,
-        0 0 20px rgba(248, 113, 113, 0.8);
+      box-shadow: 0 4px 0 #450a0a, 0 0 20px rgba(248, 113, 113, 0.8);
     }
 
     .return-door-btn:active {
@@ -1356,9 +1199,7 @@
       transition: opacity 1.5s ease-in-out;
     }
 
-    .index-reveal-layer.visible {
-      opacity: 1;
-    }
+    .index-reveal-layer.visible { opacity: 1; }
 
     .index-reveal-frame {
       width: 100%;
@@ -1426,9 +1267,7 @@
       font-size: 13px;
       letter-spacing: 0.8px;
       text-shadow: 0 2px 2px rgba(0, 0, 0, 0.55);
-      box-shadow:
-        0 5px 0 #6e1400,
-        0 0 20px rgba(255, 123, 0, 0.65);
+      box-shadow: 0 5px 0 #6e1400, 0 0 20px rgba(255, 123, 0, 0.65);
       cursor: pointer;
       transition: all 0.12s ease;
     }
@@ -1436,9 +1275,7 @@
     .deck-play-rect-btn:hover {
       background: linear-gradient(180deg, #ffaa2b 0%, #ff6a00 55%, #d93600 100%);
       transform: translateY(-1px);
-      box-shadow:
-        0 6px 0 #6e1400,
-        0 0 26px rgba(0, 196, 255, 0.8);
+      box-shadow: 0 6px 0 #6e1400, 0 0 26px rgba(0, 196, 255, 0.8);
     }
 
     .deck-play-rect-btn:active {
@@ -1472,9 +1309,7 @@
       background: radial-gradient(circle at 65% 65%, rgba(255, 255, 255, 0.25), transparent 65%);
     }
 
-    .arcade-btn-round:active {
-      transform: translateY(3px);
-    }
+    .arcade-btn-round:active { transform: translateY(3px); }
 
     .cabinet-base {
       width: 93%;
@@ -1511,16 +1346,12 @@
       font-size: 8px;
       color: #ffffff;
       text-shadow: 0 1px 2px #000;
-      box-shadow:
-        0 0 12px rgba(255, 123, 0, 0.65),
-        inset 0 0 6px rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 12px rgba(255, 123, 0, 0.65), inset 0 0 6px rgba(255, 255, 255, 0.4);
       cursor: pointer;
       transition: transform 0.1s;
     }
 
-    .coin-slot:active {
-      transform: scale(0.95);
-    }
+    .coin-slot:active { transform: scale(0.95); }
 
     .coin-return-pocket {
       width: 22px;
@@ -1549,9 +1380,7 @@
       opacity: 0;
       transform: scale(0.18);
       pointer-events: none;
-      transition:
-        transform 0.62s cubic-bezier(0.16, 1, 0.3, 1),
-        opacity 0.35s ease;
+      transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease;
     }
 
     .emulator-fullscreen-modal.engulf-active {
@@ -1584,10 +1413,7 @@
       overflow: hidden;
     }
 
-    #emuGameContainer {
-      width: 100%;
-      height: 100%;
-    }
+    #emuGameContainer { width: 100%; height: 100%; }
 
     #emuSplashOverlay {
       position: absolute;
@@ -1605,10 +1431,7 @@
       transition: opacity 2.2s ease-in-out;
     }
 
-    #emuSplashOverlay.fade-out-slow {
-      opacity: 0;
-      pointer-events: none;
-    }
+    #emuSplashOverlay.fade-out-slow { opacity: 0; pointer-events: none; }
 
     @keyframes floatBounceSlow {
       0%, 100% { transform: translateY(0px) scale(1); }
@@ -1626,9 +1449,6 @@
       transform: translateY(-55px) scale(1.15);
     }
 
-    /* =========================================================
-       QUADRO DE ALERTA DE CONTROLES (ESTILO MARQUEE MEMORIZEI)
-    ========================================================= */
     .emu-controls-alert-overlay {
       position: absolute;
       inset: 0;
@@ -1645,12 +1465,8 @@
       transition: opacity 2.2s ease-in-out, visibility 2.2s ease-in-out;
     }
 
-    .emu-controls-alert-overlay.fade-out-alert {
-      opacity: 0;
-      visibility: hidden;
-    }
+    .emu-controls-alert-overlay.fade-out-alert { opacity: 0; visibility: hidden; }
 
-    /* Moldura externa escura estilo marquee-retainer */
     .emu-controls-alert-retainer {
       width: 100%;
       max-width: 610px;
@@ -1664,21 +1480,16 @@
         0 0 42px rgba(255, 123, 0, 0.32);
     }
 
-    /* Caixa interna iluminada igual à imagem da marquee (azul claro luminoso + reflexo diagonal) */
     .emu-controls-alert-box {
       position: relative;
       border-radius: 12px;
       padding: 22px 26px;
-      background:
-        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.98) 0%, #e0f2fe 56%, #bae6fd 100%);
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.98) 0%, #e0f2fe 56%, #bae6fd 100%);
       text-align: center;
       overflow: hidden;
-      box-shadow:
-        inset 0 0 28px rgba(0, 196, 255, 0.72),
-        0 0 24px rgba(0, 196, 255, 0.45);
+      box-shadow: inset 0 0 28px rgba(0, 196, 255, 0.72), 0 0 24px rgba(0, 196, 255, 0.45);
     }
 
-    /* Reflexo vítreo diagonal idêntico ao marquee-box */
     .emu-controls-alert-box::after {
       content: '';
       position: absolute;
@@ -1687,7 +1498,6 @@
       pointer-events: none;
     }
 
-    /* Barra superior colorida (Azul Claro -> Azul Escuro -> Vermelho -> Laranja) */
     .emu-controls-alert-box::before {
       content: '';
       position: absolute;
@@ -1743,28 +1553,11 @@
       color: #051650;
     }
 
-    .emu-alert-body p {
-      margin: 0 0 8px 0;
-    }
-
-    .emu-alert-body p:last-child {
-      margin-bottom: 0;
-    }
-
-    .emu-alert-warn {
-      color: #dc2626;
-      font-weight: 800;
-    }
-
-    .emu-alert-blue-highlight {
-      color: #0047ab;
-      font-weight: 800;
-    }
-
-    .emu-alert-orange-highlight {
-      color: #ea580c;
-      font-weight: 800;
-    }
+    .emu-alert-body p { margin: 0 0 8px 0; }
+    .emu-alert-body p:last-child { margin-bottom: 0; }
+    .emu-alert-warn { color: #dc2626; font-weight: 800; }
+    .emu-alert-blue-highlight { color: #0047ab; font-weight: 800; }
+    .emu-alert-orange-highlight { color: #ea580c; font-weight: 800; }
 
     .emu-alert-keys {
       display: inline-block;
@@ -1781,6 +1574,13 @@
       box-shadow: 0 2px 6px rgba(5, 22, 80, 0.25);
     }
 
+    /* =========================================================
+       BASE HD PADRÃO 1280x720 APLICADA UNIFORMEMENTE
+       (MENORES, IGUAIS E MAIORES QUE 1280x720)
+    ========================================================= */
+    html.scale-baseline-1280:not(.force-landscape-mobile) .arcade-stage {
+      zoom: var(--arcade-scale-1280, 1);
+    }
   </style>
 </head>
 <body>
@@ -1833,7 +1633,6 @@
       ⏭️
     </button>
   </div>
-
 
   <div class="w-full max-w-5xl flex items-center justify-between mb-3 px-2">
     <div class="flex items-center gap-2.5">
@@ -2095,7 +1894,6 @@
       <div id="emuActiveBox" class="hidden w-full max-w-5xl h-[82vh] bg-black border-4 border-cyan-400 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.4)] overflow-hidden relative">
         <div id="emuGameContainer" class="w-full h-full"></div>
 
-        <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (5s + FADE OUT LENTO) -->
         <div id="emuControlsAlert" class="emu-controls-alert-overlay" aria-live="polite">
           <div class="emu-controls-alert-retainer">
             <div class="emu-controls-alert-box">
@@ -2114,7 +1912,6 @@
             </div>
           </div>
         </div>
-
 
         <div id="emuSplashOverlay">
           <div id="splashIcon" class="splash-icon-jump mb-4">🥋</div>
@@ -2136,7 +1933,6 @@
       </div>
 
       <div id="emuFallbackBox" class="w-full max-w-4xl aspect-video bg-[#040d2b] border-4 border-cyan-500/50 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.28)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
-        <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (5s + FADE OUT LENTO) -->
         <div id="emuControlsAlertFallback" class="emu-controls-alert-overlay" aria-live="polite">
           <div class="emu-controls-alert-retainer">
             <div class="emu-controls-alert-box">
@@ -3012,14 +2808,12 @@
         void el.offsetWidth;
       });
 
-      // Permanece visível por 15 segundos e inicia o Fade Out lento (2.2s)
       emuAlertFadeTimeout = setTimeout(() => {
         alerts.forEach((el) => {
           if (el) el.classList.add('fade-out-alert');
         });
       }, 15000);
 
-      // Oculta completamente ao finalizar o Fade Out (15000ms + 2200ms)
       emuAlertHideTimeout = setTimeout(() => {
         alerts.forEach((el) => {
           if (el) el.style.display = 'none';
@@ -3038,7 +2832,6 @@
       const modal = document.getElementById('emulatorModal');
       modal.classList.add('engulf-active');
 
-      // Exibe o alerta centralizado durante o carregamento por 5s + Fade Out lento
       triggerEmuControlsAlert();
 
       if (selectedGame.romPath) {
@@ -3089,7 +2882,6 @@
       const angleX = Math.max(-22, Math.min(22, (e.clientX - centerX) / 14));
       stick.style.transform = `rotate(${angleX}deg)`;
     });
-
 
     // =========================================================
     // PROTETOR DE TELA AUTOMÁTICO (30 SEGUNDOS DE INATIVIDADE)
@@ -3162,7 +2954,6 @@
         '.arcade-btn-round, .deck-play-rect-btn, .crt-cta-btn, .coin-slot, .return-door-btn, .joystick-base'
       );
 
-      // Clicar na camada do protetor de tela (karateca.gif) fecha e reinicia os 30s
       if (screensaverEl && screensaverEl.dataset.ssBound !== '1') {
         screensaverEl.dataset.ssBound = '1';
         screensaverEl.addEventListener('click', (e) => {
@@ -3172,7 +2963,6 @@
         });
       }
 
-      // 1) Clique na tela do arcade (CRT monitor)
       if (crtMonitor && crtMonitor.dataset.ssCrtBound !== '1') {
         crtMonitor.dataset.ssCrtBound = '1';
         crtMonitor.addEventListener('click', () => {
@@ -3180,7 +2970,6 @@
         });
       }
 
-      // 2) Clique nos menubars laterais (Plataformas / Melhores Jogos)
       sideMenubars.forEach((menu) => {
         if (menu.dataset.ssMenuBound !== '1') {
           menu.dataset.ssMenuBound = '1';
@@ -3190,7 +2979,6 @@
         }
       });
 
-      // 3) Clique nos botões do arcade
       arcadeButtons.forEach((btn) => {
         if (btn.dataset.ssBtnBound !== '1') {
           btn.dataset.ssBtnBound = '1';
@@ -3200,11 +2988,10 @@
         }
       });
 
-      // Não escuta mousemove, pointermove, scroll/wheel nem cliques fora dos alvos citados
       resetScreensaverTimer();
     }
 
-        window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', () => {
       renderPlatforms();
       renderGames();
       initFloatingLogoInteractions();
@@ -3216,29 +3003,29 @@
       bindScreensaverListeners();
     });
 
-  window.addEventListener('message', (event) => {
-    const data = event.data;
-    if (!data || typeof data !== 'object') return;
-    if (data.type === 'ARCADE_MUSIC_STATE') {
-      bgMusicPlaying = Boolean(data.playing);
-      applyParentMusicState(Boolean(data.playing), data.trackLabel || '');
-    } else if (
-      data.type === 'ENTRAR_NA_CASA' ||
-      data.type === 'ENTER_HOUSE' ||
-      data.type === 'PLAY_ARCADE_ENTRANCE_CRT'
-    ) {
-      startBackgroundMusicOnEnterHouse();
-      triggerCrtEntranceEffect();
-      requestAnimationFrame(() => {
-        playSideMenusSlideIn();
-      });
-    } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
-      bgMusicPlaying = false;
-      applyParentMusicState(false, data.trackLabel || '');
-    }
-  });
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'ARCADE_MUSIC_STATE') {
+        bgMusicPlaying = Boolean(data.playing);
+        applyParentMusicState(Boolean(data.playing), data.trackLabel || '');
+      } else if (
+        data.type === 'ENTRAR_NA_CASA' ||
+        data.type === 'ENTER_HOUSE' ||
+        data.type === 'PLAY_ARCADE_ENTRANCE_CRT'
+      ) {
+        startBackgroundMusicOnEnterHouse();
+        triggerCrtEntranceEffect();
+        requestAnimationFrame(() => {
+          playSideMenusSlideIn();
+        });
+      } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
+        bgMusicPlaying = false;
+        applyParentMusicState(false, data.trackLabel || '');
+      }
+    });
 
-function syncArcadeMobileLandscape() {
+    function syncArcadeMobileLandscape() {
       const isInsideIframe = window.self !== window.top;
       if (isInsideIframe) {
         document.documentElement.classList.remove('force-landscape-mobile');
@@ -3263,65 +3050,65 @@ function syncArcadeMobileLandscape() {
       fitArcadeStageToViewport();
     });
     syncArcadeMobileLandscape();
-    applyArcadeScale1366Baseline();
+    applyArcadeScale1280Baseline();
 
-  function requestParentToggleMusic() {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'TOGGLE_BG_MUSIC' }, '*');
+    function requestParentToggleMusic() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'TOGGLE_BG_MUSIC' }, '*');
+      }
     }
-  }
 
-  function requestParentPrevMusic() {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'PREV_BG_MUSIC' }, '*');
+    function requestParentPrevMusic() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PREV_BG_MUSIC' }, '*');
+      }
     }
-  }
 
-  function requestParentNextMusic() {
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'NEXT_BG_MUSIC' }, '*');
+    function requestParentNextMusic() {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'NEXT_BG_MUSIC' }, '*');
+      }
     }
-  }
 
-  function applyParentMusicState(playing, trackLabel) {
-    const icon = document.getElementById('musicIcon');
-    const label = document.getElementById('musicLabel');
-    const btn = document.getElementById('musicToggleBtn');
+    function applyParentMusicState(playing, trackLabel) {
+      const icon = document.getElementById('musicIcon');
+      const label = document.getElementById('musicLabel');
+      const btn = document.getElementById('musicToggleBtn');
 
-    if (icon) icon.textContent = playing ? '⏸️' : '▶️';
-    if (label) {
-      label.textContent = playing
-        ? (trackLabel ? `PAUSE • ${trackLabel}` : 'PAUSE')
-        : (trackLabel ? `PLAY • ${trackLabel}` : 'PLAY');
+      if (icon) icon.textContent = playing ? '⏸️' : '▶️';
+      if (label) {
+        label.textContent = playing
+          ? (trackLabel ? `PAUSE • ${trackLabel}` : 'PAUSE')
+          : (trackLabel ? `PLAY • ${trackLabel}` : 'PLAY');
+      }
+      if (btn) {
+        btn.classList.toggle('bg-amber-900/60', Boolean(playing));
+        btn.classList.toggle('animate-pulse', Boolean(playing));
+      }
     }
-    if (btn) {
-      btn.classList.toggle('bg-amber-900/60', Boolean(playing));
-      btn.classList.toggle('animate-pulse', Boolean(playing));
-    }
-  }
 
-function applyArcadeScale1366Baseline() {
+    function applyArcadeScale1280Baseline() {
       const isPortrait = window.innerHeight > window.innerWidth;
       const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
       const isForcedMobile = document.documentElement.classList.contains('force-landscape-mobile');
       const root = document.documentElement;
 
-      // Mantém o mesmo layout e proporção do 1366x768 tanto acima (>1366x768) quanto abaixo (<1366x768),
+      // Mantém o mesmo layout e proporção do HD padrão 1280x720 tanto acima (>1280x720) quanto abaixo (<1280x720),
       // exceto quando forçado o modo mobile retrato / touch pequeno.
       if (!isPortrait && !isForcedMobile && !(isTouch && window.innerWidth <= 900)) {
-        const scale = Math.max(0.35, Math.min(window.innerWidth / 1366, window.innerHeight / 768, 3.2));
-        root.style.setProperty('--arcade-scale-1366', scale.toFixed(4));
-        root.classList.add('scale-baseline-1366');
+        const scale = Math.max(0.35, Math.min(window.innerWidth / 1280, window.innerHeight / 720, 3.2));
+        root.style.setProperty('--arcade-scale-1280', scale.toFixed(4));
+        root.classList.add('scale-baseline-1280');
         document.body.style.zoom = scale.toFixed(4);
       } else {
-        root.classList.remove('scale-baseline-1366');
-        root.style.removeProperty('--arcade-scale-1366');
+        root.classList.remove('scale-baseline-1280');
+        root.style.removeProperty('--arcade-scale-1280');
         document.body.style.zoom = '';
       }
     }
 
-function fitArcadeStageToViewport() {
-      applyArcadeScale1366Baseline();
+    function fitArcadeStageToViewport() {
+      applyArcadeScale1280Baseline();
 
       const stage = document.querySelector('.arcade-stage');
       if (!stage) return;
