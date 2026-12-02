@@ -342,7 +342,7 @@
             <div class="font-tech font-bold text-[11px] sm:text-xs text-pink-300 leading-tight">❖Faça uma doação via PIX❖</div>
             <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">❤️Clique para copiar❤️</div>
           </div>
-          <div id="androidDownloadPoster" class="retro-poster android-poster flex flex-col items-center justify-center" data-apk-url="" onclick="handleAndroidAppClick(event)">
+          <div id="androidDownloadPoster" class="retro-poster android-poster flex flex-col items-center justify-center" data-apk-url="Memorizei Games.apk" onclick="handleAndroidAppClick(event)">
             <img src="imagens/Android.png" alt="Ícone Android" class="w-9 h-9 sm:w-10 sm:h-10 object-contain mx-auto mb-1" />
             <div class="font-tech font-bold text-[11px] sm:text-xs text-emerald-300 leading-tight">Faça download do meu app!📱</div>
             <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">O App é simplesmente esse site, porém adaptado para o Android.</div>
@@ -503,14 +503,15 @@
     function handleAndroidAppClick(event) {
       if (event) { event.preventDefault(); event.stopPropagation(); }
       const poster = document.getElementById('androidDownloadPoster');
-      const apkUrl = poster ? (poster.dataset.apkUrl || '').trim() : '';
+      const apkUrl = poster ? (poster.dataset.apkUrl || 'Memorizei Games.apk').trim() : 'Memorizei Games.apk';
       if (!apkUrl) return;
       const link = document.createElement('a');
-      link.href = apkUrl;
-      link.download = '';
+      link.href = encodeURI(apkUrl);
+      link.download = 'Memorizei Games.apk';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      showCopyToast('📲 Baixando Memorizei Games.apk...');
     }
 
     function syncMobileLandscape() {
