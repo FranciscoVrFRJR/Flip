@@ -1489,6 +1489,162 @@
     #emuSplashOverlay.fade-out-slow .splash-icon-jump {
       transform: translateY(-55px) scale(1.15);
     }
+
+    /* =========================================================
+       QUADRO DE ALERTA DE CONTROLES (ESTILO MARQUEE MEMORIZEI)
+    ========================================================= */
+    .emu-controls-alert-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at center, rgba(4, 13, 43, 0.72) 0%, rgba(2, 5, 18, 0.88) 100%);
+      backdrop-filter: blur(4px);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: none;
+      transition: opacity 2.2s ease-in-out, visibility 2.2s ease-in-out;
+    }
+
+    .emu-controls-alert-overlay.fade-out-alert {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    /* Moldura externa escura estilo marquee-retainer */
+    .emu-controls-alert-retainer {
+      width: 100%;
+      max-width: 610px;
+      background: linear-gradient(180deg, #1b2436 0%, #0b0f19 100%);
+      padding: 8px;
+      border-radius: 18px;
+      border: 2.5px solid #334155;
+      box-shadow:
+        0 22px 55px rgba(0, 0, 0, 0.92),
+        0 0 32px rgba(0, 196, 255, 0.45),
+        0 0 42px rgba(255, 123, 0, 0.32);
+    }
+
+    /* Caixa interna iluminada igual à imagem da marquee (azul claro luminoso + reflexo diagonal) */
+    .emu-controls-alert-box {
+      position: relative;
+      border-radius: 12px;
+      padding: 22px 26px;
+      background:
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0.98) 0%, #e0f2fe 56%, #bae6fd 100%);
+      text-align: center;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 28px rgba(0, 196, 255, 0.72),
+        0 0 24px rgba(0, 196, 255, 0.45);
+    }
+
+    /* Reflexo vítreo diagonal idêntico ao marquee-box */
+    .emu-controls-alert-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.1) 46%, transparent 47%);
+      pointer-events: none;
+    }
+
+    /* Barra superior colorida (Azul Claro -> Azul Escuro -> Vermelho -> Laranja) */
+    .emu-controls-alert-box::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, #00c4ff 0%, #0047ab 34%, #ef4444 68%, #ff7b00 100%);
+      z-index: 2;
+    }
+
+    .emu-alert-header-row {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .emu-alert-title-dark {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: 0.8px;
+      color: #051650;
+      text-transform: uppercase;
+      line-height: 1;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .emu-alert-badge {
+      background: linear-gradient(90deg, #00c4ff 0%, #0047ab 32%, #ef4444 68%, #ff7b00 100%);
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 5px 12px;
+      border-radius: 7px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 3px 10px rgba(5, 22, 80, 0.35);
+    }
+
+    .emu-alert-body {
+      position: relative;
+      z-index: 2;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 17.5px;
+      line-height: 1.45;
+      color: #051650;
+    }
+
+    .emu-alert-body p {
+      margin: 0 0 8px 0;
+    }
+
+    .emu-alert-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .emu-alert-warn {
+      color: #dc2626;
+      font-weight: 800;
+    }
+
+    .emu-alert-blue-highlight {
+      color: #0047ab;
+      font-weight: 800;
+    }
+
+    .emu-alert-orange-highlight {
+      color: #ea580c;
+      font-weight: 800;
+    }
+
+    .emu-alert-keys {
+      display: inline-block;
+      margin: 2px 2px;
+      padding: 2px 9px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #051650 0%, #0047ab 100%);
+      border: 1.5px solid #00c4ff;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+      box-shadow: 0 2px 6px rgba(5, 22, 80, 0.25);
+    }
+
   </style>
 </head>
 <body>
@@ -1783,6 +1939,27 @@
       <div id="emuActiveBox" class="hidden w-full max-w-5xl h-[82vh] bg-black border-4 border-cyan-400 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.4)] overflow-hidden relative">
         <div id="emuGameContainer" class="w-full h-full"></div>
 
+        <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (5s + FADE OUT LENTO) -->
+        <div id="emuControlsAlert" class="emu-controls-alert-overlay" aria-live="polite">
+          <div class="emu-controls-alert-retainer">
+            <div class="emu-controls-alert-box">
+              <div class="emu-alert-header-row">
+                <span class="emu-alert-title-dark">ATENÇÃO</span>
+                <span class="emu-alert-badge">CONTROLES</span>
+              </div>
+
+              <div class="emu-alert-body">
+                <p>Os games são adaptados para <span class="emu-alert-orange-highlight">teclado ou controle</span>!</p>
+                <p>Como padrão ambos vem pré-configurados, mas pode modificar e salvar da sua maneira clicando no <span class="emu-alert-blue-highlight">ícone controle do emulador</span>.</p>
+                <p>
+                  No teclado <span class="emu-alert-keys">Q,E, A,S,D,Z,X Enter, Setas, e V</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
         <div id="emuSplashOverlay">
           <div id="splashIcon" class="splash-icon-jump mb-4">🥋</div>
           <h2 id="splashTitle" class="font-brand font-black text-2xl md:text-3xl text-white mb-2">
@@ -1803,6 +1980,26 @@
       </div>
 
       <div id="emuFallbackBox" class="w-full max-w-4xl aspect-video bg-[#040d2b] border-4 border-cyan-500/50 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.28)] flex flex-col items-center justify-center p-6 text-center relative overflow-hidden">
+        <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (5s + FADE OUT LENTO) -->
+        <div id="emuControlsAlertFallback" class="emu-controls-alert-overlay" aria-live="polite">
+          <div class="emu-controls-alert-retainer">
+            <div class="emu-controls-alert-box">
+              <div class="emu-alert-header-row">
+                <span class="emu-alert-title-dark">ATENÇÃO</span>
+                <span class="emu-alert-badge">CONTROLES</span>
+              </div>
+
+              <div class="emu-alert-body">
+                <p>Os games são adaptados para <span class="emu-alert-orange-highlight">teclado ou controle</span>!</p>
+                <p>Como padrão ambos vem pré-configurados, mas pode modificar e salvar da sua maneira clicando no <span class="emu-alert-blue-highlight">ícone controle do emulador</span>.</p>
+                <p>
+                  No teclado <span class="emu-alert-keys">Q,E, A,S,D,Z,X Enter, Setas, e V</span>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div id="emuIcon" class="text-6xl mb-4 animate-bounce">🕹️</div>
         <h2 id="emuHeading" class="font-brand font-black text-2xl md:text-3xl text-white mb-2">
           CARREGANDO ROM NO EMULADOR...
@@ -2640,6 +2837,40 @@
       }, 5000);
     }
 
+    let emuAlertFadeTimeout = null;
+    let emuAlertHideTimeout = null;
+
+    function triggerEmuControlsAlert() {
+      clearTimeout(emuAlertFadeTimeout);
+      clearTimeout(emuAlertHideTimeout);
+
+      const alerts = [
+        document.getElementById('emuControlsAlert'),
+        document.getElementById('emuControlsAlertFallback')
+      ];
+
+      alerts.forEach((el) => {
+        if (!el) return;
+        el.style.display = 'flex';
+        el.classList.remove('fade-out-alert');
+        void el.offsetWidth;
+      });
+
+      // Permanece visível por 15 segundos e inicia o Fade Out lento (2.2s)
+      emuAlertFadeTimeout = setTimeout(() => {
+        alerts.forEach((el) => {
+          if (el) el.classList.add('fade-out-alert');
+        });
+      }, 15000);
+
+      // Oculta completamente ao finalizar o Fade Out (15000ms + 2200ms)
+      emuAlertHideTimeout = setTimeout(() => {
+        alerts.forEach((el) => {
+          if (el) el.style.display = 'none';
+        });
+      }, 17250);
+    }
+
     function openEmulatorFullscreen() {
       playBeep(520, 0.08);
       setTimeout(() => playBeep(780, 0.12), 70);
@@ -2650,6 +2881,9 @@
 
       const modal = document.getElementById('emulatorModal');
       modal.classList.add('engulf-active');
+
+      // Exibe o alerta centralizado durante o carregamento por 5s + Fade Out lento
+      triggerEmuControlsAlert();
 
       if (selectedGame.romPath) {
         launchEmulatorRom(selectedGame);
@@ -2662,15 +2896,17 @@
           `Plataforma: ${selectedPlatform} (${selectedGame.year}) — ${selectedGame.desc}`;
       }
 
-	if (window.parent && window.parent !== window) {
-  	window.parent.postMessage({ type: 'ARCADE_EMULATOR_OPEN' }, '*');
-	}
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ARCADE_EMULATOR_OPEN' }, '*');
+      }
     }
 
     function closeEmulatorFullscreen() {
       playBeep(420, 0.1);
       clearTimeout(splashFadeTimeout);
       clearTimeout(splashHideTimeout);
+      clearTimeout(emuAlertFadeTimeout);
+      clearTimeout(emuAlertHideTimeout);
 
       const modal = document.getElementById('emulatorModal');
       modal.classList.remove('engulf-active');
@@ -2682,9 +2918,9 @@
       }
       document.getElementById('emuGameContainer').innerHTML = '';
 
-	if (window.parent && window.parent !== window) {
-  	window.parent.postMessage({ type: 'ARCADE_EMULATOR_CLOSE' }, '*');
-	}
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ARCADE_EMULATOR_CLOSE' }, '*');
+      }
     }
 
     document.addEventListener('mousemove', (e) => {
