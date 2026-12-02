@@ -39,6 +39,35 @@
     }
     html.force-landscape-mobile #portraitNoticeBanner { display: flex; }
 
+    #copyToast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      z-index: 120;
+      background: rgba(7, 16, 38, 0.96);
+      border: 2px solid #00f5d4;
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.35);
+      border-radius: 999px;
+      padding: 8px 18px;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #copyToast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     #entranceFacade {
       position: relative; width: 100%; min-height: 100%; z-index: 50;
       display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 20px;
@@ -57,7 +86,6 @@
       pointer-events: none;
     }
 
-    /* Mantém exatamente o layout, tamanho, cor e design originais de .neon-sign-board */
     .neon-sign-board {
       position: relative;
       background: linear-gradient(180deg, #0b1638 0%, #050a1c 100%);
@@ -78,7 +106,6 @@
       font-family: 'Press Start 2P', monospace; font-size: 10px; letter-spacing: 1px;
     }
 
-    /* Efeito de LED / neon de boate falhando (open bar) apenas nas letras dentro de .neon-sign-board */
     .neon-sign-board .club-led-flicker {
       display: inline-block;
       animation: clubLedMalfunction 5.2s infinite;
@@ -193,6 +220,9 @@
     .android-poster:hover { transform: translateY(-2px); border-color: rgba(74, 222, 128, 0.75); }
     .qr-poster { cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease; }
     .qr-poster:hover { transform: translateY(-2px); border-color: rgba(74, 222, 128, 0.75); }
+    .qr-copy-img { cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+    .qr-copy-img:hover { transform: scale(1.04); box-shadow: 0 0 12px rgba(0, 245, 212, 0.55); }
+    .qr-copy-img:active { transform: scale(0.97); }
 
     .door-frame {
       width: 260px; height: 410px; flex-shrink: 0;
@@ -267,6 +297,8 @@
 </head>
 <body>
 
+  <div id="copyToast" role="status" aria-live="polite"></div>
+
   <div id="portraitNoticeBanner" role="status" aria-live="polite">
     <span>📱↔️</span>
     <span>Celular na vertical detectado — modo horizontal ativo (role ou gire o aparelho).</span>
@@ -293,9 +325,15 @@
       <div class="storefront-row">
         <aside class="side-window" aria-hidden="true">
           <div class="retro-poster qr-poster flex flex-col items-center justify-center">
-            <img src="imagens/qrcode-pix.png" alt="QR Code PIX" class="w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1" />
-            <div class="font-tech font-bold text-[11px] sm:text-xs text-pink-300 leading-tight">❤️Faça uma doação via PIX❤️</div>
-            <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">❤️Obrigado pelo carinho!❤️</div>
+            <img
+              src="imagens/qrcode-pix.png"
+              alt="Clique para copiar chave PIX"
+              title="Clique para copiar a chave PIX"
+              onclick="copyCodeToClipboard(event, 'b3d5cfff-274a-440c-b020-7faa0850827f', 'PIX')"
+              class="qr-copy-img w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1"
+            />
+            <div class="font-tech font-bold text-[11px] sm:text-xs text-pink-300 leading-tight">❖Faça uma doação via PIX❖</div>
+            <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">❤️Clique para copiar❤️</div>
           </div>
           <div id="androidDownloadPoster" class="retro-poster android-poster flex flex-col items-center justify-center" data-apk-url="" onclick="handleAndroidAppClick(event)">
             <img src="imagens/Android.png" alt="Ícone Android" class="w-9 h-9 sm:w-10 sm:h-10 object-contain mx-auto mb-1" />
@@ -306,7 +344,11 @@
 
         <div id="arcadeDoor" class="door-frame" role="button" tabindex="0" onclick="enterArcadeHouse()" onkeydown="if(event.key==='Enter'||event.key===' ') enterArcadeHouse()" title="Clique para abrir a porta e entrar na casa de jogos">
           <div class="arcade-interior-glow">
-            <div class="text-4xl mb-2">🕹️</div>
+            <img
+              src="imagens/Designer.png"
+              alt="Fliperama Memorizei Games"
+              class="w-24 h-36 sm:w-28 sm:h-44 object-contain rounded-lg shadow-lg mb-2"
+            />
             <div class="font-pixel text-[10px] text-white leading-relaxed">BEM-VINDO!</div>
             <div class="font-tech font-bold text-sm text-cyan-200 mt-1">ENTRANDO NO SALÃO...</div>
           </div>
@@ -323,8 +365,8 @@
 
           <div class="door-leaf right">
             <div class="door-glass">
-              <span class="font-pixel text-[8px] text-amber-300 leading-relaxed">25¢</span>
-              <span class="text-2xl my-1">💰</span>
+              <span class="font-pixel text-[8px] text-amber-300 leading-relaxed">FLIPERAMA</span>
+              <span class="text-2xl my-1">🕹️</span>
               <span class="font-tech font-bold text-[11px] text-white tracking-widest">16-BITS</span>
             </div>
             <div class="self-start pl-1"><div class="door-handle"></div></div>
@@ -338,12 +380,24 @@
 
         <aside class="side-window" aria-hidden="true">
           <div class="retro-poster qr-poster flex flex-col items-center justify-center">
-            <img src="imagens/qrcode-btc.png" alt="QR Code Bitcoin" class="w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-amber-300 mb-1" />
-            <div class="font-tech font-bold text-[11px] sm:text-xs text-amber-200 leading-tight">₿❤️Aceito Bitcoin❤️₿</div>
-            <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">Obrigado pela força.</div>
+            <img
+              src="imagens/qrcode-btc.png"
+              alt="QR Code Bitcoin - Clique para copiar"
+              title="Clique para copiar o endereço Bitcoin"
+              onclick="copyCodeToClipboard(event, 'bc1qqsyg7e4587pg25qphj93c4pzrz2vtavs5cdp7f9ucvathm9g4jcq5kh923', 'Bitcoin')"
+              class="qr-copy-img w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-amber-300 mb-1"
+            />
+            <div class="font-tech font-bold text-[11px] sm:text-xs text-amber-200 leading-tight">Aceito Bitcoin-clique e copie</div>
+            <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">₿ Obrigado pelo força ₿</div>
           </div>
           <div class="retro-poster qr-poster flex flex-col items-center justify-center">
-            <img src="imagens/qrcode-ln.jpg" alt="QR Code Lightning Network" class="w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1" />
+            <img
+              src="imagens/qrcode-ln.jpg"
+              alt="QR Code Lightning Network - Clique para copiar"
+              title="Clique para copiar a invoice Lightning Network"
+              onclick="copyCodeToClipboard(event, 'LNBC1P4SMFK9PP5EVTWPK6VC3SV2NN2L7GRUQ5WKPFZSFXFS8NJZ3XXM3Q9AKEQ935QDQQCQZZGXQYZ5VQRZJQ2JVJHY8WN25PU8E66NSSNP2DRL2NJ30UM5U4WZAFGQENY8PKKHJAKX6MUHN2DK0YUQQQQRYQQQQTHQQPYRZJQFLQSHHRGTW70SYLVSVUNYQ793C206P2XDQ02EQ65YPPEYGGFQNSTKX6MUHN2DK0YUQQQQRYQQQQTHQQPYSP56DRLZYA6YFRNUXFYU05SWM5UWSMUGG0QG6DVWVKXQYS3VR6M5U2S9QRSGQ4C8Y53TN2MYCXMF36CW7K2WAH8XXSAP7W30YJULL3GQQX0TRATFHQ97DURE05LQMAT7XGU8TQ675VX7088A483HS5WT4TAR2TV7A5VCQ3VW9CL', 'Lightning Network')"
+              class="qr-copy-img w-24 h-24 sm:w-28 sm:h-28 object-contain bg-white p-1 rounded-md border border-cyan-300 mb-1"
+            />
             <div class="font-tech font-bold text-[11px] sm:text-xs text-amber-300 leading-tight">⚡Aceito BTC na LN.⚡</div>
             <div class="font-tech text-[11px] sm:text-xs text-cyan-200 leading-tight mt-0.5">⚡Lightning Network⚡</div>
           </div>
@@ -362,19 +416,75 @@
     const introMusic = document.getElementById('introMusic');
     const playlistPlayer = document.getElementById('playlistPlayer');
     const arcadeIframe = document.getElementById('arcadeIframe');
+    const copyToast = document.getElementById('copyToast');
+    let copyToastTimeout = null;
 
-    const MUSIC_PLAYLIST = [
-      { label: 'M',   src: 'MUSICA/M.mp3' },
-      { label: 'M2',  src: 'MUSICA/M2.mp3' },
-      { label: 'M3',  src: 'MUSICA/M3.mp3' },
-      { label: 'M4',  src: 'MUSICA/M4.mp3' },
-      { label: 'M5',  src: 'MUSICA/M5.mp3' },
-      { label: 'M6',  src: 'MUSICA/M6.mp3' },
-      { label: 'M7',  src: 'MUSICA/M7.mp3' },
-      { label: 'M8',  src: 'MUSICA/M8.mp3' },
-      { label: 'M9',  src: 'MUSICA/M9.mp3' },
-      { label: 'M10', src: 'MUSICA/M10.mp3' }
-    ];
+    function showCopyToast(message) {
+      if (!copyToast) return;
+      copyToast.textContent = message;
+      copyToast.classList.add('show');
+      if (copyToastTimeout) clearTimeout(copyToastTimeout);
+      copyToastTimeout = setTimeout(() => {
+        copyToast.classList.remove('show');
+      }, 2400);
+    }
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (e) {
+        copied = false;
+      }
+      document.body.removeChild(textarea);
+      return copied;
+    }
+
+    function copyCodeToClipboard(event, code, label) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code)
+          .then(() => {
+            showCopyToast(`✅ Código ${label} copiado (Ctrl + C)!`);
+          })
+          .catch(() => {
+            const ok = fallbackCopyText(code);
+            showCopyToast(ok ? `✅ Código ${label} copiado (Ctrl + C)!` : `⚠️ Não foi possível copiar o código ${label}.`);
+          });
+      } else {
+        const ok = fallbackCopyText(code);
+        showCopyToast(ok ? `✅ Código ${label} copiado (Ctrl + C)!` : `⚠️ Não foi possível copiar o código ${label}.`);
+      }
+    }
+
+ const MUSIC_PLAYLIST = [
+  { label: 'M',   src: 'MUSICA/M.mp3' },
+  { label: 'M2',  src: 'MUSICA/M2.mp3' },
+  { label: 'M3',  src: 'MUSICA/M3.mp3' },
+  { label: 'M4',  src: 'MUSICA/M4.mp3' },
+  { label: 'M5',  src: 'MUSICA/M5.mp3' },
+  { label: 'M6',  src: 'MUSICA/M6.mp3' },
+  { label: 'M7',  src: 'MUSICA/M7.mp3' },
+  { label: 'M8',  src: 'MUSICA/M8.mp3' },
+  { label: 'M9',  src: 'MUSICA/M9.mp3' },
+  { label: 'M10', src: 'MUSICA/M10.mp3' },
+  { label: 'M11', src: 'MUSICA/M11.mp3' },
+  { label: 'M12', src: 'MUSICA/M12.mp3' },
+  { label: 'M13', src: 'MUSICA/M13.mp3' },
+  { label: 'M14', src: 'MUSICA/M14.mp3' }
+];
 
     let mode = 'intro';
     let playlistIndex = 0;
