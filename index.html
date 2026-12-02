@@ -303,7 +303,7 @@
        de altura útil da janela do navegador, cobrindo 1024x768, 1280x720,
        1366x768 mesmo com barras de abas/endereços do navegador, até 4K).
     ===================================================================== */
-    @media (min-width: 1020px) and (min-height: 580px) {
+    @media (min-width: 1024px) and (min-height: 580px) {
       html:not(.force-landscape-mobile),
       html:not(.force-landscape-mobile) body {
         overflow: hidden;
@@ -327,6 +327,8 @@
         overflow: hidden;
       }
 
+
+
       html:not(.force-landscape-mobile) .neon-sign-board {
         flex-shrink: 0;
         padding: clamp(8px, 1.4vh, 14px) clamp(18px, 2.5vw, 28px);
@@ -344,7 +346,9 @@
 
       html:not(.force-landscape-mobile) .storefront-row {
         align-items: flex-end;
+        justify-content: center;
         gap: clamp(18px, 2.4vw, 34px);
+        width: 100%;
         max-width: 1200px;
         flex: 1 1 auto;
         min-height: 0;
