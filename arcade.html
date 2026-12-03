@@ -2348,7 +2348,6 @@
   <script>
     const MUSIC_PLAYLIST = [
       { label: 'M',   src: 'MUSICA/M.mp3' },
-      { label: 'M1',  src: 'MUSICA/M1.mp3' },
       { label: 'M2',  src: 'MUSICA/M2.mp3' },
       { label: 'M3',  src: 'MUSICA/M3.mp3' },
       { label: 'M4',  src: 'MUSICA/M4.mp3' },
@@ -2361,113 +2360,8 @@
       { label: 'M11', src: 'MUSICA/M11.mp3' },
       { label: 'M12', src: 'MUSICA/M12.mp3' },
       { label: 'M13', src: 'MUSICA/M13.mp3' },
-      { label: 'M14', src: 'MUSICA/M14.mp3' },
-      { label: 'M15', src: 'MUSICA/M15.mp3' }
+      { label: 'M14', src: 'MUSICA/M14.mp3' }
     ];
-
-    const BLOCKED_TRACK_NAMES = new Set([
-      'm', 'm1', 'm2', 'm3', 'm4', 'm5', 'm6', 'm7',
-      'm8', 'm9', 'm10', 'm11', 'm12', 'm13', 'm14', 'm15'
-    ]);
-
-    let musicLockedByO = false;
-    let iMp3HasPlayed = false;
-
-    function isRestrictedTrack(mediaOrLabel) {
-      const raw = typeof mediaOrLabel === 'string'
-        ? mediaOrLabel
-        : (
-            (mediaOrLabel && (mediaOrLabel.currentSrc || mediaOrLabel.src || mediaOrLabel.dataset?.track || mediaOrLabel.id)) || ''
-          );
-      const normalized = String(raw)
-        .toLowerCase()
-        .split('?')[0]
-        .split('/')
-        .pop()
-        .replace(/\.mp3$/i, '')
-        .trim();
-
-      return BLOCKED_TRACK_NAMES.has(normalized);
-    }
-
-    function isIMp3Source(value) {
-      if (!value) return false;
-      const clean = String(value).toLowerCase().split('?')[0];
-      return /(?:^|[\/_\-\s])i\.mp3$/i.test(clean) || clean === 'i';
-    }
-
-    function stopAllRestrictedMusicNow() {
-      musicLockedByO = true;
-      bgMusicPlaying = false;
-
-      const targets = [window];
-      try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (e) {}
-      try { if (window.top && window.top !== window && !targets.includes(window.top)) targets.push(window.top); } catch (e) {}
-
-      targets.forEach(win => {
-        try {
-          const doc = win.document;
-          if (!doc) return;
-          doc.querySelectorAll('audio, video').forEach(media => {
-            if (media.id === 'powerOffAudio') return;
-            const srcVal = media.currentSrc || media.getAttribute('src') || media.src || '';
-            if (!srcVal || isRestrictedTrack(srcVal) || !isIMp3Source(srcVal)) {
-              try {
-                media.pause();
-                media.currentTime = 0;
-              } catch (err) {}
-            }
-          });
-        } catch (err) {}
-      });
-
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({
-          type: 'STOP_BG_MUSIC',
-          tracks: Array.from(BLOCKED_TRACK_NAMES),
-          lockedUntil: 'I.mp3'
-        }, '*');
-        window.parent.postMessage({
-          type: 'LOCK_BG_MUSIC_UNTIL_I',
-          tracks: Array.from(BLOCKED_TRACK_NAMES)
-        }, '*');
-      }
-
-      if (typeof applyParentMusicState === 'function') {
-        applyParentMusicState(false);
-      }
-    }
-
-    function unlockMusicAfterIMp3(autoStartIfEntered = true) {
-      iMp3HasPlayed = true;
-      musicLockedByO = false;
-
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'UNLOCK_BG_MUSIC_AFTER_I' }, '*');
-      }
-
-      if (autoStartIfEntered && enteredHouseOnce && !bgMusicPlaying) {
-        startBackgroundMusicOnEnterHouse();
-      }
-    }
-
-    document.addEventListener('play', (event) => {
-      const target = event.target;
-      if (!target || (target.tagName !== 'AUDIO' && target.tagName !== 'VIDEO')) return;
-
-      const src = target.currentSrc || target.getAttribute('src') || target.src || '';
-      if (isIMp3Source(src)) {
-        unlockMusicAfterIMp3(false);
-        return;
-      }
-
-      if (musicLockedByO && target.id !== 'powerOffAudio' && isRestrictedTrack(src)) {
-        try {
-          target.pause();
-          target.currentTime = 0;
-        } catch (e) {}
-      }
-    }, true);
 
     const CATALOG = {
       'Fliperama': [
@@ -2655,7 +2549,6 @@
           const doc = win.document;
           if (!doc) return;
           doc.querySelectorAll('audio, video').forEach(media => {
-            if (media.id === 'powerOffAudio') return;
             try {
               media.pause();
               media.currentTime = 0;
@@ -2680,15 +2573,8 @@
     }
 
     function startBackgroundMusicOnEnterHouse() {
-      enteredHouseOnce = true;
-
-      if (musicLockedByO) {
-        bgMusicPlaying = false;
-        applyParentMusicState(false);
-        return;
-      }
-
       bgMusicPlaying = true;
+      enteredHouseOnce = true;
 
       if (audioEnabled) {
         ensureAudioContext();
@@ -2704,7 +2590,7 @@
           if (!doc) return;
           doc.querySelectorAll('audio, video').forEach(media => {
             try {
-              if (media.id === 'streetAmbientPlayer' || media.id === 'powerOffAudio') {
+              if (media.id === 'streetAmbientPlayer') {
                 media.pause();
                 media.currentTime = 0;
                 return;
@@ -2778,8 +2664,6 @@
     }
 
     async function startOMp3First() {
-      stopAllRestrictedMusicNow();
-
       try {
         if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') {
           await audioCtx.resume().catch(() => {});
@@ -2831,16 +2715,34 @@
     }
 
     function hardCutAndResetAllMusic() {
-      stopAllRestrictedMusicNow();
+      bgMusicPlaying = false;
       isStaticRunning = false;
       if (typeof staticAnimFrame !== 'undefined' && staticAnimFrame) cancelAnimationFrame(staticAnimFrame);
       if (typeof splitTimeout !== 'undefined' && splitTimeout) clearTimeout(splitTimeout);
       if (typeof countdownInterval !== 'undefined' && countdownInterval) clearInterval(countdownInterval);
       if (typeof stopStaticSound === 'function') stopStaticSound();
 
+      const targets = [window];
+      try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (e) {}
+      try { if (window.top && window.top !== window && !targets.includes(window.top)) targets.push(window.top); } catch (e) {}
+
+      targets.forEach(win => {
+        try {
+          const doc = win.document;
+          if (!doc) return;
+          doc.querySelectorAll('audio, video').forEach(media => {
+            if (media.id === 'powerOffAudio') return;
+            try {
+              media.pause();
+              media.currentTime = 0;
+            } catch (err) {}
+          });
+        } catch (err) {}
+      });
+
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'STOP_BG_MUSIC', tracks: Array.from(BLOCKED_TRACK_NAMES) }, '*');
-        window.parent.postMessage({ type: 'PAUSE_BG_MUSIC', tracks: Array.from(BLOCKED_TRACK_NAMES) }, '*');
+        window.parent.postMessage({ type: 'STOP_BG_MUSIC' }, '*');
+        window.parent.postMessage({ type: 'PAUSE_BG_MUSIC' }, '*');
       }
       if (typeof applyParentMusicState === 'function') {
         applyParentMusicState(false);
@@ -2922,7 +2824,7 @@
       isReturningToDoor = true;
       clearReturnToDoorTimers();
 
-      // 1) Corta músicas anteriores (M .. M15) e trava até I.mp3 tocar
+      // 1) Corta músicas anteriores
       hardCutAndResetAllMusic();
 
       // 2) Roda PRIMEIRO a música O.mp3 e JUNTO com ela roda a animação de desligar o arcade
@@ -3598,6 +3500,7 @@
         '.arcade-btn-round, .deck-play-rect-btn, .crt-cta-btn, .coin-slot, .return-door-btn, .joystick-base'
       );
 
+      // Clicar na camada do protetor de tela (karateca.gif) fecha e reinicia os 30s
       if (screensaverEl && screensaverEl.dataset.ssBound !== '1') {
         screensaverEl.dataset.ssBound = '1';
         screensaverEl.addEventListener('click', (e) => {
@@ -3607,6 +3510,7 @@
         });
       }
 
+      // 1) Clique na tela do arcade (CRT monitor)
       if (crtMonitor && crtMonitor.dataset.ssCrtBound !== '1') {
         crtMonitor.dataset.ssCrtBound = '1';
         crtMonitor.addEventListener('click', () => {
@@ -3614,6 +3518,7 @@
         });
       }
 
+      // 2) Clique nos menubars laterais (Plataformas / Melhores Jogos)
       sideMenubars.forEach((menu) => {
         if (menu.dataset.ssMenuBound !== '1') {
           menu.dataset.ssMenuBound = '1';
@@ -3623,6 +3528,7 @@
         }
       });
 
+      // 3) Clique nos botões do arcade
       arcadeButtons.forEach((btn) => {
         if (btn.dataset.ssBtnBound !== '1') {
           btn.dataset.ssBtnBound = '1';
@@ -3632,6 +3538,7 @@
         }
       });
 
+      // Não escuta mousemove, pointermove, scroll/wheel nem cliques fora dos alvos citados
       resetScreensaverTimer();
     }
 
@@ -3649,27 +3556,7 @@
     window.addEventListener('message', (event) => {
       const data = event.data;
       if (!data || typeof data !== 'object') return;
-
-      const msgTrackOrSrc = data.track || data.trackLabel || data.src || data.file || '';
-      if (
-        data.type === 'I_MP3_PLAYED' ||
-        data.type === 'I_MP3_STARTED' ||
-        data.type === 'PLAY_I_MP3' ||
-        isIMp3Source(msgTrackOrSrc)
-      ) {
-        unlockMusicAfterIMp3(true);
-        return;
-      }
-
       if (data.type === 'ARCADE_MUSIC_STATE') {
-        if (musicLockedByO && Boolean(data.playing) && isRestrictedTrack(msgTrackOrSrc)) {
-          bgMusicPlaying = false;
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: 'STOP_BG_MUSIC', tracks: Array.from(BLOCKED_TRACK_NAMES) }, '*');
-          }
-          applyParentMusicState(false, msgTrackOrSrc);
-          return;
-        }
         bgMusicPlaying = Boolean(data.playing);
         applyParentMusicState(Boolean(data.playing), data.trackLabel || '');
       } else if (
@@ -3677,10 +3564,7 @@
         data.type === 'ENTER_HOUSE' ||
         data.type === 'PLAY_ARCADE_ENTRANCE_CRT'
       ) {
-        enteredHouseOnce = true;
-        if (!musicLockedByO) {
-          startBackgroundMusicOnEnterHouse();
-        }
+        startBackgroundMusicOnEnterHouse();
         triggerCrtEntranceEffect();
         requestAnimationFrame(() => {
           playSideMenusSlideIn();
@@ -3712,21 +3596,18 @@
     syncArcadeMobileLandscape();
 
     function requestParentToggleMusic() {
-      if (musicLockedByO && !iMp3HasPlayed) return;
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'TOGGLE_BG_MUSIC' }, '*');
       }
     }
 
     function requestParentPrevMusic() {
-      if (musicLockedByO && !iMp3HasPlayed) return;
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'PREV_BG_MUSIC' }, '*');
       }
     }
 
     function requestParentNextMusic() {
-      if (musicLockedByO && !iMp3HasPlayed) return;
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'NEXT_BG_MUSIC' }, '*');
       }
