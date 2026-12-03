@@ -343,12 +343,17 @@
       height: 100%;
       z-index: 10;
       background: #040d2b;
+      display: none;
       visibility: hidden;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.6s ease;
     }
+    #arcadeFrameWrapper.arcade-mounted {
+      display: block;
+    }
     #arcadeFrameWrapper.arcade-visible {
+      display: block;
       visibility: visible;
       opacity: 1;
       pointer-events: auto;
@@ -476,7 +481,7 @@
     <canvas id="windDebrisCanvas" aria-hidden="true"></canvas>
 
     <div id="arcadeFrameWrapper">
-      <iframe id="arcadeIframe" src="arcade.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad" onload="sendMusicStateToArcade(); if (hasEntered) sendPlayArcadeEntranceCrt();"></iframe>
+      <iframe id="arcadeIframe" data-src="arcade.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad" onload="handleArcadeIframeLoad()"></iframe>
     </div>
   </div>
 
@@ -488,10 +493,59 @@
     const arcadeFrameWrapper = document.getElementById('arcadeFrameWrapper');
     const copyToast = document.getElementById('copyToast');
     let copyToastTimeout = null;
+    let pendingEntranceCrtOnLoad = false;
+
+    function enableArcadeIframe(shouldShow = true, playEntranceCrt = false) {
+      if (!arcadeFrameWrapper || !arcadeIframe) return;
+      arcadeFrameWrapper.classList.add('arcade-mounted');
+      if (shouldShow) {
+        arcadeFrameWrapper.classList.add('arcade-visible');
+      }
+      const targetSrc = (arcadeIframe.dataset.src || 'arcade.html').trim();
+      const currentSrcAttr = (arcadeIframe.getAttribute('src') || '').trim();
+      if (!currentSrcAttr || currentSrcAttr === 'about:blank') {
+        pendingEntranceCrtOnLoad = Boolean(playEntranceCrt);
+        arcadeIframe.src = targetSrc;
+      } else if (playEntranceCrt) {
+        sendPlayArcadeEntranceCrt();
+      }
+      sendMusicStateToArcade();
+    }
+
+    function disableArcadeIframe() {
+      pendingEntranceCrtOnLoad = false;
+      if (arcadeFrameWrapper) {
+        arcadeFrameWrapper.classList.remove('arcade-visible');
+        arcadeFrameWrapper.classList.remove('arcade-mounted');
+      }
+      if (arcadeIframe) {
+        try {
+          if (arcadeIframe.contentWindow) {
+            arcadeIframe.contentWindow.postMessage({ type: 'ARCADE_UNLOAD_OR_PAUSE' }, '*');
+          }
+        } catch (e) {}
+        arcadeIframe.setAttribute('src', 'about:blank');
+      }
+    }
+
+    function handleArcadeIframeLoad() {
+      if (!arcadeIframe) return;
+      const currentSrcAttr = (arcadeIframe.getAttribute('src') || '').trim();
+      if (!currentSrcAttr || currentSrcAttr === 'about:blank') return;
+      sendMusicStateToArcade();
+      if (hasEntered && pendingEntranceCrtOnLoad) {
+        pendingEntranceCrtOnLoad = false;
+        sendPlayArcadeEntranceCrt();
+      }
+    }
 
     function setArcadeFrameVisible(visible) {
       if (!arcadeFrameWrapper) return;
-      arcadeFrameWrapper.classList.toggle('arcade-visible', Boolean(visible));
+      if (visible) {
+        enableArcadeIframe(true, false);
+      } else {
+        arcadeFrameWrapper.classList.remove('arcade-visible');
+      }
     }
 
     function showCopyToast(message) {
@@ -710,6 +764,8 @@
 
     function sendMusicStateToArcade() {
       if (arcadeIframe && arcadeIframe.contentWindow) {
+        const srcAttr = (arcadeIframe.getAttribute('src') || '').trim();
+        if (!srcAttr || srcAttr === 'about:blank') return;
         arcadeIframe.contentWindow.postMessage({ type: 'ARCADE_MUSIC_STATE', playing: isMusicPlaying }, '*');
       }
     }
@@ -824,6 +880,8 @@
 
     function sendPlayArcadeEntranceCrt() {
       if (arcadeIframe && arcadeIframe.contentWindow) {
+        const srcAttr = (arcadeIframe.getAttribute('src') || '').trim();
+        if (!srcAttr || srcAttr === 'about:blank') return;
         arcadeIframe.contentWindow.postMessage({ type: 'PLAY_ARCADE_ENTRANCE_CRT', source: 'ENTRAR_NA_CASA' }, '*');
       }
     }
@@ -841,6 +899,7 @@
       playlistIndex = 0;
       playDoorChime();
 
+      // Desliga completamente o requestAnimationFrame do #windDebrisCanvas ao entrar na casa
       if (window.__setWindDebrisActive) {
         window.__setWindDebrisActive(false);
       }
@@ -862,13 +921,12 @@
       fitFacadeTo1280x720();
       void facade.offsetWidth;
 
-      // 1º: Abre apenas as portas (arcade.html continua totalmente oculto)
+      // 1º: Abre apenas as portas (arcade.html continua totalmente oculto e desligado)
       door.classList.add('doors-open');
 
-      // 2º: Quando a porta já abriu, revela o arcade.html por trás e inicia o zoom de entrada
+      // 2º: Quando a porta já abriu, liga e revela o arcade.html por trás e inicia o zoom de entrada
       setTimeout(() => {
-        setArcadeFrameVisible(true);
-        sendPlayArcadeEntranceCrt();
+        enableArcadeIframe(true, true);
         facade.classList.add('entering-arcade');
       }, 950);
 
@@ -876,6 +934,16 @@
       setTimeout(() => {
         facade.style.display = 'none';
       }, 2600);
+    }
+
+    function returnToStreetFromArcade() {
+      stopAndResetAllMusic();
+      hasEntered = false;
+      isOnStreet = true;
+      scheduleStreetMusicAfterReturn(2000);
+      if (window.__setWindDebrisActive) {
+        window.__setWindDebrisActive(true, true);
+      }
     }
 
     function toggleBgMusic() {
@@ -888,19 +956,18 @@
       if (typeof data === 'string') {
         const normalized = data.trim().toLowerCase();
         if (normalized.includes('voltar para a porta') || normalized.includes('voltar para a rua')) {
-          stopAndResetAllMusic();
-          hasEntered = false;
-          isOnStreet = true;
-          scheduleStreetMusicAfterReturn(2000);
+          returnToStreetFromArcade();
+          disableArcadeIframe();
         }
         return;
       }
       if (!data || typeof data !== 'object') return;
 
       if (data.type === 'ARCADE_EMULATOR_OPEN') {
-        setArcadeFrameVisible(true);
+        enableArcadeIframe(true, false);
         if (isMusicPlaying) { pausedByEmulator = true; pauseAllMusic(); }
       } else if (data.type === 'ARCADE_EMULATOR_CLOSE') {
+        enableArcadeIframe(true, false);
         if (pausedByEmulator && !userPausedManually) { pausedByEmulator = false; playCurrentAudio(); }
       } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
         stopAndResetAllMusic();
@@ -915,13 +982,7 @@
         data.type === 'ARCADE_RETURN_TO_DOOR' ||
         data.type === 'VOLTAR_PARA_A_PORTA'
       ) {
-        stopAndResetAllMusic();
-        hasEntered = false;
-        isOnStreet = true;
-        scheduleStreetMusicAfterReturn(2000);
-        if (window.__setWindDebrisActive) {
-          window.__setWindDebrisActive(true, true);
-        }
+        returnToStreetFromArcade();
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
         const fadeMs = Number(data.fadeDurationMs) || 1500;
@@ -949,6 +1010,7 @@
           });
         }
       } else if (data.type === 'ARCADE_FINISH_RETURN_DOOR') {
+        returnToStreetFromArcade();
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
 
@@ -975,19 +1037,14 @@
             door.classList.remove('closing-slow');
             door.style.removeProperty('--door-close-duration');
             hasEntered = false;
-            setArcadeFrameVisible(false);
+            disableArcadeIframe();
           }, 1500);
         } else {
           hasEntered = false;
-          setArcadeFrameVisible(false);
+          disableArcadeIframe();
         }
       } else if (data.type === 'ARCADE_RETURN_DOOR') {
-        stopAndResetAllMusic();
-        hasEntered = false;
-        scheduleStreetMusicAfterReturn(2000);
-        if (window.__setWindDebrisActive) {
-          window.__setWindDebrisActive(true, true);
-        }
+        returnToStreetFromArcade();
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
         if (facade) {
@@ -1019,8 +1076,11 @@
             door.classList.remove('closing-slow');
             door.style.removeProperty('--door-close-duration');
             hasEntered = false;
-            setArcadeFrameVisible(false);
+            disableArcadeIframe();
           }, 2400);
+        } else {
+          hasEntered = false;
+          disableArcadeIframe();
         }
       }
     });
@@ -1052,6 +1112,7 @@
       let stepElapsed = 0;
       let spawnCooldownMs = 0;
       let debrisEnabled = true;
+      let rafId = null;
 
       function resizeDebrisCanvas() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1252,6 +1313,11 @@
       }
 
       function step(now) {
+        if (!debrisEnabled) {
+          rafId = null;
+          return;
+        }
+
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         const dtMs = now - lastTime;
         lastTime = now;
@@ -1261,42 +1327,40 @@
 
         ctx.clearRect(0, 0, viewW, viewH);
 
-        if (debrisEnabled) {
-          advanceSchedule(dtMs);
-          const currentStep = SCHEDULE_STEPS_MS[stepIndex];
+        advanceSchedule(dtMs);
+        const currentStep = SCHEDULE_STEPS_MS[stepIndex];
 
-          if (currentStep.active && particles.length < MAX_CONCURRENT_PAPERS) {
-            spawnCooldownMs -= dtMs;
-            if (spawnCooldownMs <= 0) {
-              const targetBatch = Math.min(
-                MAX_CONCURRENT_PAPERS - particles.length,
-                2 + Math.floor(Math.random() * 3) // 2 a 4 papéis/jornais no lote
-              );
-              let hasNewspaperInBatch = false;
-              for (let b = 0; b < targetBatch; b++) {
-                const p = createPaperOrNewspaper(viewW, viewH);
-                if (p.isNewspaper) hasNewspaperInBatch = true;
-                p.x += b * (24 + Math.random() * 38);
-                particles.push(p);
-              }
-
-              // De vez em quando (~40% das vezes quando há jornal no lote), 2 ou 3 folhas de árvore pegam carona na mesma rajada
-              if (hasNewspaperInBatch && treeLeaves.length === 0 && Math.random() < 0.42) {
-                const gustLeafCount = Math.random() < 0.5 ? 2 : 3;
-                for (let k = 0; k < gustLeafCount; k++) {
-                  const leaf = createTreeLeaf(viewW, viewH);
-                  leaf.x += k * (30 + Math.random() * 55);
-                  // Mantém na faixa média/baixa acompanhando o fluxo do jornal
-                  leaf.y = viewH * (0.58 + Math.random() * 0.28);
-                  treeLeaves.push(leaf);
-                }
-                // Reinicia o temporizador independente para não acumular logo em seguida
-                nextLeafSpawnMs = 10000 + Math.random() * 30000;
-              }
-
-              // Próximo disparo dentro da janela ativa com variação irregular
-              spawnCooldownMs = 1400 + Math.random() * 2600;
+        if (currentStep.active && particles.length < MAX_CONCURRENT_PAPERS) {
+          spawnCooldownMs -= dtMs;
+          if (spawnCooldownMs <= 0) {
+            const targetBatch = Math.min(
+              MAX_CONCURRENT_PAPERS - particles.length,
+              2 + Math.floor(Math.random() * 3) // 2 a 4 papéis/jornais no lote
+            );
+            let hasNewspaperInBatch = false;
+            for (let b = 0; b < targetBatch; b++) {
+              const p = createPaperOrNewspaper(viewW, viewH);
+              if (p.isNewspaper) hasNewspaperInBatch = true;
+              p.x += b * (24 + Math.random() * 38);
+              particles.push(p);
             }
+
+            // De vez em quando (~40% das vezes quando há jornal no lote), 2 ou 3 folhas de árvore pegam carona na mesma rajada
+            if (hasNewspaperInBatch && treeLeaves.length === 0 && Math.random() < 0.42) {
+              const gustLeafCount = Math.random() < 0.5 ? 2 : 3;
+              for (let k = 0; k < gustLeafCount; k++) {
+                const leaf = createTreeLeaf(viewW, viewH);
+                leaf.x += k * (30 + Math.random() * 55);
+                // Mantém na faixa média/baixa acompanhando o fluxo do jornal
+                leaf.y = viewH * (0.58 + Math.random() * 0.28);
+                treeLeaves.push(leaf);
+              }
+              // Reinicia o temporizador independente para não acumular logo em seguida
+              nextLeafSpawnMs = 10000 + Math.random() * 30000;
+            }
+
+            // Próximo disparo dentro da janela ativa com variação irregular
+            spawnCooldownMs = 1400 + Math.random() * 2600;
           }
         }
 
@@ -1330,20 +1394,18 @@
         }
 
         // Temporizador independente de 10s a 40s para soltar 2 ou 3 folhas de árvore
-        if (debrisEnabled) {
-          nextLeafSpawnMs -= dtMs;
-          if (nextLeafSpawnMs <= 0) {
-            const leafCount = Math.random() < 0.5 ? 2 : 3; // 2 ou 3 folhas
-            for (let k = 0; k < leafCount; k++) {
-              const leaf = createTreeLeaf(viewW, viewH);
-              leaf.x += k * (35 + Math.random() * 60);
-              const verticalOffsets = [0, -42, 42];
-              leaf.y += verticalOffsets[k] + (-18 + Math.random() * 36);
-              treeLeaves.push(leaf);
-            }
-            // Próximo intervalo aleatório entre 10s e 40s
-            nextLeafSpawnMs = 10000 + Math.random() * 30000;
+        nextLeafSpawnMs -= dtMs;
+        if (nextLeafSpawnMs <= 0) {
+          const leafCount = Math.random() < 0.5 ? 2 : 3; // 2 ou 3 folhas
+          for (let k = 0; k < leafCount; k++) {
+            const leaf = createTreeLeaf(viewW, viewH);
+            leaf.x += k * (35 + Math.random() * 60);
+            const verticalOffsets = [0, -42, 42];
+            leaf.y += verticalOffsets[k] + (-18 + Math.random() * 36);
+            treeLeaves.push(leaf);
           }
+          // Próximo intervalo aleatório entre 10s e 40s
+          nextLeafSpawnMs = 10000 + Math.random() * 30000;
         }
 
         for (let i = treeLeaves.length - 1; i >= 0; i--) {
@@ -1373,7 +1435,23 @@
           }
         }
 
-        requestAnimationFrame(step);
+        rafId = requestAnimationFrame(step);
+      }
+
+      function startDebrisLoop() {
+        if (rafId !== null || !debrisEnabled) return;
+        lastTime = performance.now();
+        rafId = requestAnimationFrame(step);
+      }
+
+      function stopDebrisLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        particles.length = 0;
+        treeLeaves.length = 0;
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       }
 
       window.__setWindDebrisActive = function(active, resetCycle = false) {
@@ -1385,9 +1463,14 @@
           nextLeafSpawnMs = 10000 + Math.random() * 30000;
         }
         canvas.classList.toggle('hidden-debris', !debrisEnabled);
+        if (debrisEnabled) {
+          startDebrisLoop();
+        } else {
+          stopDebrisLoop();
+        }
       };
 
-      requestAnimationFrame(step);
+      startDebrisLoop();
     })();
     </script>
 </body>

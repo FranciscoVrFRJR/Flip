@@ -1123,6 +1123,12 @@
       animation: crt80sVerticalHold 7.5s infinite, crt80sPhosphorFlicker 0.14s infinite;
     }
 
+    body.emulator-perf-mode .arcade-screensaver-layer,
+    body.emulator-perf-mode .arcade-screensaver-layer * {
+      display: none !important;
+      animation: none !important;
+    }
+
     .arcade-screensaver-layer.active::before {
       content: '';
       position: absolute;
@@ -2138,12 +2144,13 @@
               <div class="arcade-screensaver-layer" id="arcadeScreensaver" title="Clique na tela do arcade para sair do protetor de tela">
                 <div class="screensaver-top-bar">
                   <span class="screensaver-badge">★ DEMO / SCREENSAVER ★</span>
-                  <span class="font-brand font-extrabold text-[10px] text-orange-400 tracking-wider">30S IDLE</span>
+                  <span class="font-brand font-extrabold text-[10px] text-orange-400 tracking-wider">45S IDLE</span>
                 </div>
 
                 <div class="screensaver-dance-stage">
                   <img
-                    src="imagens/karateca.gif"
+                    src=""
+                    data-gif-src="imagens/karateca.gif"
                     id="screensaverKaratecaGif"
                     class="screensaver-karateca-img"
                     alt="Karateca dançando"
@@ -3411,8 +3418,11 @@
       setTimeout(() => playBeep(780, 0.12), 70);
       setTimeout(() => playBeep(1040, 0.18), 150);
 
-      if (typeof isScreensaverActive !== 'undefined' && isScreensaverActive && typeof exitScreensaverMode === 'function') {
-        exitScreensaverMode(true);
+      if (typeof stopScreensaverTimer === 'function') {
+        stopScreensaverTimer();
+      }
+      if (typeof exitScreensaverMode === 'function') {
+        exitScreensaverMode(false);
       }
 
       setArcadeBackgroundActive(false);
@@ -3484,22 +3494,42 @@
 
 
     // =========================================================
-    // PROTETOR DE TELA AUTOMÁTICO (40 SEGUNDOS DE INATIVIDADE)
+    // PROTETOR DE TELA AUTOMÁTICO (45 SEGUNDOS DE INATIVIDADE)
     // =========================================================
-    const SCREENSAVER_IDLE_MS = 40000;
+    const SCREENSAVER_IDLE_MS = 45000;
     let screensaverIdleTimer = null;
     let isScreensaverActive = false;
 
-    function refreshScreensaverGif() {
+    function isEmulatorCurrentlyOpen() {
+      const modal = document.getElementById('emulatorModal');
+      return Boolean(
+        document.body.classList.contains('emulator-perf-mode') ||
+        (modal && modal.classList.contains('engulf-active'))
+      );
+    }
+
+    function stopScreensaverTimer() {
+      clearTimeout(screensaverIdleTimer);
+      screensaverIdleTimer = null;
+    }
+
+    function startScreensaverGif() {
       const gifEl = document.getElementById('screensaverKaratecaGif');
       if (!gifEl) return;
-      gifEl.src = 'imagens/karateca.gif?t=' + Date.now();
+      const baseSrc = gifEl.dataset.gifSrc || 'imagens/karateca.gif';
+      gifEl.src = `${baseSrc}?t=${Date.now()}`;
+    }
+
+    function stopScreensaverGif() {
+      const gifEl = document.getElementById('screensaverKaratecaGif');
+      if (!gifEl) return;
+      gifEl.removeAttribute('src');
+      gifEl.src = '';
     }
 
     function enterScreensaverMode() {
-      const modal = document.getElementById('emulatorModal');
-      if (modal && modal.classList.contains('engulf-active')) {
-        resetScreensaverTimer();
+      if (isEmulatorCurrentlyOpen()) {
+        stopScreensaverTimer();
         return;
       }
 
@@ -3512,7 +3542,7 @@
       }
 
       isScreensaverActive = true;
-      refreshScreensaverGif();
+      startScreensaverGif();
       screensaverEl.classList.add('active');
     }
 
@@ -3521,8 +3551,10 @@
       if (screensaverEl) {
         screensaverEl.classList.remove('active');
       }
+      stopScreensaverGif();
       isScreensaverActive = false;
-      if (keepPreview) {
+
+      if (keepPreview && !isEmulatorCurrentlyOpen()) {
         const previewStage = document.getElementById('gamePreviewStage');
         const logoStage = document.getElementById('logoStage');
         if (previewStage && !previewStage.classList.contains('visible')) {
@@ -3533,13 +3565,19 @@
     }
 
     function resetScreensaverTimer() {
-      clearTimeout(screensaverIdleTimer);
+      stopScreensaverTimer();
+      if (isEmulatorCurrentlyOpen()) return;
+
       screensaverIdleTimer = setTimeout(() => {
         enterScreensaverMode();
       }, SCREENSAVER_IDLE_MS);
     }
 
     function handleUserActivityOrScreenChange(fromExitScreensaver = false) {
+      if (isEmulatorCurrentlyOpen()) {
+        stopScreensaverTimer();
+        return;
+      }
       if (isScreensaverActive && !fromExitScreensaver) {
         exitScreensaverMode(true);
       }
@@ -3554,7 +3592,7 @@
         '.arcade-btn-round, .deck-play-rect-btn, .crt-cta-btn, .coin-slot, .return-door-btn, .joystick-base'
       );
 
-      // Clicar na camada do protetor de tela (karateca.gif) fecha e reinicia os 30s
+      // Clicar na camada do protetor de tela (karateca.gif) fecha e reinicia os 45s
       if (screensaverEl && screensaverEl.dataset.ssBound !== '1') {
         screensaverEl.dataset.ssBound = '1';
         screensaverEl.addEventListener('click', (e) => {
