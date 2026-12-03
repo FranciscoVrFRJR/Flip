@@ -2053,8 +2053,8 @@
               </div>
             </div>
 
-            <div class="static-split-container" id="staticSplitContainer">
-              <div class="static-hud" id="staticHud">
+            <div class="static-split-container split-open" id="staticSplitContainer">
+              <div class="static-hud" id="staticHud" style="opacity: 0;">
                 <span>CH 03 • AV-IN</span>
                 <span id="staticTimerText">3.0s</span>
               </div>
@@ -3298,7 +3298,6 @@
       renderGames();
       initFloatingLogoInteractions();
       playSideMenusSlideIn();
-      restartCrtAnimation();
       bindEnterHouseButtons();
       fitArcadeStageToViewport();
       setTimeout(fitArcadeStageToViewport, 150);

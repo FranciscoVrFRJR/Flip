@@ -319,6 +319,22 @@
       pointer-events: none;
     }
 
+    /* Animação de papéis e jornais voando da esquerda para a direita */
+    #windDebrisCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 55;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+
+    #windDebrisCanvas.hidden-debris {
+      opacity: 0;
+    }
+
     /* Mantém o arcade.html totalmente oculto atrás da fachada até a porta terminar de abrir */
     #arcadeFrameWrapper {
       position: fixed;
@@ -352,6 +368,7 @@
 
   <audio id="introMusic" src="MUSICA/I.mp3" preload="auto"></audio>
   <audio id="playlistPlayer" preload="auto"></audio>
+  <audio id="streetAmbientPlayer" preload="auto"></audio>
 
   <div class="hidden">
     <button type="button" id="prevMusicBtn" onclick="prevBgMusic()">⏮️</button>
@@ -456,6 +473,8 @@
       </div>
     </section>
 
+    <canvas id="windDebrisCanvas" aria-hidden="true"></canvas>
+
     <div id="arcadeFrameWrapper">
       <iframe id="arcadeIframe" src="arcade.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad" onload="sendMusicStateToArcade(); if (hasEntered) sendPlayArcadeEntranceCrt();"></iframe>
     </div>
@@ -464,6 +483,7 @@
   <script>
     const introMusic = document.getElementById('introMusic');
     const playlistPlayer = document.getElementById('playlistPlayer');
+    const streetAmbientPlayer = document.getElementById('streetAmbientPlayer');
     const arcadeIframe = document.getElementById('arcadeIframe');
     const arcadeFrameWrapper = document.getElementById('arcadeFrameWrapper');
     const copyToast = document.getElementById('copyToast');
@@ -523,6 +543,83 @@
         showCopyToast(ok ? `✅ Código ${label} copiado (Ctrl + C)!` : `⚠️ Não foi possível copiar o código ${label}.`);
       }
     }
+
+    const STREET_MUSIC_PLAYLIST = [
+      'MUSICA/N1.mp3',
+      'MUSICA/N2.mp3',
+      'MUSICA/N3.mp3'
+    ];
+    let streetTrackIndex = -1;
+    let isOnStreet = true;
+    let streetResumeTimer = null;
+
+    function pickRandomStreetTrackIndex(excludeIndex = -1) {
+      const candidates = [];
+      for (let i = 0; i < STREET_MUSIC_PLAYLIST.length; i++) {
+        if (i !== excludeIndex) candidates.push(i);
+      }
+      if (candidates.length === 0) return 0;
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+
+    function stopStreetAmbientMusic() {
+      if (streetResumeTimer) {
+        clearTimeout(streetResumeTimer);
+        streetResumeTimer = null;
+      }
+      if (streetAmbientPlayer) {
+        try {
+          streetAmbientPlayer.pause();
+          streetAmbientPlayer.currentTime = 0;
+        } catch (e) {}
+      }
+    }
+
+    function playRandomStreetMusic(excludePrevious = true) {
+      if (!isOnStreet || !streetAmbientPlayer) return;
+      const nextIdx = pickRandomStreetTrackIndex(excludePrevious ? streetTrackIndex : -1);
+      streetTrackIndex = nextIdx;
+      const src = STREET_MUSIC_PLAYLIST[streetTrackIndex];
+      if ((streetAmbientPlayer.getAttribute('src') || '') !== src) {
+        streetAmbientPlayer.setAttribute('src', src);
+        streetAmbientPlayer.load();
+      }
+      streetAmbientPlayer.currentTime = 0;
+      streetAmbientPlayer.play().catch(() => {});
+    }
+
+    function scheduleStreetMusicAfterReturn(delayMs = 2000) {
+      isOnStreet = true;
+      if (streetResumeTimer) clearTimeout(streetResumeTimer);
+      streetResumeTimer = setTimeout(() => {
+        streetResumeTimer = null;
+        if (isOnStreet && !hasEntered) {
+          playRandomStreetMusic(true);
+        }
+      }, delayMs);
+    }
+
+    if (streetAmbientPlayer) {
+      streetAmbientPlayer.loop = false;
+      streetAmbientPlayer.addEventListener('ended', () => {
+        if (isOnStreet && !hasEntered) {
+          playRandomStreetMusic(true);
+        }
+      });
+    }
+
+    // Inicia automaticamente ao carregar a página; caso o navegador bloqueie autoplay sem clique,
+    // dispara na primeira interação na tela da rua (pointerdown/keydown) se ainda estiver na rua.
+    window.addEventListener('DOMContentLoaded', () => {
+      playRandomStreetMusic(false);
+    });
+    ['pointerdown', 'keydown'].forEach((evtName) => {
+      window.addEventListener(evtName, () => {
+        if (isOnStreet && !hasEntered && streetAmbientPlayer && streetAmbientPlayer.paused && !streetResumeTimer) {
+          playRandomStreetMusic(false);
+        }
+      }, { passive: true });
+    });
 
     const MUSIC_PLAYLIST = [
       { label: 'M',   src: 'MUSICA/M.mp3' },
@@ -726,11 +823,17 @@
     function enterArcadeHouse() {
       if (hasEntered) return;
       hasEntered = true;
+      isOnStreet = false;
+      stopStreetAmbientMusic();
       userPausedManually = false;
       pausedByEmulator = false;
       mode = 'intro';
       playlistIndex = 0;
       playDoorChime();
+
+      if (window.__setWindDebrisActive) {
+        window.__setWindDebrisActive(false);
+      }
 
       if (introMusic) {
         introMusic.currentTime = 0;
@@ -789,6 +892,11 @@
         prevBgMusic();
       } else if (data.type === 'ARCADE_PREPARE_FACADE_FADEIN') {
         stopAndResetAllMusic();
+        hasEntered = false;
+        scheduleStreetMusicAfterReturn(2000);
+        if (window.__setWindDebrisActive) {
+          window.__setWindDebrisActive(true, true);
+        }
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
         const fadeMs = Number(data.fadeDurationMs) || 1500;
@@ -850,6 +958,11 @@
         }
       } else if (data.type === 'ARCADE_RETURN_DOOR') {
         stopAndResetAllMusic();
+        hasEntered = false;
+        scheduleStreetMusicAfterReturn(2000);
+        if (window.__setWindDebrisActive) {
+          window.__setWindDebrisActive(true, true);
+        }
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
         if (facade) {
@@ -886,6 +999,371 @@
         }
       }
     });
-  </script>
+
+    (function initWindDebrisAnimation() {
+      const canvas = document.getElementById('windDebrisCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      // Sequência com durações alternadas (em ms) para criar ritmo irregular e imprevisível:
+      // Ativa (5s) -> Pausa (30s) -> Ativa (10s) -> Pausa (15s) -> Ativa (7s) -> Pausa (24s) -> Ativa (6s) -> Pausa (20s)
+      const SCHEDULE_STEPS_MS = [
+        { active: true,  durationMs: 5000  },
+        { active: false, durationMs: 30000 },
+        { active: true,  durationMs: 10000 },
+        { active: false, durationMs: 15000 },
+        { active: true,  durationMs: 7000  },
+        { active: false, durationMs: 24000 },
+        { active: true,  durationMs: 6000  },
+        { active: false, durationMs: 20000 }
+      ];
+
+      const MAX_CONCURRENT_PAPERS = 4; // Apenas 2 a 4 papéis/jornais por vez
+      const particles = [];
+      const treeLeaves = [];
+      let nextLeafSpawnMs = 10000 + Math.random() * 30000; // Primeira aparição entre 10s e 40s
+      let lastTime = performance.now();
+      let stepIndex = 0;
+      let stepElapsed = 0;
+      let spawnCooldownMs = 0;
+      let debrisEnabled = true;
+
+      function resizeDebrisCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(window.innerWidth * dpr);
+        canvas.height = Math.floor(window.innerHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      resizeDebrisCanvas();
+      window.addEventListener('resize', resizeDebrisCanvas);
+
+      function createPaperOrNewspaper(viewW, viewH) {
+        const isNewspaper = Math.random() < 0.45;
+        const scale = Math.min(Math.max(viewW / 1280, 0.7), 1.35);
+
+        const width = (isNewspaper ? 42 + Math.random() * 22 : 20 + Math.random() * 14) * scale;
+        const height = (isNewspaper ? 52 + Math.random() * 20 : 25 + Math.random() * 15) * scale;
+
+        // Mais próximos ao chão (faixa inferior da tela, com leve variação)
+        const floorZoneMinY = viewH * 0.72;
+        const floorZoneMaxY = viewH * 0.91;
+        const baseY = floorZoneMinY + Math.random() * Math.max(12, floorZoneMaxY - floorZoneMinY);
+
+        // Velocidade variada da direita para a esquerda para evitar sensação de padrão fixo
+        const speedMultiplier = 0.75 + Math.random() * 0.85;
+        const vx = -(210 + Math.random() * 180) * scale * speedMultiplier;
+
+        return {
+          isNewspaper,
+          x: viewW + width + 20 + Math.random() * 70, // Entra pela direita
+          y: baseY,
+          floorLimitY: viewH * (0.87 + Math.random() * 0.06),
+          vx,
+          vy: (-38 + Math.random() * 26) * scale * speedMultiplier,
+          gustPhase: Math.random() * Math.PI * 2,
+          gustFreq: 2.1 + Math.random() * 3.4,
+          gustAmp: (14 + Math.random() * 22) * scale,
+          angle: (-0.35 + Math.random() * 0.7),
+          spinSpeed: (-3.2 + Math.random() * 6.4) * speedMultiplier,
+          flapPhase: Math.random() * Math.PI * 2,
+          flapSpeed: 6 + Math.random() * 7,
+          width,
+          height,
+          alpha: 0.82 + Math.random() * 0.16,
+          tint: isNewspaper
+            ? (Math.random() < 0.5 ? '#e7e2d3' : '#dcd5c2')
+            : (Math.random() < 0.5 ? '#f8fafc' : '#e2e8f0')
+        };
+      }
+
+      function createTreeLeaf(viewW, viewH) {
+        const scale = Math.min(Math.max(viewW / 1280, 0.75), 1.35);
+        const palette = [
+          { base: '#4d7c0f', vein: '#365314', highlight: '#84cc16' }, // Verde oliva
+          { base: '#b45309', vein: '#78350f', highlight: '#f59e0b' }, // Âmbar / outono
+          { base: '#c2410c', vein: '#7c2d12', highlight: '#fb923c' }, // Laranja seco
+          { base: '#a16207', vein: '#713f12', highlight: '#eab308' }  // Dourado
+        ];
+        const colors = palette[Math.floor(Math.random() * palette.length)];
+        const size = (15 + Math.random() * 11) * scale;
+
+        // Alturas variadas na cena
+        const startY = viewH * (0.18 + Math.random() * 0.62);
+
+        return {
+          x: viewW + size + 15 + Math.random() * 50,
+          y: startY,
+          size,
+          colors,
+          // Velocidade base e parâmetros de variação orgânica (rápido <-> devagar)
+          baseSpeedX: (155 + Math.random() * 125) * scale,
+          speedModPhase: Math.random() * Math.PI * 2,
+          speedModFreq: 1.1 + Math.random() * 1.8,   // Alterna entre rajadas rápidas e calmarias
+          speedModDepth: 0.55 + Math.random() * 0.30, // Intensidade da aceleração/desaceleração
+          floatPhase: Math.random() * Math.PI * 2,
+          floatFreq: 1.8 + Math.random() * 2.2,
+          floatAmp: (26 + Math.random() * 34) * scale,
+          gravityDrift: (8 + Math.random() * 16) * scale,
+          angle: Math.random() * Math.PI * 2,
+          spinPhase: Math.random() * Math.PI * 2,
+          spinFreq: 2.0 + Math.random() * 2.5,
+          flipPhase: Math.random() * Math.PI * 2,
+          flipSpeed: 3.5 + Math.random() * 4.5,
+          alpha: 0.88 + Math.random() * 0.12
+        };
+      }
+
+      function drawTreeLeaf(leaf) {
+        ctx.save();
+        ctx.translate(leaf.x, leaf.y);
+        ctx.rotate(leaf.angle);
+
+        // Efeito 3D de giro da folha no vento
+        const flipScale = 0.45 + 0.55 * Math.abs(Math.cos(leaf.flipPhase));
+        ctx.scale(1, flipScale);
+        ctx.globalAlpha = leaf.alpha;
+
+        const s = leaf.size;
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.32)';
+        ctx.shadowBlur = 5;
+        ctx.shadowOffsetX = -2;
+        ctx.shadowOffsetY = 3;
+
+        // Corpo da folha
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.65, 0);
+        ctx.bezierCurveTo(-s * 0.25, -s * 0.55, s * 0.35, -s * 0.42, s * 0.72, 0);
+        ctx.bezierCurveTo(s * 0.35, s * 0.42, -s * 0.25, s * 0.55, -s * 0.65, 0);
+        ctx.closePath();
+        ctx.fillStyle = leaf.colors.base;
+        ctx.fill();
+
+        ctx.shadowColor = 'transparent';
+
+        // Luz na metade superior da folha
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.55, 0);
+        ctx.bezierCurveTo(-s * 0.2, -s * 0.42, s * 0.28, -s * 0.3, s * 0.62, 0);
+        ctx.closePath();
+        ctx.fillStyle = leaf.colors.highlight;
+        ctx.globalAlpha = leaf.alpha * 0.35;
+        ctx.fill();
+        ctx.globalAlpha = leaf.alpha;
+
+        // Pecíolo (cabinho) e nervura central
+        ctx.strokeStyle = leaf.colors.vein;
+        ctx.lineWidth = Math.max(1.1, s * 0.07);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.85, s * 0.06);
+        ctx.quadraticCurveTo(-s * 0.2, -s * 0.03, s * 0.62, 0);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawDebrisItem(p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+
+        const flapScaleY = 0.72 + 0.28 * Math.sin(p.flapPhase);
+        ctx.scale(1, flapScaleY);
+        ctx.globalAlpha = p.alpha;
+
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+        ctx.shadowBlur = 7;
+        ctx.shadowOffsetX = -2;
+        ctx.shadowOffsetY = 4;
+
+        ctx.fillStyle = p.tint;
+        ctx.fillRect(-p.width / 2, -p.height / 2, p.width, p.height);
+
+        ctx.shadowColor = 'transparent';
+
+        if (p.isNewspaper) {
+          ctx.strokeStyle = 'rgba(71, 85, 105, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, -p.height / 2);
+          ctx.lineTo(0, p.height / 2);
+          ctx.stroke();
+
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.65)';
+          ctx.fillRect(-p.width * 0.4, -p.height * 0.36, p.width * 0.8, Math.max(3, p.height * 0.09));
+
+          ctx.fillStyle = 'rgba(51, 65, 85, 0.38)';
+          const colW = p.width * 0.34;
+          const startY = -p.height * 0.18;
+          const lineStep = Math.max(3.5, p.height * 0.065);
+          for (let r = 0; r < 7; r++) {
+            const ly = startY + r * lineStep;
+            if (ly < p.height * 0.38) {
+              ctx.fillRect(-p.width * 0.42, ly, colW, 1.6);
+              ctx.fillRect(p.width * 0.08, ly, colW, 1.6);
+            }
+          }
+        } else {
+          ctx.fillStyle = 'rgba(100, 116, 139, 0.25)';
+          const lines = 4;
+          for (let i = 0; i < lines; i++) {
+            const ly = -p.height * 0.25 + i * (p.height * 0.16);
+            ctx.fillRect(-p.width * 0.34, ly, p.width * 0.68, 1.5);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function advanceSchedule(dtMs) {
+        stepElapsed += dtMs;
+        while (stepElapsed >= SCHEDULE_STEPS_MS[stepIndex].durationMs) {
+          stepElapsed -= SCHEDULE_STEPS_MS[stepIndex].durationMs;
+          stepIndex = (stepIndex + 1) % SCHEDULE_STEPS_MS.length;
+          spawnCooldownMs = 0;
+        }
+      }
+
+      function step(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        const dtMs = now - lastTime;
+        lastTime = now;
+
+        const viewW = window.innerWidth;
+        const viewH = window.innerHeight;
+
+        ctx.clearRect(0, 0, viewW, viewH);
+
+        if (debrisEnabled) {
+          advanceSchedule(dtMs);
+          const currentStep = SCHEDULE_STEPS_MS[stepIndex];
+
+          if (currentStep.active && particles.length < MAX_CONCURRENT_PAPERS) {
+            spawnCooldownMs -= dtMs;
+            if (spawnCooldownMs <= 0) {
+              const targetBatch = Math.min(
+                MAX_CONCURRENT_PAPERS - particles.length,
+                2 + Math.floor(Math.random() * 3) // 2 a 4 papéis/jornais no lote
+              );
+              let hasNewspaperInBatch = false;
+              for (let b = 0; b < targetBatch; b++) {
+                const p = createPaperOrNewspaper(viewW, viewH);
+                if (p.isNewspaper) hasNewspaperInBatch = true;
+                p.x += b * (24 + Math.random() * 38);
+                particles.push(p);
+              }
+
+              // De vez em quando (~40% das vezes quando há jornal no lote), 2 ou 3 folhas de árvore pegam carona na mesma rajada
+              if (hasNewspaperInBatch && treeLeaves.length === 0 && Math.random() < 0.42) {
+                const gustLeafCount = Math.random() < 0.5 ? 2 : 3;
+                for (let k = 0; k < gustLeafCount; k++) {
+                  const leaf = createTreeLeaf(viewW, viewH);
+                  leaf.x += k * (30 + Math.random() * 55);
+                  // Mantém na faixa média/baixa acompanhando o fluxo do jornal
+                  leaf.y = viewH * (0.58 + Math.random() * 0.28);
+                  treeLeaves.push(leaf);
+                }
+                // Reinicia o temporizador independente para não acumular logo em seguida
+                nextLeafSpawnMs = 10000 + Math.random() * 30000;
+              }
+
+              // Próximo disparo dentro da janela ativa com variação irregular
+              spawnCooldownMs = 1400 + Math.random() * 2600;
+            }
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.gustPhase += p.gustFreq * dt;
+          p.flapPhase += p.flapSpeed * dt;
+          p.angle += p.spinSpeed * dt * 0.45;
+
+          const windGustY = Math.cos(p.gustPhase) * p.gustAmp;
+          const windGustX = Math.sin(p.gustPhase * 0.8) * 32;
+
+          p.x += (p.vx - Math.abs(windGustX)) * dt; // Sempre indo da direita para a esquerda
+          p.y += (p.vy + windGustY * 0.65) * dt;
+
+          // Mantém próximo à faixa inferior / chão
+          if (p.y > p.floorLimitY) {
+            p.y = p.floorLimitY;
+            p.vy = -Math.abs(p.vy) * 0.45;
+          } else if (p.y < viewH * 0.65) {
+            p.y = viewH * 0.65;
+            p.vy = Math.abs(p.vy) * 0.35;
+          }
+
+          drawDebrisItem(p);
+
+          // Sai totalmente pela esquerda
+          if (p.x + p.width < -90) {
+            particles.splice(i, 1);
+          }
+        }
+
+        // Temporizador independente de 10s a 40s para soltar 2 ou 3 folhas de árvore
+        if (debrisEnabled) {
+          nextLeafSpawnMs -= dtMs;
+          if (nextLeafSpawnMs <= 0) {
+            const leafCount = Math.random() < 0.5 ? 2 : 3; // 2 ou 3 folhas
+            for (let k = 0; k < leafCount; k++) {
+              const leaf = createTreeLeaf(viewW, viewH);
+              leaf.x += k * (35 + Math.random() * 60);
+              const verticalOffsets = [0, -42, 42];
+              leaf.y += verticalOffsets[k] + (-18 + Math.random() * 36);
+              treeLeaves.push(leaf);
+            }
+            // Próximo intervalo aleatório entre 10s e 40s
+            nextLeafSpawnMs = 10000 + Math.random() * 30000;
+          }
+        }
+
+        for (let i = treeLeaves.length - 1; i >= 0; i--) {
+          const leaf = treeLeaves[i];
+          leaf.speedModPhase += leaf.speedModFreq * dt;
+          leaf.floatPhase += leaf.floatFreq * dt;
+          leaf.spinPhase += leaf.spinFreq * dt;
+          leaf.flipPhase += leaf.flipSpeed * dt;
+
+          // Modulação contínua e orgânica entre vento rápido (rajada) e devagar (calmaria)
+          const gustWave = Math.sin(leaf.speedModPhase) * 0.65 + Math.sin(leaf.speedModPhase * 2.3 + 1.1) * 0.35;
+          const speedFactor = Math.max(0.22, 1.0 + gustWave * leaf.speedModDepth);
+
+          const currentVx = leaf.baseSpeedX * speedFactor;
+          // Quando o vento desacelera, a folha flutua e desce suavemente; quando acelera, plana e ganha sustentação
+          const verticalWave = Math.cos(leaf.floatPhase) * leaf.floatAmp;
+          const liftFromGust = -gustWave * 22;
+
+          leaf.x -= currentVx * dt;
+          leaf.y += (verticalWave + leaf.gravityDrift * (1.25 - speedFactor * 0.5) + liftFromGust) * dt;
+          leaf.angle += Math.sin(leaf.spinPhase) * 2.4 * speedFactor * dt;
+
+          drawTreeLeaf(leaf);
+
+          if (leaf.x + leaf.size < -70 || leaf.y > viewH + 60) {
+            treeLeaves.splice(i, 1);
+          }
+        }
+
+        requestAnimationFrame(step);
+      }
+
+      window.__setWindDebrisActive = function(active, resetCycle = false) {
+        debrisEnabled = Boolean(active);
+        if (resetCycle) {
+          stepIndex = 0;
+          stepElapsed = 0;
+          spawnCooldownMs = 0;
+          nextLeafSpawnMs = 10000 + Math.random() * 30000;
+        }
+        canvas.classList.toggle('hidden-debris', !debrisEnabled);
+      };
+
+      requestAnimationFrame(step);
+    })();
+    </script>
 </body>
 </html>
