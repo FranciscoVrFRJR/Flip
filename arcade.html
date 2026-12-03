@@ -1869,9 +1869,84 @@
       box-shadow: 0 2px 6px rgba(5, 22, 80, 0.25);
     }
 
+  
+    /* =========================================================
+       DESLIGAMENTO NA TOMADA A FORÇA (TELA DO ARCADE CRT)
+    ========================================================= */
+    .crt-power-off-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: #010308;
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .crt-power-off-beam {
+      width: 100%;
+      height: 4px;
+      background: #ffffff;
+      box-shadow: 0 0 24px #ffffff, 0 0 48px #00c4ff;
+      transform: scaleX(0) scaleY(1);
+      opacity: 0;
+    }
+
+    #crtMonitor.mains-power-off .crt-power-off-layer {
+      opacity: 1;
+      animation: mainsBlackoutHold 2.6s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+
+    #crtMonitor.mains-power-off .crt-power-off-beam {
+      animation: crtMainsCollapseBeam 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    #crtMonitor.mains-power-off .logo-stage,
+    #crtMonitor.mains-power-off .game-preview-stage,
+    #crtMonitor.mains-power-off .arcade-screensaver-layer,
+    #crtMonitor.mains-power-off .static-split-container {
+      filter: brightness(0) contrast(1.8);
+      transition: filter 0.22s ease-out;
+    }
+
+    @keyframes crtMainsCollapseBeam {
+      0% {
+        opacity: 1;
+        transform: scaleX(1) scaleY(18);
+      }
+      45% {
+        opacity: 1;
+        transform: scaleX(1) scaleY(1);
+      }
+      80% {
+        opacity: 0.95;
+        transform: scaleX(0.14) scaleY(0.6);
+      }
+      100% {
+        opacity: 0;
+        transform: scaleX(0) scaleY(0);
+      }
+    }
+
+    @keyframes mainsBlackoutHold {
+      0% {
+        background: #020512;
+      }
+      15% {
+        background: #000000;
+      }
+      100% {
+        background: #000000;
+      }
+    }
+
   </style>
 </head>
 <body>
+  <audio id="powerOffAudio" src="MUSICA/O.mp3" preload="auto"></audio>
 
 <div class="side-close-overlay" id="sideCloseOverlay" aria-hidden="true">
   <div class="side-wing left"></div>
@@ -2069,6 +2144,10 @@
 
             <div class="split-flash-line" id="splitFlashLine"></div>
 
+            
+            <div class="crt-power-off-layer" id="crtPowerOffLayer" aria-hidden="true">
+              <div class="crt-power-off-beam"></div>
+            </div>
             <div class="crt-scanlines"></div>
             <div class="crt-glass-glare"></div>
           </div>
@@ -2555,6 +2634,77 @@
     }
 
     let isReturningToDoor = false;
+
+    function playMainsPowerOffSound() {
+      if (isReturningToDoor) return;
+      hardCutAndResetAllMusic();
+      triggerArcadeMainsShutdownVisual();
+      playMainsPowerOffSound();
+
+      const el = document.getElementById('powerOffAudio');
+      if (el) {
+        try {
+          el.pause();
+          el.currentTime = 0;
+          const p = el.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+          return;
+        } catch (e) {}
+      }
+      try {
+        const audio = new Audio('MUSICA/O.mp3');
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      } catch (e) {}
+    }
+
+    function hardCutAndResetAllMusic() {
+      bgMusicPlaying = false;
+      isStaticRunning = false;
+      if (typeof staticAnimFrame !== 'undefined' && staticAnimFrame) cancelAnimationFrame(staticAnimFrame);
+      if (typeof splitTimeout !== 'undefined' && splitTimeout) clearTimeout(splitTimeout);
+      if (typeof countdownInterval !== 'undefined' && countdownInterval) clearInterval(countdownInterval);
+      if (typeof stopStaticSound === 'function') stopStaticSound();
+
+      if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running') {
+        audioCtx.suspend().catch(() => {});
+      }
+
+      const targets = [window];
+      try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (e) {}
+      try { if (window.top && window.top !== window && !targets.includes(window.top)) targets.push(window.top); } catch (e) {}
+
+      targets.forEach(win => {
+        try {
+          const doc = win.document;
+          if (!doc) return;
+          doc.querySelectorAll('audio, video').forEach(media => {
+            if (media.id === 'powerOffAudio') return;
+            try {
+              media.pause();
+              media.currentTime = 0;
+            } catch (err) {}
+          });
+        } catch (err) {}
+      });
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'STOP_BG_MUSIC' }, '*');
+        window.parent.postMessage({ type: 'PAUSE_BG_MUSIC' }, '*');
+      }
+      if (typeof applyParentMusicState === 'function') {
+        applyParentMusicState(false);
+      }
+    }
+
+    function triggerArcadeMainsShutdownVisual() {
+      const monitor = document.getElementById('crtMonitor');
+      if (!monitor) return;
+      monitor.classList.remove('mains-power-off');
+      void monitor.offsetWidth;
+      monitor.classList.add('mains-power-off');
+    }
+
     function returnToDoor() {
       if (isReturningToDoor) return;
       isReturningToDoor = true;
@@ -2911,6 +3061,9 @@
     }
 
     function triggerCrtEntranceEffect() {
+      const mainsMonitor = document.getElementById('crtMonitor');
+      if (mainsMonitor) mainsMonitor.classList.remove('mains-power-off');
+
       if (audioEnabled) {
         const ctx = ensureAudioContext();
         if (ctx && ctx.state === 'suspended') {
