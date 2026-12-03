@@ -146,6 +146,15 @@
       justify-content: center;
     }
 
+    body.emulator-perf-mode {
+      animation-play-state: paused !important;
+      background-image: none !important;
+    }
+
+    body.emulator-perf-mode * {
+      animation-play-state: paused !important;
+    }
+
     @keyframes virtualWorldParallaxDown {
       0% {
         background-position:
@@ -3389,10 +3398,24 @@
       }, 24000);
     }
 
+    function setArcadeBackgroundActive(active) {
+      const stageViewport = document.getElementById('arcadeViewport1280');
+      if (stageViewport) {
+        stageViewport.style.display = active ? 'flex' : 'none';
+      }
+      document.body.classList.toggle('emulator-perf-mode', !active);
+    }
+
     function openEmulatorFullscreen() {
       playBeep(520, 0.08);
       setTimeout(() => playBeep(780, 0.12), 70);
       setTimeout(() => playBeep(1040, 0.18), 150);
+
+      if (typeof isScreensaverActive !== 'undefined' && isScreensaverActive && typeof exitScreensaverMode === 'function') {
+        exitScreensaverMode(true);
+      }
+
+      setArcadeBackgroundActive(false);
 
       document.getElementById('emuPlatformBadge').textContent = selectedPlatform.toUpperCase();
       document.getElementById('emuGameTitle').textContent = selectedGame.title.toUpperCase();
@@ -3436,6 +3459,12 @@
         iframe.remove();
       }
       document.getElementById('emuGameContainer').innerHTML = '';
+
+      setArcadeBackgroundActive(true);
+      if (typeof renderPlatforms === 'function') renderPlatforms();
+      if (typeof renderGames === 'function') renderGames();
+      fitArcadeStageToViewport();
+      if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
 
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'ARCADE_EMULATOR_CLOSE' }, '*');
