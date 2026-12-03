@@ -186,6 +186,29 @@
       position: relative;
     }
 
+    .arcade-station-blink {
+      animation: arcadeStationPressStartFade 2.6s ease-in-out infinite;
+      will-change: opacity;
+    }
+
+    @keyframes arcadeStationPressStartFade {
+      0% {
+        opacity: 1;
+      }
+      18% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0;
+      }
+      68% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
     .font-brand {
       font-family: 'Montserrat', sans-serif;
     }
@@ -1903,7 +1926,7 @@
   <div class="w-full max-w-5xl flex items-center justify-between mb-2 px-2">
     <div class="flex items-center gap-2.5">
       <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
-      <span class="font-brand font-extrabold text-xs tracking-wider text-white">
+      <span class="arcade-station-blink font-brand font-extrabold text-xs tracking-wider text-white">
         MEMORIZEI <span class="text-cyan-400">ARCADE STATION</span>
       </span>
     </div>
@@ -1928,7 +1951,7 @@
         </div>
 
         <div class="mt-2 pt-2 border-t border-cyan-500/20 text-center">
-          <span class="font-tech font-semibold text-xs text-blue-200 tracking-wider">USE O MOUSE OU SETAS</span>
+          <span class="font-tech font-semibold text-xs text-blue-200 tracking-wider">USE O MOUSE OU O DEDO</span>
         </div>
       </aside>
     </div>
@@ -2100,7 +2123,7 @@
       <div class="cabinet-base">
         <div class="coin-door-box">
           <div class="coin-slot" onclick="insertCoin()" title="Clique para inserir ficha">
-            INSERT COIN • 25¢
+            GRÁTIS • R$0,00
           </div>
           <div class="coin-return-pocket" title="Retorno de ficha"></div>
         </div>
