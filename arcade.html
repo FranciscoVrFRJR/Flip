@@ -1742,8 +1742,8 @@
     ========================================================= */
     .emu-controls-alert-overlay {
       position: fixed;
-      top: 104px;
-      left: 68%;
+      top: 64px;
+      right: 65%;
       transform: translateX(calc(-50% + 95px));
       z-index: 10060;
       display: flex;
@@ -2292,10 +2292,10 @@
               </div>
 
               <div class="emu-alert-body">
-                <p>Todos são adaptados para <span class="emu-alert-orange-highlight">teclado ou controle</span>!</p>
-                <p>Como padrão vem pré-configurados, mas podem ser modificados clicando no <span class="emu-alert-blue-highlight">ícone controle do emulador</span>.</p>
+                <p>Todos adaptados para <span class="emu-alert-orange-highlight">TECLADO//CONTROLE</span></p>
+                <p>Pré-configurados no teclado:<span class="emu-alert-keys">Q,E,A,S,D,Z,X Enter, Setas, e V</span>, mas podem ser alterados no <span class="emu-alert-blue-highlight">control do emulador</span>.</p>
                 <p>
-                  No teclado: <span class="emu-alert-keys">Q,E, A,S,D,Z,X Enter, Setas, e V</span>.
+                  Caso esteja lento, desativa o <span class="emu-alert-keys">V-SYNC</span>, ativa o <span class="emu-alert-keys">WebGL2</span>, e RESTARTA clicando no ícone da seta redonda. Se aparecer defeito na tela desativa o <span class="emu-alert-keys">WebGL2</span> e RESTARTA.
                 </p>
               </div>
             </div>
@@ -2332,10 +2332,10 @@
               </div>
 
               <div class="emu-alert-body">
-                <p>Todos são adaptados para <span class="emu-alert-orange-highlight">teclado ou controle</span>!</p>
-                <p>Como padrão vem pré-configurados, mas podem ser modificados clicando no <span class="emu-alert-blue-highlight">ícone controle do emulador</span>.</p>
+                <p>Todos adaptados para <span class="emu-alert-orange-highlight">TECLADO//CONTROLE</span></p>
+                <p>Pré-configurados no teclado:<span class="emu-alert-keys">Q,E,A,S,D,Z,X Enter, Setas, e V</span>, mas podem ser alterados no <span class="emu-alert-blue-highlight">control do emulador</span>.</p>
                 <p>
-                  No teclado: <span class="emu-alert-keys">Q,E, A,S,D,Z,X Enter, Setas, e V</span>.
+                  Caso esteja lento, desativa o <span class="emu-alert-keys">V-SYNC</span>, ativa o <span class="emu-alert-keys">WebGL2</span>, e RESTARTA clicando no ícone da seta redonda. Se aparecer defeito na tela desativa o <span class="emu-alert-keys">WebGL2</span> e RESTARTA.
                 </p>
               </div>
             </div>
@@ -3369,19 +3369,19 @@
         void el.offsetWidth;
       });
 
-      // Permanece visível por 15 segundos e inicia o Fade Out lento (2.2s)
+      // Permanece visível por 20 segundos e inicia o Fade Out lento (3s)
       emuAlertFadeTimeout = setTimeout(() => {
         alerts.forEach((el) => {
           if (el) el.classList.add('fade-out-alert');
         });
-      }, 15000);
+      }, 22000);
 
-      // Oculta completamente ao finalizar o Fade Out (15000ms + 2200ms)
+      // Oculta completamente ao finalizar o Fade Out (22000ms + 2000ms)
       emuAlertHideTimeout = setTimeout(() => {
         alerts.forEach((el) => {
           if (el) el.style.display = 'none';
         });
-      }, 17250);
+      }, 24000);
     }
 
     function openEmulatorFullscreen() {
