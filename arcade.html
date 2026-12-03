@@ -2635,27 +2635,83 @@
 
     let isReturningToDoor = false;
 
-    function playMainsPowerOffSound() {
-      if (isReturningToDoor) return;
-      hardCutAndResetAllMusic();
-      triggerArcadeMainsShutdownVisual();
-      playMainsPowerOffSound();
+    let mainsPowerOffAudioInstance = null;
+
+    function playCrtShutdownSynthFallback() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        const ctx = new AudioContextClass();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(1450, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.55);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.62);
+      } catch (e) {}
+    }
+
+    async function startOMp3First() {
+      try {
+        if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'suspended') {
+          await audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
 
       const el = document.getElementById('powerOffAudio');
-      if (el) {
-        try {
-          el.pause();
-          el.currentTime = 0;
-          const p = el.play();
-          if (p && typeof p.catch === 'function') p.catch(() => {});
-          return;
-        } catch (e) {}
+      let player = el;
+
+      if (!player) {
+        player = document.createElement('audio');
+        player.id = 'powerOffAudio';
+        player.src = 'MUSICA/O.mp3';
+        player.preload = 'auto';
+        document.body.appendChild(player);
       }
+
       try {
-        const audio = new Audio('MUSICA/O.mp3');
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-      } catch (e) {}
+        player.muted = false;
+        player.volume = 1.0;
+        player.pause();
+        player.currentTime = 0;
+        mainsPowerOffAudioInstance = player;
+
+        const playPromise = player.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          await playPromise;
+        }
+        return player;
+      } catch (err) {
+        try {
+          const fallbackAudio = new Audio('MUSICA/O.mp3');
+          fallbackAudio.muted = false;
+          fallbackAudio.volume = 1.0;
+          fallbackAudio.currentTime = 0;
+          mainsPowerOffAudioInstance = fallbackAudio;
+          await fallbackAudio.play();
+          return fallbackAudio;
+        } catch (err2) {
+          playCrtShutdownSynthFallback();
+          return player;
+        }
+      }
+    }
+
+    function playMainsPowerOffSound() {
+      startOMp3First();
+      return mainsPowerOffAudioInstance || document.getElementById('powerOffAudio');
     }
 
     function hardCutAndResetAllMusic() {
@@ -2665,10 +2721,6 @@
       if (typeof splitTimeout !== 'undefined' && splitTimeout) clearTimeout(splitTimeout);
       if (typeof countdownInterval !== 'undefined' && countdownInterval) clearInterval(countdownInterval);
       if (typeof stopStaticSound === 'function') stopStaticSound();
-
-      if (typeof audioCtx !== 'undefined' && audioCtx && audioCtx.state === 'running') {
-        audioCtx.suspend().catch(() => {});
-      }
 
       const targets = [window];
       try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (e) {}
@@ -2705,20 +2757,14 @@
       monitor.classList.add('mains-power-off');
     }
 
-    function returnToDoor() {
-      if (isReturningToDoor) return;
-      isReturningToDoor = true;
+    let returnToDoorTimers = [];
 
-      bgMusicPlaying = false;
-      stopStaticSound();
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'STOP_BG_MUSIC' }, '*');
-      }
-      applyParentMusicState(false);
+    function clearReturnToDoorTimers() {
+      returnToDoorTimers.forEach(id => clearTimeout(id));
+      returnToDoorTimers = [];
+    }
 
-      playBeep(480, 0.12, 'square');
-      setTimeout(() => playBeep(260, 0.22, 'sawtooth'), 140);
-
+    function runRemainingDoorReturnAnimation() {
       const sideOverlay = document.getElementById('sideCloseOverlay');
       const indexLayer = document.getElementById('indexRevealLayer');
       const indexFrame = document.getElementById('indexRevealFrame');
@@ -2737,7 +2783,7 @@
         }
       });
 
-      setTimeout(() => {
+      returnToDoorTimers.push(setTimeout(() => {
         if (isEmbedded) {
           window.parent.postMessage({
             type: 'ARCADE_RETURN_TO_DOOR',
@@ -2750,28 +2796,69 @@
         } else if (indexLayer) {
           indexLayer.classList.add('visible');
         }
-      }, 2750);
+      }, 2750));
 
-      setTimeout(() => {
-        playBeep(340, 0.18, 'triangle');
+      returnToDoorTimers.push(setTimeout(() => {
         if (doorOverlay) {
           doorOverlay.classList.add('closing');
         }
 
-        setTimeout(() => {
+        returnToDoorTimers.push(setTimeout(() => {
           if (isEmbedded) {
             window.parent.postMessage({ type: 'ARCADE_FINISH_RETURN_DOOR' }, '*');
-            setTimeout(() => {
+            returnToDoorTimers.push(setTimeout(() => {
               if (sideOverlay) sideOverlay.classList.remove('active', 'clearing');
               if (indexLayer) indexLayer.classList.remove('visible');
               if (doorOverlay) doorOverlay.classList.remove('closing');
               isReturningToDoor = false;
-            }, 200);
+            }, 200));
           } else {
             window.location.href = 'index.html';
           }
-        }, 2550);
-      }, 1250);
+        }, 2550));
+      }, 1250));
+    }
+
+    async function returnToDoor() {
+      if (isReturningToDoor) return;
+      isReturningToDoor = true;
+      clearReturnToDoorTimers();
+
+      // 1) Corta músicas anteriores
+      hardCutAndResetAllMusic();
+
+      // 2) Roda PRIMEIRO a música O.mp3 e JUNTO com ela roda a animação de desligar o arcade
+      const audioEl = await startOMp3First();
+      triggerArcadeMainsShutdownVisual();
+
+      // 3) Após a animação de desligar / música O.mp3, executa o restante da animação
+      const SHUTDOWN_ANIMATION_MS = 950;
+      const AFTER_O_AUDIO_DELAY_MS = 900;
+      let finishedRemaining = false;
+
+      const startRemainingOnce = () => {
+        if (finishedRemaining) return;
+        finishedRemaining = true;
+        if (audioEl && typeof audioEl.removeEventListener === 'function') {
+          audioEl.removeEventListener('ended', onAudioEnded);
+        }
+        runRemainingDoorReturnAnimation();
+      };
+
+      const onAudioEnded = () => {
+        startRemainingOnce();
+      };
+
+      if (audioEl && typeof audioEl.addEventListener === 'function') {
+        audioEl.addEventListener('ended', onAudioEnded, { once: true });
+      }
+
+      const expectedDurationMs = (audioEl && !isNaN(audioEl.duration) && audioEl.duration > 0)
+        ? Math.min(4500, Math.ceil(audioEl.duration * 1000) + 150)
+        : 1500;
+
+      const waitBeforeRemainingMs = Math.max(SHUTDOWN_ANIMATION_MS, expectedDurationMs, AFTER_O_AUDIO_DELAY_MS);
+      returnToDoorTimers.push(setTimeout(startRemainingOnce, waitBeforeRemainingMs));
     }
 
     window.addEventListener('pageshow', (event) => {
@@ -3560,6 +3647,18 @@
     window.addEventListener('resize', fitArcadeStageToViewport);
     window.addEventListener('orientationchange', fitArcadeStageToViewport);
     fitArcadeStageToViewport();
+
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
+      if (!btn) return;
+      const txt = (btn.textContent || '').trim().toLowerCase();
+      if (btn.classList.contains('return-door-btn') || txt.includes('voltar para a rua') || txt.includes('voltar para a porta')) {
+        if (!isReturningToDoor) {
+          returnToDoor();
+        }
+      }
+    }, true);
 
   </script>
 </body>
