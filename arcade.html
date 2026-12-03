@@ -2511,6 +2511,11 @@
           if (!doc) return;
           doc.querySelectorAll('audio, video').forEach(media => {
             try {
+              if (media.id === 'streetAmbientPlayer') {
+                media.pause();
+                media.currentTime = 0;
+                return;
+              }
               if (media.paused) {
                 const p = media.play();
                 if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -2584,6 +2589,10 @@
 
       setTimeout(() => {
         if (isEmbedded) {
+          window.parent.postMessage({
+            type: 'ARCADE_RETURN_TO_DOOR',
+            fadeDurationMs: 1500
+          }, '*');
           window.parent.postMessage({
             type: 'ARCADE_PREPARE_FACADE_FADEIN',
             fadeDurationMs: 1500

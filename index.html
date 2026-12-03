@@ -563,6 +563,7 @@
     }
 
     function stopStreetAmbientMusic() {
+      isOnStreet = false;
       if (streetResumeTimer) {
         clearTimeout(streetResumeTimer);
         streetResumeTimer = null;
@@ -571,12 +572,14 @@
         try {
           streetAmbientPlayer.pause();
           streetAmbientPlayer.currentTime = 0;
+          streetAmbientPlayer.removeAttribute('src');
+          streetAmbientPlayer.load();
         } catch (e) {}
       }
     }
 
     function playRandomStreetMusic(excludePrevious = true) {
-      if (!isOnStreet || !streetAmbientPlayer) return;
+      if (!isOnStreet || hasEntered || !streetAmbientPlayer) return;
       const nextIdx = pickRandomStreetTrackIndex(excludePrevious ? streetTrackIndex : -1);
       streetTrackIndex = nextIdx;
       const src = STREET_MUSIC_PLAYLIST[streetTrackIndex];
@@ -585,7 +588,11 @@
         streetAmbientPlayer.load();
       }
       streetAmbientPlayer.currentTime = 0;
-      streetAmbientPlayer.play().catch(() => {});
+      streetAmbientPlayer.play().then(() => {
+        if (!isOnStreet || hasEntered) {
+          stopStreetAmbientMusic();
+        }
+      }).catch(() => {});
     }
 
     function scheduleStreetMusicAfterReturn(delayMs = 2000) {
@@ -823,8 +830,10 @@
     function enterArcadeHouse() {
       if (hasEntered) return;
       hasEntered = true;
-      isOnStreet = false;
       stopStreetAmbientMusic();
+      setTimeout(() => {
+        if (hasEntered) stopStreetAmbientMusic();
+      }, 0);
       userPausedManually = false;
       pausedByEmulator = false;
       mode = 'intro';
@@ -875,6 +884,16 @@
 
     window.addEventListener('message', (event) => {
       const data = event.data;
+      if (typeof data === 'string') {
+        const normalized = data.trim().toLowerCase();
+        if (normalized.includes('voltar para a porta') || normalized.includes('voltar para a rua')) {
+          stopAndResetAllMusic();
+          hasEntered = false;
+          isOnStreet = true;
+          scheduleStreetMusicAfterReturn(2000);
+        }
+        return;
+      }
       if (!data || typeof data !== 'object') return;
 
       if (data.type === 'ARCADE_EMULATOR_OPEN') {
@@ -890,9 +909,14 @@
         nextBgMusic();
       } else if (data.type === 'PREV_BG_MUSIC') {
         prevBgMusic();
-      } else if (data.type === 'ARCADE_PREPARE_FACADE_FADEIN') {
+      } else if (
+        data.type === 'ARCADE_PREPARE_FACADE_FADEIN' ||
+        data.type === 'ARCADE_RETURN_TO_DOOR' ||
+        data.type === 'VOLTAR_PARA_A_PORTA'
+      ) {
         stopAndResetAllMusic();
         hasEntered = false;
+        isOnStreet = true;
         scheduleStreetMusicAfterReturn(2000);
         if (window.__setWindDebrisActive) {
           window.__setWindDebrisActive(true, true);
