@@ -172,11 +172,11 @@
           0 0,
           0 0,
           0 0,
-          0 176px, /* Grade frontal ciano desce 4 células (176px) */
+          0 176px,
           0 0,
-          0 88px,  /* Grade traseira magenta/laranja desce 1 célula (88px) */
+          0 88px,
           0 0,
-          22px 198px; /* Nós de energia acompanham a grade frontal */
+          22px 198px;
       }
     }
 
@@ -2016,7 +2016,8 @@
   </style>
 </head>
 <body>
-  <audio id="powerOffAudio" src="MUSICA/O.mp3" preload="auto"></audio>
+  
+  <audio id="staticChatterAudio" src="MUSICA/I.mp3" preload="auto"></audio>
 
 <div class="side-close-overlay" id="sideCloseOverlay" aria-hidden="true">
   <div class="side-wing left"></div>
@@ -2432,11 +2433,14 @@
       </div>
     </div>
     </div>
+
+
   </div>
 
   <script>
     const MUSIC_PLAYLIST = [
       { label: 'M',   src: 'MUSICA/M.mp3' },
+      { label: 'M1',  src: 'MUSICA/M1.mp3' },
       { label: 'M2',  src: 'MUSICA/M2.mp3' },
       { label: 'M3',  src: 'MUSICA/M3.mp3' },
       { label: 'M4',  src: 'MUSICA/M4.mp3' },
@@ -2449,7 +2453,8 @@
       { label: 'M11', src: 'MUSICA/M11.mp3' },
       { label: 'M12', src: 'MUSICA/M12.mp3' },
       { label: 'M13', src: 'MUSICA/M13.mp3' },
-      { label: 'M14', src: 'MUSICA/M14.mp3' }
+      { label: 'M14', src: 'MUSICA/M14.mp3' },
+      { label: 'M15', src: 'MUSICA/M15.mp3' }
     ];
 
     const CATALOG = {
@@ -2553,73 +2558,137 @@
     }
 
     function playStaticNoise(durationSec = 3.0) {
-      if (!audioEnabled) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-
-      stopStaticSound();
-
-      const bufferSize = Math.floor(ctx.sampleRate * durationSec);
-      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const data = buffer.getChannelData(0);
-
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * 0.35;
-      }
-
-      const noise = ctx.createBufferSource();
-      noise.buffer = buffer;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 1400;
-      filter.Q.value = 0.7;
-
-      const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.16, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + durationSec);
-
-      noise.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-
-      noise.start();
-      staticNoiseNode = noise;
-      staticGainNode = gain;
+      // Sem som de efeito/ruído branco: apenas MUSICA/I.mp3 é reproduzido
     }
 
     function stopStaticSound() {
-      if (staticNoiseNode) {
-        try { staticNoiseNode.stop(); } catch (e) {}
-        staticNoiseNode.disconnect();
-        staticNoiseNode = null;
+      staticNoiseNode = null;
+    }
+
+    let staticChatterAudioInstance = null;
+    let introChatterNotified = false;
+    let introChatterFallbackTimer = null;
+
+    function notifyParentArcadeIntroEnded() {
+      if (introChatterNotified) return;
+      introChatterNotified = true;
+      if (introChatterFallbackTimer) {
+        clearTimeout(introChatterFallbackTimer);
+        introChatterFallbackTimer = null;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'ARCADE_INTRO_ENDED' }, '*');
+      }
+      if (window.top && window.top !== window && window.top !== window.parent) {
+        try {
+          window.top.postMessage({ type: 'ARCADE_INTRO_ENDED' }, '*');
+        } catch (e) {}
+      }
+    }
+
+    function resetIntroChatterNotification() {
+      introChatterNotified = false;
+      if (introChatterFallbackTimer) {
+        clearTimeout(introChatterFallbackTimer);
+        introChatterFallbackTimer = null;
+      }
+    }
+
+    function bindStaticChatterEndEvents(el) {
+      if (!el || el.dataset.introEndBound === '1') return;
+      el.dataset.introEndBound = '1';
+      el.addEventListener('ended', () => {
+        notifyParentArcadeIntroEnded();
+      });
+      el.addEventListener('error', () => {
+        notifyParentArcadeIntroEnded();
+      });
+    }
+
+    function playStaticChatterAudio() {
+      resetIntroChatterNotification();
+
+      let el = document.getElementById('staticChatterAudio');
+      if (!el) {
+        el = document.createElement('audio');
+        el.id = 'staticChatterAudio';
+        el.src = 'MUSICA/I.mp3';
+        el.preload = 'auto';
+        document.body.appendChild(el);
+      }
+
+      bindStaticChatterEndEvents(el);
+      staticChatterAudioInstance = el;
+      el.loop = false;
+      el.muted = false;
+      el.volume = 1.0;
+      el.currentTime = 0;
+
+      if (!audioEnabled) {
+        notifyParentArcadeIntroEnded();
+        return;
+      }
+
+      const p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          let gestureReceived = false;
+          const resumeOnGesture = () => {
+            gestureReceived = true;
+            if (introChatterFallbackTimer) {
+              clearTimeout(introChatterFallbackTimer);
+              introChatterFallbackTimer = null;
+            }
+            if (staticChatterAudioInstance && !introChatterNotified) {
+              staticChatterAudioInstance.play().catch(() => {
+                notifyParentArcadeIntroEnded();
+              });
+            }
+            window.removeEventListener('pointerdown', resumeOnGesture);
+            window.removeEventListener('keydown', resumeOnGesture);
+          };
+          window.addEventListener('pointerdown', resumeOnGesture, { once: true });
+          window.addEventListener('keydown', resumeOnGesture, { once: true });
+
+          introChatterFallbackTimer = setTimeout(() => {
+            if (!gestureReceived && !introChatterNotified) {
+              window.removeEventListener('pointerdown', resumeOnGesture);
+              window.removeEventListener('keydown', resumeOnGesture);
+              notifyParentArcadeIntroEnded();
+            }
+          }, 3200);
+        });
+      }
+    }
+
+    function stopStaticChatterAudio() {
+      if (introChatterFallbackTimer) {
+        clearTimeout(introChatterFallbackTimer);
+        introChatterFallbackTimer = null;
+      }
+      const el = staticChatterAudioInstance || document.getElementById('staticChatterAudio');
+      if (!el) {
+        notifyParentArcadeIntroEnded();
+        return;
+      }
+      try {
+        const hadPlayed = el.currentTime > 0 && !el.ended;
+        el.pause();
+        el.currentTime = 0;
+        if (hadPlayed) {
+          notifyParentArcadeIntroEnded();
+        }
+      } catch (e) {
+        notifyParentArcadeIntroEnded();
       }
     }
 
     function playBeep(freq = 540, duration = 0.08, type = 'square') {
-      if (!audioEnabled) return;
-      const ctx = ensureAudioContext();
-      if (!ctx) return;
-
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-
-      gain.gain.setValueAtTime(0.12, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
+      // Sem som de efeito: apenas MUSICA/I.mp3 é usado como áudio de entrada
     }
 
     function playSplitSound() {
-      if (!audioEnabled) return;
-      playBeep(220, 0.12, 'sawtooth');
-      setTimeout(() => playBeep(660, 0.16, 'square'), 70);
+      // Sem som de efeito ao abrir a divisão da tela
     }
 
     let bgMusicPlaying = false;
@@ -2727,29 +2796,7 @@
     let mainsPowerOffAudioInstance = null;
 
     function playCrtShutdownSynthFallback() {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        const ctx = new AudioContextClass();
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        const now = ctx.currentTime;
-
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(1450, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.55);
-
-        gain.gain.setValueAtTime(0.18, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.62);
-      } catch (e) {}
+      // Sem efeito sonoro sintetizado de desligamento
     }
 
     async function startOMp3First() {
@@ -2810,6 +2857,8 @@
       if (typeof splitTimeout !== 'undefined' && splitTimeout) clearTimeout(splitTimeout);
       if (typeof countdownInterval !== 'undefined' && countdownInterval) clearInterval(countdownInterval);
       if (typeof stopStaticSound === 'function') stopStaticSound();
+      if (typeof stopStaticChatterAudio === 'function') stopStaticChatterAudio();
+      if (typeof notifyParentArcadeIntroEnded === 'function') notifyParentArcadeIntroEnded();
 
       const targets = [window];
       try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (e) {}
@@ -2913,14 +2962,11 @@
       isReturningToDoor = true;
       clearReturnToDoorTimers();
 
-      // 1) Corta músicas anteriores
       hardCutAndResetAllMusic();
 
-      // 2) Roda PRIMEIRO a música O.mp3 e JUNTO com ela roda a animação de desligar o arcade
       const audioEl = await startOMp3First();
       triggerArcadeMainsShutdownVisual();
 
-      // 3) Após a animação de desligar / música O.mp3, executa o restante da animação
       const SHUTDOWN_ANIMATION_MS = 950;
       const AFTER_O_AUDIO_DELAY_MS = 900;
       let finishedRemaining = false;
@@ -3034,6 +3080,7 @@
 
       drawStaticFrame();
       playStaticNoise(STATIC_DURATION_MS / 1000);
+      playStaticChatterAudio();
 
       const startTime = performance.now();
       countdownInterval = setInterval(() => {
@@ -3058,6 +3105,10 @@
           isStaticRunning = false;
           cancelAnimationFrame(staticAnimFrame);
           stopStaticSound();
+          const chatterEl = staticChatterAudioInstance || document.getElementById('staticChatterAudio');
+          if (!chatterEl || chatterEl.paused || chatterEl.ended || chatterEl.error) {
+            notifyParentArcadeIntroEnded();
+          }
         }, 850);
       }, STATIC_DURATION_MS);
     }
@@ -3470,14 +3521,12 @@
         void el.offsetWidth;
       });
 
-      // Permanece visível por 20 segundos e inicia o Fade Out lento (3s)
       emuAlertFadeTimeout = setTimeout(() => {
         alerts.forEach((el) => {
           if (el) el.classList.add('fade-out-alert');
         });
       }, 22000);
 
-      // Oculta completamente ao finalizar o Fade Out (22000ms + 2000ms)
       emuAlertHideTimeout = setTimeout(() => {
         alerts.forEach((el) => {
           if (el) el.style.display = 'none';
@@ -3514,7 +3563,6 @@
       const modal = document.getElementById('emulatorModal');
       modal.classList.add('engulf-active');
 
-      // Exibe o alerta centralizado durante o carregamento por 5s + Fade Out lento
       triggerEmuControlsAlert();
 
       if (selectedGame.romPath) {
@@ -3672,7 +3720,6 @@
         '.arcade-btn-round, .deck-play-rect-btn, .crt-cta-btn, .coin-slot, .return-door-btn, .joystick-base'
       );
 
-      // Clicar na camada do protetor de tela (karateca.gif) fecha e reinicia os 45s
       if (screensaverEl && screensaverEl.dataset.ssBound !== '1') {
         screensaverEl.dataset.ssBound = '1';
         screensaverEl.addEventListener('click', (e) => {
@@ -3682,7 +3729,6 @@
         });
       }
 
-      // 1) Clique na tela do arcade (CRT monitor)
       if (crtMonitor && crtMonitor.dataset.ssCrtBound !== '1') {
         crtMonitor.dataset.ssCrtBound = '1';
         crtMonitor.addEventListener('click', () => {
@@ -3690,7 +3736,6 @@
         });
       }
 
-      // 2) Clique nos menubars laterais (Plataformas / Melhores Jogos)
       sideMenubars.forEach((menu) => {
         if (menu.dataset.ssMenuBound !== '1') {
           menu.dataset.ssMenuBound = '1';
@@ -3700,7 +3745,6 @@
         }
       });
 
-      // 3) Clique nos botões do arcade
       arcadeButtons.forEach((btn) => {
         if (btn.dataset.ssBtnBound !== '1') {
           btn.dataset.ssBtnBound = '1';
@@ -3710,7 +3754,6 @@
         }
       });
 
-      // Não escuta mousemove, pointermove, scroll/wheel nem cliques fora dos alvos citados
       resetScreensaverTimer();
     }
 
@@ -3733,6 +3776,7 @@
         staticAnimFrame = requestAnimationFrame(drawStaticFrame);
       }
       playStaticNoise(STATIC_DURATION_MS / 1000);
+      playStaticChatterAudio();
     }
 
     window.addEventListener('DOMContentLoaded', () => {

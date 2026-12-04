@@ -371,7 +371,6 @@
     <button type="button" onclick="this.parentElement.style.display='none'" class="ml-1 text-cyan-300 hover:text-white font-bold cursor-pointer" aria-label="Fechar aviso">✕</button>
   </div>
 
-  <audio id="introMusic" src="MUSICA/I.mp3" preload="auto"></audio>
   <audio id="playlistPlayer" preload="auto"></audio>
   <audio id="streetAmbientPlayer" preload="auto"></audio>
 
@@ -486,7 +485,6 @@
   </div>
 
   <script>
-    const introMusic = document.getElementById('introMusic');
     const playlistPlayer = document.getElementById('playlistPlayer');
     const streetAmbientPlayer = document.getElementById('streetAmbientPlayer');
     const arcadeIframe = document.getElementById('arcadeIframe');
@@ -606,7 +604,6 @@
     ];
     let streetTrackIndex = -1;
     let isOnStreet = true;
-    let streetResumeTimer = null;
 
     function pickRandomStreetTrackIndex(excludeIndex = -1) {
       const candidates = [];
@@ -619,10 +616,6 @@
 
     function stopStreetAmbientMusic() {
       isOnStreet = false;
-      if (streetResumeTimer) {
-        clearTimeout(streetResumeTimer);
-        streetResumeTimer = null;
-      }
       if (streetAmbientPlayer) {
         try {
           streetAmbientPlayer.pause();
@@ -650,17 +643,6 @@
       }).catch(() => {});
     }
 
-    function scheduleStreetMusicAfterReturn(delayMs = 2000) {
-      isOnStreet = true;
-      if (streetResumeTimer) clearTimeout(streetResumeTimer);
-      streetResumeTimer = setTimeout(() => {
-        streetResumeTimer = null;
-        if (isOnStreet && !hasEntered) {
-          playRandomStreetMusic(true);
-        }
-      }, delayMs);
-    }
-
     if (streetAmbientPlayer) {
       streetAmbientPlayer.loop = false;
       streetAmbientPlayer.addEventListener('ended', () => {
@@ -670,14 +652,12 @@
       });
     }
 
-    // Inicia automaticamente ao carregar a página; caso o navegador bloqueie autoplay sem clique,
-    // dispara na primeira interação na tela da rua (pointerdown/keydown) se ainda estiver na rua.
     window.addEventListener('DOMContentLoaded', () => {
       playRandomStreetMusic(false);
     });
     ['pointerdown', 'keydown'].forEach((evtName) => {
       window.addEventListener(evtName, () => {
-        if (isOnStreet && !hasEntered && streetAmbientPlayer && streetAmbientPlayer.paused && !streetResumeTimer) {
+        if (isOnStreet && !hasEntered && streetAmbientPlayer && streetAmbientPlayer.paused) {
           playRandomStreetMusic(false);
         }
       }, { passive: true });
@@ -685,6 +665,7 @@
 
     const MUSIC_PLAYLIST = [
       { label: 'M',   src: 'MUSICA/M.mp3' },
+      { label: 'M1',  src: 'MUSICA/M1.mp3' },
       { label: 'M2',  src: 'MUSICA/M2.mp3' },
       { label: 'M3',  src: 'MUSICA/M3.mp3' },
       { label: 'M4',  src: 'MUSICA/M4.mp3' },
@@ -697,10 +678,11 @@
       { label: 'M11', src: 'MUSICA/M11.mp3' },
       { label: 'M12', src: 'MUSICA/M12.mp3' },
       { label: 'M13', src: 'MUSICA/M13.mp3' },
-      { label: 'M14', src: 'MUSICA/M14.mp3' }
+      { label: 'M14', src: 'MUSICA/M14.mp3' },
+      { label: 'M15', src: 'MUSICA/M15.mp3' }
     ];
 
-    let mode = 'intro';
+    let mode = 'playlist';
     let playlistIndex = 0;
     let isMusicPlaying = false;
     let userPausedManually = false;
@@ -785,7 +767,6 @@
       const total = MUSIC_PLAYLIST.length;
       playlistIndex = ((index % total) + total) % total;
       mode = 'playlist';
-      if (introMusic) introMusic.pause();
       if (!playlistPlayer) return Promise.resolve();
       const item = MUSIC_PLAYLIST[playlistIndex];
       if ((playlistPlayer.getAttribute('src') || '') !== item.src) {
@@ -798,14 +779,10 @@
     }
 
     function playCurrentAudio() {
-      if (mode === 'intro' && introMusic) {
-        return introMusic.play().then(() => { isMusicPlaying = true; updateMusicButton(true); }).catch(() => {});
-      }
       return loadPlaylistTrack(playlistIndex, true, false);
     }
 
     function pauseAllMusic() {
-      if (introMusic) introMusic.pause();
       if (playlistPlayer) playlistPlayer.pause();
       isMusicPlaying = false;
       updateMusicButton(false);
@@ -814,31 +791,16 @@
     function stopAndResetAllMusic() {
       userPausedManually = true;
       pausedByEmulator = false;
-      if (introMusic) {
-        try {
-          introMusic.pause();
-          introMusic.currentTime = 0;
-        } catch (e) {}
-      }
       if (playlistPlayer) {
         try {
           playlistPlayer.pause();
           playlistPlayer.currentTime = 0;
         } catch (e) {}
       }
-      mode = 'intro';
+      mode = 'playlist';
       playlistIndex = 0;
       isMusicPlaying = false;
       updateMusicButton(false);
-    }
-
-    if (introMusic) {
-      introMusic.loop = false;
-      introMusic.addEventListener('ended', () => {
-        const firstRandomIdx = pickRandomShuffleIndex(-1);
-        if (!userPausedManually && !pausedByEmulator) loadPlaylistTrack(firstRandomIdx, true, true);
-        else { mode = 'playlist'; playlistIndex = firstRandomIdx; updateMusicButton(false); }
-      });
     }
 
     if (playlistPlayer) {
@@ -852,12 +814,12 @@
 
     function nextBgMusic() {
       userPausedManually = false; pausedByEmulator = false;
-      loadPlaylistTrack(pickRandomShuffleIndex(mode === 'intro' ? -1 : playlistIndex), true, true);
+      loadPlaylistTrack(pickRandomShuffleIndex(playlistIndex), true, true);
     }
 
     function prevBgMusic() {
       userPausedManually = false; pausedByEmulator = false;
-      loadPlaylistTrack(pickRandomShuffleIndex(mode === 'intro' ? -1 : playlistIndex), true, true);
+      loadPlaylistTrack(pickRandomShuffleIndex(playlistIndex), true, true);
     }
 
     function playDoorChime() {
@@ -895,20 +857,12 @@
       }, 0);
       userPausedManually = false;
       pausedByEmulator = false;
-      mode = 'intro';
+      mode = 'playlist';
       playlistIndex = 0;
       playDoorChime();
 
-      // Desliga completamente o requestAnimationFrame do #windDebrisCanvas ao entrar na casa
       if (window.__setWindDebrisActive) {
         window.__setWindDebrisActive(false);
-      }
-
-      if (introMusic) {
-        introMusic.currentTime = 0;
-        introMusic.play().then(() => { isMusicPlaying = true; updateMusicButton(true); }).catch(() => loadPlaylistTrack(pickRandomShuffleIndex(-1), true, true));
-      } else {
-        loadPlaylistTrack(pickRandomShuffleIndex(-1), true, true);
       }
 
       const door = document.getElementById('arcadeDoor');
@@ -921,16 +875,13 @@
       fitFacadeTo1280x720();
       void facade.offsetWidth;
 
-      // 1º: Abre apenas as portas (arcade.html continua totalmente oculto e desligado)
       door.classList.add('doors-open');
 
-      // 2º: Quando a porta já abriu, liga e revela o arcade.html por trás e inicia o zoom de entrada
       setTimeout(() => {
         enableArcadeIframe(true, true);
         facade.classList.add('entering-arcade');
       }, 950);
 
-      // 3º: Remove a fachada ao finalizar a transição
       setTimeout(() => {
         facade.style.display = 'none';
       }, 2600);
@@ -940,7 +891,7 @@
       stopAndResetAllMusic();
       hasEntered = false;
       isOnStreet = true;
-      scheduleStreetMusicAfterReturn(2000);
+      playRandomStreetMusic(true);
       if (window.__setWindDebrisActive) {
         window.__setWindDebrisActive(true, true);
       }
@@ -963,7 +914,11 @@
       }
       if (!data || typeof data !== 'object') return;
 
-      if (data.type === 'ARCADE_EMULATOR_OPEN') {
+      if (data.type === 'ARCADE_INTRO_ENDED') {
+        if (hasEntered && !userPausedManually && !pausedByEmulator) {
+          loadPlaylistTrack(pickRandomShuffleIndex(-1), true, true);
+        }
+      } else if (data.type === 'ARCADE_EMULATOR_OPEN') {
         enableArcadeIframe(true, false);
         if (isMusicPlaying) { pausedByEmulator = true; pauseAllMusic(); }
       } else if (data.type === 'ARCADE_EMULATOR_CLOSE') {
@@ -1090,8 +1045,6 @@
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
 
-      // Sequência com durações alternadas (em ms) para criar ritmo irregular e imprevisível:
-      // Ativa (5s) -> Pausa (30s) -> Ativa (10s) -> Pausa (15s) -> Ativa (7s) -> Pausa (24s) -> Ativa (6s) -> Pausa (20s)
       const SCHEDULE_STEPS_MS = [
         { active: true,  durationMs: 5000  },
         { active: false, durationMs: 30000 },
@@ -1103,10 +1056,10 @@
         { active: false, durationMs: 20000 }
       ];
 
-      const MAX_CONCURRENT_PAPERS = 4; // Apenas 2 a 4 papéis/jornais por vez
+      const MAX_CONCURRENT_PAPERS = 4;
       const particles = [];
       const treeLeaves = [];
-      let nextLeafSpawnMs = 10000 + Math.random() * 30000; // Primeira aparição entre 10s e 40s
+      let nextLeafSpawnMs = 10000 + Math.random() * 30000;
       let lastTime = performance.now();
       let stepIndex = 0;
       let stepElapsed = 0;
@@ -1131,18 +1084,16 @@
         const width = (isNewspaper ? 42 + Math.random() * 22 : 20 + Math.random() * 14) * scale;
         const height = (isNewspaper ? 52 + Math.random() * 20 : 25 + Math.random() * 15) * scale;
 
-        // Mais próximos ao chão (faixa inferior da tela, com leve variação)
         const floorZoneMinY = viewH * 0.72;
         const floorZoneMaxY = viewH * 0.91;
         const baseY = floorZoneMinY + Math.random() * Math.max(12, floorZoneMaxY - floorZoneMinY);
 
-        // Velocidade variada da direita para a esquerda para evitar sensação de padrão fixo
         const speedMultiplier = 0.75 + Math.random() * 0.85;
         const vx = -(210 + Math.random() * 180) * scale * speedMultiplier;
 
         return {
           isNewspaper,
-          x: viewW + width + 20 + Math.random() * 70, // Entra pela direita
+          x: viewW + width + 20 + Math.random() * 70,
           y: baseY,
           floorLimitY: viewH * (0.87 + Math.random() * 0.06),
           vx,
@@ -1166,15 +1117,13 @@
       function createTreeLeaf(viewW, viewH) {
         const scale = Math.min(Math.max(viewW / 1280, 0.75), 1.35);
         const palette = [
-          { base: '#4d7c0f', vein: '#365314', highlight: '#84cc16' }, // Verde oliva
-          { base: '#b45309', vein: '#78350f', highlight: '#f59e0b' }, // Âmbar / outono
-          { base: '#c2410c', vein: '#7c2d12', highlight: '#fb923c' }, // Laranja seco
-          { base: '#a16207', vein: '#713f12', highlight: '#eab308' }  // Dourado
+          { base: '#4d7c0f', vein: '#365314', highlight: '#84cc16' },
+          { base: '#b45309', vein: '#78350f', highlight: '#f59e0b' },
+          { base: '#c2410c', vein: '#7c2d12', highlight: '#fb923c' },
+          { base: '#a16207', vein: '#713f12', highlight: '#eab308' }
         ];
         const colors = palette[Math.floor(Math.random() * palette.length)];
         const size = (15 + Math.random() * 11) * scale;
-
-        // Alturas variadas na cena
         const startY = viewH * (0.18 + Math.random() * 0.62);
 
         return {
@@ -1182,11 +1131,10 @@
           y: startY,
           size,
           colors,
-          // Velocidade base e parâmetros de variação orgânica (rápido <-> devagar)
           baseSpeedX: (155 + Math.random() * 125) * scale,
           speedModPhase: Math.random() * Math.PI * 2,
-          speedModFreq: 1.1 + Math.random() * 1.8,   // Alterna entre rajadas rápidas e calmarias
-          speedModDepth: 0.55 + Math.random() * 0.30, // Intensidade da aceleração/desaceleração
+          speedModFreq: 1.1 + Math.random() * 1.8,
+          speedModDepth: 0.55 + Math.random() * 0.30,
           floatPhase: Math.random() * Math.PI * 2,
           floatFreq: 1.8 + Math.random() * 2.2,
           floatAmp: (26 + Math.random() * 34) * scale,
@@ -1205,7 +1153,6 @@
         ctx.translate(leaf.x, leaf.y);
         ctx.rotate(leaf.angle);
 
-        // Efeito 3D de giro da folha no vento
         const flipScale = 0.45 + 0.55 * Math.abs(Math.cos(leaf.flipPhase));
         ctx.scale(1, flipScale);
         ctx.globalAlpha = leaf.alpha;
@@ -1217,7 +1164,6 @@
         ctx.shadowOffsetX = -2;
         ctx.shadowOffsetY = 3;
 
-        // Corpo da folha
         ctx.beginPath();
         ctx.moveTo(-s * 0.65, 0);
         ctx.bezierCurveTo(-s * 0.25, -s * 0.55, s * 0.35, -s * 0.42, s * 0.72, 0);
@@ -1228,7 +1174,6 @@
 
         ctx.shadowColor = 'transparent';
 
-        // Luz na metade superior da folha
         ctx.beginPath();
         ctx.moveTo(-s * 0.55, 0);
         ctx.bezierCurveTo(-s * 0.2, -s * 0.42, s * 0.28, -s * 0.3, s * 0.62, 0);
@@ -1238,7 +1183,6 @@
         ctx.fill();
         ctx.globalAlpha = leaf.alpha;
 
-        // Pecíolo (cabinho) e nervura central
         ctx.strokeStyle = leaf.colors.vein;
         ctx.lineWidth = Math.max(1.1, s * 0.07);
         ctx.lineCap = 'round';
@@ -1335,7 +1279,7 @@
           if (spawnCooldownMs <= 0) {
             const targetBatch = Math.min(
               MAX_CONCURRENT_PAPERS - particles.length,
-              2 + Math.floor(Math.random() * 3) // 2 a 4 papéis/jornais no lote
+              2 + Math.floor(Math.random() * 3)
             );
             let hasNewspaperInBatch = false;
             for (let b = 0; b < targetBatch; b++) {
@@ -1345,21 +1289,17 @@
               particles.push(p);
             }
 
-            // De vez em quando (~40% das vezes quando há jornal no lote), 2 ou 3 folhas de árvore pegam carona na mesma rajada
             if (hasNewspaperInBatch && treeLeaves.length === 0 && Math.random() < 0.42) {
               const gustLeafCount = Math.random() < 0.5 ? 2 : 3;
               for (let k = 0; k < gustLeafCount; k++) {
                 const leaf = createTreeLeaf(viewW, viewH);
                 leaf.x += k * (30 + Math.random() * 55);
-                // Mantém na faixa média/baixa acompanhando o fluxo do jornal
                 leaf.y = viewH * (0.58 + Math.random() * 0.28);
                 treeLeaves.push(leaf);
               }
-              // Reinicia o temporizador independente para não acumular logo em seguida
               nextLeafSpawnMs = 10000 + Math.random() * 30000;
             }
 
-            // Próximo disparo dentro da janela ativa com variação irregular
             spawnCooldownMs = 1400 + Math.random() * 2600;
           }
         }
@@ -1373,10 +1313,9 @@
           const windGustY = Math.cos(p.gustPhase) * p.gustAmp;
           const windGustX = Math.sin(p.gustPhase * 0.8) * 32;
 
-          p.x += (p.vx - Math.abs(windGustX)) * dt; // Sempre indo da direita para a esquerda
+          p.x += (p.vx - Math.abs(windGustX)) * dt;
           p.y += (p.vy + windGustY * 0.65) * dt;
 
-          // Mantém próximo à faixa inferior / chão
           if (p.y > p.floorLimitY) {
             p.y = p.floorLimitY;
             p.vy = -Math.abs(p.vy) * 0.45;
@@ -1387,16 +1326,14 @@
 
           drawDebrisItem(p);
 
-          // Sai totalmente pela esquerda
           if (p.x + p.width < -90) {
             particles.splice(i, 1);
           }
         }
 
-        // Temporizador independente de 10s a 40s para soltar 2 ou 3 folhas de árvore
         nextLeafSpawnMs -= dtMs;
         if (nextLeafSpawnMs <= 0) {
-          const leafCount = Math.random() < 0.5 ? 2 : 3; // 2 ou 3 folhas
+          const leafCount = Math.random() < 0.5 ? 2 : 3;
           for (let k = 0; k < leafCount; k++) {
             const leaf = createTreeLeaf(viewW, viewH);
             leaf.x += k * (35 + Math.random() * 60);
@@ -1404,7 +1341,6 @@
             leaf.y += verticalOffsets[k] + (-18 + Math.random() * 36);
             treeLeaves.push(leaf);
           }
-          // Próximo intervalo aleatório entre 10s e 40s
           nextLeafSpawnMs = 10000 + Math.random() * 30000;
         }
 
@@ -1415,12 +1351,10 @@
           leaf.spinPhase += leaf.spinFreq * dt;
           leaf.flipPhase += leaf.flipSpeed * dt;
 
-          // Modulação contínua e orgânica entre vento rápido (rajada) e devagar (calmaria)
           const gustWave = Math.sin(leaf.speedModPhase) * 0.65 + Math.sin(leaf.speedModPhase * 2.3 + 1.1) * 0.35;
           const speedFactor = Math.max(0.22, 1.0 + gustWave * leaf.speedModDepth);
 
           const currentVx = leaf.baseSpeedX * speedFactor;
-          // Quando o vento desacelera, a folha flutua e desce suavemente; quando acelera, plana e ganha sustentação
           const verticalWave = Math.cos(leaf.floatPhase) * leaf.floatAmp;
           const liftFromGust = -gustWave * 22;
 
@@ -1472,6 +1406,6 @@
 
       startDebrisLoop();
     })();
-    </script>
+  </script>
 </body>
 </html>
