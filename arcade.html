@@ -1022,6 +1022,7 @@
       z-index: 10;
       pointer-events: none;
       overflow: hidden;
+      opacity: 1;
     }
 
     .static-half {
@@ -1779,6 +1780,7 @@
 
     /* Moldura externa escura estilo marquee-retainer (mais quadrada e alta) */
     .emu-controls-alert-retainer {
+      position: relative;
       width: 340px;
       max-width: 340px;
       min-height: 220px;
@@ -1791,6 +1793,40 @@
         0 12px 30px rgba(0, 0, 0, 0.9),
         0 0 20px rgba(0, 196, 255, 0.45),
         0 0 26px rgba(255, 123, 0, 0.3);
+    }
+
+    .emu-alert-close-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff3b30 0%, #dc2626 60%, #991b1b 100%);
+      border: 2px solid #ffffff;
+      color: #ffffff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 14px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      pointer-events: auto;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.75);
+      transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .emu-alert-close-btn:hover {
+      transform: scale(1.08);
+      filter: brightness(1.12);
+      box-shadow: 0 4px 14px rgba(248, 113, 113, 0.95);
+    }
+
+    .emu-alert-close-btn:active {
+      transform: scale(0.94);
     }
 
     /* Caixa interna iluminada com aspecto mais quadrado e alto */
@@ -2163,8 +2199,8 @@
               </div>
             </div>
 
-            <div class="static-split-container split-open" id="staticSplitContainer">
-              <div class="static-hud" id="staticHud" style="opacity: 0;">
+            <div class="static-split-container" id="staticSplitContainer">
+              <div class="static-hud" id="staticHud" style="opacity: 1;">
                 <span>CH 03 • AV-IN</span>
                 <span id="staticTimerText">3.0s</span>
               </div>
@@ -2302,6 +2338,15 @@
         <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (TOPO COMPACTO) -->
         <div id="emuControlsAlert" class="emu-controls-alert-overlay" aria-live="polite">
           <div class="emu-controls-alert-retainer">
+            <button
+              type="button"
+              class="emu-alert-close-btn"
+              onclick="dismissEmuControlsAlertImmediately(event)"
+              title="Fechar aviso imediatamente"
+              aria-label="Fechar aviso imediatamente"
+            >
+              ✕
+            </button>
             <div class="emu-controls-alert-box">
               <div class="emu-alert-header-row">
                 <span class="emu-alert-badge">ATENÇÃO!</span>
@@ -2342,6 +2387,15 @@
         <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (TOPO COMPACTO) -->
         <div id="emuControlsAlertFallback" class="emu-controls-alert-overlay" aria-live="polite">
           <div class="emu-controls-alert-retainer">
+            <button
+              type="button"
+              class="emu-alert-close-btn"
+              onclick="dismissEmuControlsAlertImmediately(event)"
+              title="Fechar aviso imediatamente"
+              aria-label="Fechar aviso imediatamente"
+            >
+              ✕
+            </button>
             <div class="emu-controls-alert-box">
               <div class="emu-alert-header-row">
                 <span class="emu-alert-badge">ATENÇÃO!</span>
@@ -3374,6 +3428,29 @@
     let emuAlertFadeTimeout = null;
     let emuAlertHideTimeout = null;
 
+    function dismissEmuControlsAlertImmediately(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      clearTimeout(emuAlertFadeTimeout);
+      clearTimeout(emuAlertHideTimeout);
+
+      const alerts = [
+        document.getElementById('emuControlsAlert'),
+        document.getElementById('emuControlsAlertFallback')
+      ];
+
+      alerts.forEach((el) => {
+        if (!el) return;
+        el.style.transition = 'none';
+        el.classList.remove('fade-out-alert');
+        el.style.opacity = '0';
+        el.style.visibility = 'hidden';
+        el.style.display = 'none';
+      });
+    }
+
     function triggerEmuControlsAlert() {
       clearTimeout(emuAlertFadeTimeout);
       clearTimeout(emuAlertHideTimeout);
@@ -3385,6 +3462,9 @@
 
       alerts.forEach((el) => {
         if (!el) return;
+        el.style.removeProperty('transition');
+        el.style.removeProperty('opacity');
+        el.style.removeProperty('visibility');
         el.style.display = 'flex';
         el.classList.remove('fade-out-alert');
         void el.offsetWidth;
@@ -3634,9 +3714,31 @@
       resetScreensaverTimer();
     }
 
+    function primeInitialStaticOnLoad() {
+      const splitContainer = document.getElementById('staticSplitContainer');
+      const flashLine = document.getElementById('splitFlashLine');
+      const staticHud = document.getElementById('staticHud');
+      const timerText = document.getElementById('staticTimerText');
+
+      if (splitContainer) splitContainer.classList.remove('split-open');
+      if (flashLine) flashLine.classList.remove('flash');
+      if (staticHud) staticHud.style.opacity = '1';
+      if (timerText) timerText.textContent = (STATIC_DURATION_MS / 1000).toFixed(1) + 's';
+
+      drawStaticFrame();
+      if (!isStaticRunning) {
+        isStaticRunning = true;
+        remainingStaticSeconds = STATIC_DURATION_MS / 1000;
+        if (staticAnimFrame) cancelAnimationFrame(staticAnimFrame);
+        staticAnimFrame = requestAnimationFrame(drawStaticFrame);
+      }
+      playStaticNoise(STATIC_DURATION_MS / 1000);
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       renderPlatforms();
       renderGames();
+      primeInitialStaticOnLoad();
       initFloatingLogoInteractions();
       playSideMenusSlideIn();
       bindEnterHouseButtons();
@@ -3644,6 +3746,8 @@
       setTimeout(fitArcadeStageToViewport, 150);
       bindScreensaverListeners();
     });
+
+    primeInitialStaticOnLoad();
 
     window.addEventListener('message', (event) => {
       const data = event.data;
@@ -3657,7 +3761,7 @@
         data.type === 'PLAY_ARCADE_ENTRANCE_CRT'
       ) {
         startBackgroundMusicOnEnterHouse();
-        triggerCrtEntranceEffect();
+        restartCrtAnimation();
         requestAnimationFrame(() => {
           playSideMenusSlideIn();
         });
