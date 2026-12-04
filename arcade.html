@@ -147,12 +147,47 @@
     }
 
     body.emulator-perf-mode {
+      animation: none !important;
       animation-play-state: paused !important;
       background-image: none !important;
+      background-color: #03081c !important;
     }
 
-    body.emulator-perf-mode * {
+    body.emulator-perf-mode *:not(.emulator-fullscreen-modal):not(.emulator-fullscreen-modal *) {
+      animation: none !important;
       animation-play-state: paused !important;
+      transition: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      filter: none !important;
+      backdrop-filter: none !important;
+      will-change: auto !important;
+    }
+
+    body.emulator-perf-mode .side-menubar,
+    body.emulator-perf-mode .arcade-cabinet,
+    body.emulator-perf-mode .side-close-overlay,
+    body.emulator-perf-mode .index-reveal-layer,
+    body.emulator-perf-mode .door-exit-overlay,
+    body.emulator-perf-mode .crt-scanlines,
+    body.emulator-perf-mode .crt-glass-glare {
+      display: none !important;
+      content-visibility: hidden !important;
+    }
+
+    body.emulator-perf-mode #emuActiveBox {
+      box-shadow: none !important;
+    }
+
+    body.emulator-perf-mode .emulator-topbar {
+      box-shadow: none !important;
+    }
+
+    #emuGameContainer,
+    #ejs-isolated-frame {
+      contain: strict;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
 
     @keyframes virtualWorldParallaxDown {
@@ -1759,8 +1794,8 @@
     .emu-controls-alert-overlay {
       position: fixed;
       top: 64px;
-      right: 65%;
-      transform: translateX(calc(-50% + 95px));
+      left: 50%;
+      transform: translateX(-50%);
       z-index: 10060;
       display: flex;
       align-items: flex-start;
@@ -2491,7 +2526,7 @@
           year: '1991',
           icon: '🛡️',
           desc: 'Ação de fantasia sombria em perspectiva em terceira pessoa com espadas, escudos e magias na plataforma Neo Geo / arcade.',
-          romPath: 'MEMO/crsword.zip',
+          romPath: 'MEMO/Arcade/crsword.zip',
           core: 'fbneo'
         },
         {
@@ -2499,7 +2534,7 @@
           year: '1995',
           icon: '⚔️',
           desc: 'Sequência da ação medieval em primeira/terceira pessoa com novos personagens, chefes, armas e magias no Neo Geo.',
-          romPath: 'MEMO/crswd2bl.zip',
+          romPath: 'MEMO/Arcade/crswd2bl.zip',
           core: 'fbneo'
         }
       ],
@@ -2751,6 +2786,9 @@
               if (media.id === 'streetAmbientPlayer') {
                 media.pause();
                 media.currentTime = 0;
+                return;
+              }
+              if (media.id === 'powerOffAudio' || media.id === 'staticChatterAudio') {
                 return;
               }
               if (media.paused) {
@@ -3031,27 +3069,44 @@
     let countdownInterval = null;
     let isStaticRunning = false;
     let remainingStaticSeconds = 3.0;
+    let staticCtxLeft = null;
+    let staticCtxRight = null;
+    let staticImgData = null;
+    let staticBuffer32 = null;
+    let lastStaticFrameTime = 0;
 
-    function drawStaticFrame() {
-      const canvases = [
-        document.getElementById('staticCanvasLeft'),
-        document.getElementById('staticCanvasRight')
-      ];
+    function drawStaticFrame(now = 0) {
+      if (!isStaticRunning || document.body.classList.contains('emulator-perf-mode')) {
+        staticAnimFrame = null;
+        return;
+      }
 
-      canvases.forEach(canvas => {
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const w = canvas.width = 160;
-        const h = canvas.height = 120;
-        const imgData = ctx.createImageData(w, h);
-        const buffer = new Uint32Array(imgData.data.buffer);
-
-        for (let i = 0; i < buffer.length; i++) {
-          const v = Math.random() * 255 | 0;
-          buffer[i] = (255 << 24) | (v << 16) | (v << 8) | v;
+      if (now - lastStaticFrameTime >= 33) {
+        lastStaticFrameTime = now;
+        if (!staticCtxLeft || !staticCtxRight) {
+          const cL = document.getElementById('staticCanvasLeft');
+          const cR = document.getElementById('staticCanvasRight');
+          if (cL) { cL.width = 160; cL.height = 120; staticCtxLeft = cL.getContext('2d', { alpha: false, desynchronized: true }); }
+          if (cR) { cR.width = 160; cR.height = 120; staticCtxRight = cR.getContext('2d', { alpha: false, desynchronized: true }); }
+          if (staticCtxLeft) {
+            staticImgData = staticCtxLeft.createImageData(160, 120);
+            staticBuffer32 = new Uint32Array(staticImgData.data.buffer);
+          }
         }
-        ctx.putImageData(imgData, 0, 0);
-      });
+
+        if (staticBuffer32 && staticImgData) {
+          let seed = (now | 0) ^ 0x9e3779b9;
+          for (let i = 0; i < staticBuffer32.length; i++) {
+            seed ^= seed << 13;
+            seed ^= seed >>> 17;
+            seed ^= seed << 5;
+            const v = seed & 255;
+            staticBuffer32[i] = 0xff000000 | (v << 16) | (v << 8) | v;
+          }
+          if (staticCtxLeft) staticCtxLeft.putImageData(staticImgData, 0, 0);
+          if (staticCtxRight) staticCtxRight.putImageData(staticImgData, 0, 0);
+        }
+      }
 
       if (isStaticRunning) {
         staticAnimFrame = requestAnimationFrame(drawStaticFrame);
@@ -3168,6 +3223,7 @@
         clearInterval(logoSpinInterval);
       }
       logoSpinInterval = setInterval(() => {
+        if (document.hidden || document.body.classList.contains('emulator-perf-mode')) return;
         spinLogoOnce(2, 1200);
       }, 15000);
     }
@@ -3431,11 +3487,38 @@
               background: #000;
               overflow: hidden;
             }
+            canvas {
+              image-rendering: pixelated;
+              image-rendering: crisp-edges;
+              transform: translateZ(0);
+            }
           </style>
         </head>
         <body>
           <div id="game"></div>
           <script>
+            (function() {
+              const origGetContext = HTMLCanvasElement.prototype.getContext;
+              HTMLCanvasElement.prototype.getContext = function(type, attrs) {
+                if (type === 'webgl2' || type === 'webgl' || type === 'experimental-webgl') {
+                  attrs = Object.assign({}, attrs || {}, {
+                    alpha: false,
+                    antialias: false,
+                    depth: false,
+                    stencil: false,
+                    desynchronized: true,
+                    preserveDrawingBuffer: false,
+                    powerPreference: 'high-performance'
+                  });
+                } else if (type === '2d') {
+                  attrs = Object.assign({}, attrs || {}, {
+                    alpha: false,
+                    desynchronized: true
+                  });
+                }
+                return origGetContext.call(this, type, attrs);
+              };
+            })();
             window.EJS_player = '#game';
             window.EJS_core = ${JSON.stringify(gameObj.core || 'fbneo')};
             window.EJS_gameName = ${JSON.stringify(gameObj.title)};
@@ -3444,9 +3527,13 @@
             window.EJS_startOnLoaded = true;
             window.EJS_color = '#00c4ff';
             window.EJS_forceLegacyCores = false;
+            window.EJS_threads = typeof SharedArrayBuffer !== 'undefined' && window.crossOriginIsolated === true;
             window.EJS_defaultOptions = {
               'vsync': 'disabled',
-              'webgl2': 'enabled'
+              'webgl2': 'enabled',
+              'shader': 'disabled',
+              'rewindEnabled': 'disabled',
+              'save-state-slot': '1'
             };
           <\/script>
           <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
@@ -3454,7 +3541,13 @@
         </html>
       `;
 
+      const prevIframe = document.getElementById('ejs-isolated-frame');
+      if (prevIframe) {
+        try { prevIframe.srcdoc = ''; prevIframe.src = 'about:blank'; } catch (e) {}
+        prevIframe.remove();
+      }
       container.innerHTML = '';
+
       const iframe = document.createElement('iframe');
       iframe.id = 'ejs-isolated-frame';
       iframe.style.width = '100%';
@@ -3536,6 +3629,25 @@
 
     function setArcadeBackgroundActive(active) {
       const stageViewport = document.getElementById('arcadeViewport1280');
+      if (!active) {
+        isStaticRunning = false;
+        if (staticAnimFrame) {
+          cancelAnimationFrame(staticAnimFrame);
+          staticAnimFrame = null;
+        }
+        clearTimeout(splitTimeout);
+        clearInterval(countdownInterval);
+        stopStaticSound();
+        stopStaticChatterAudio();
+        const cL = document.getElementById('staticCanvasLeft');
+        const cR = document.getElementById('staticCanvasRight');
+        if (cL) { cL.width = 1; cL.height = 1; }
+        if (cR) { cR.width = 1; cR.height = 1; }
+        staticCtxLeft = null;
+        staticCtxRight = null;
+        staticImgData = null;
+        staticBuffer32 = null;
+      }
       if (stageViewport) {
         stageViewport.style.display = active ? 'flex' : 'none';
       }
@@ -3593,7 +3705,16 @@
 
       const iframe = document.getElementById('ejs-isolated-frame');
       if (iframe) {
-        iframe.src = 'about:blank';
+        try {
+          if (iframe.contentWindow && iframe.contentWindow.EJS_emulator) {
+            const emu = iframe.contentWindow.EJS_emulator;
+            if (emu.gameManager && typeof emu.gameManager.exit === 'function') {
+              emu.gameManager.exit();
+            }
+          }
+          iframe.srcdoc = '';
+          iframe.src = 'about:blank';
+        } catch (e) {}
         iframe.remove();
       }
       document.getElementById('emuGameContainer').innerHTML = '';
@@ -3609,16 +3730,25 @@
       }
     }
 
-    document.addEventListener('mousemove', (e) => {
-      const stick = document.getElementById('joystickStick');
-      const deck = document.getElementById('controlDeck');
-      if (!stick || !deck) return;
+    let joystickRafPending = false;
+    let lastMouseClientX = 0;
+    const cachedJoystickStick = document.getElementById('joystickStick');
+    const cachedControlDeck = document.getElementById('controlDeck');
 
-      const rect = deck.getBoundingClientRect();
-      const centerX = rect.left + 52;
-      const angleX = Math.max(-22, Math.min(22, (e.clientX - centerX) / 14));
-      stick.style.transform = `rotate(${angleX}deg)`;
-    });
+    document.addEventListener('mousemove', (e) => {
+      if (document.body.classList.contains('emulator-perf-mode') || !cachedJoystickStick || !cachedControlDeck) return;
+      lastMouseClientX = e.clientX;
+      if (joystickRafPending) return;
+      joystickRafPending = true;
+      requestAnimationFrame(() => {
+        joystickRafPending = false;
+        if (document.body.classList.contains('emulator-perf-mode')) return;
+        const rect = cachedControlDeck.getBoundingClientRect();
+        const centerX = rect.left + 52;
+        const angleX = Math.max(-22, Math.min(22, (lastMouseClientX - centerX) / 14));
+        cachedJoystickStick.style.transform = `rotate(${angleX}deg)`;
+      });
+    }, { passive: true });
 
 
     // =========================================================
@@ -3782,7 +3912,12 @@
     window.addEventListener('DOMContentLoaded', () => {
       renderPlatforms();
       renderGames();
-      primeInitialStaticOnLoad();
+      const isEmbeddedInParent = window.parent && window.parent !== window;
+      if (!isEmbeddedInParent) {
+        restartCrtAnimation();
+      } else {
+        primeInitialStaticOnLoad();
+      }
       initFloatingLogoInteractions();
       playSideMenusSlideIn();
       bindEnterHouseButtons();
@@ -3790,8 +3925,6 @@
       setTimeout(fitArcadeStageToViewport, 150);
       bindScreensaverListeners();
     });
-
-    primeInitialStaticOnLoad();
 
     window.addEventListener('message', (event) => {
       const data = event.data;
@@ -3812,6 +3945,8 @@
       } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
         bgMusicPlaying = false;
         applyParentMusicState(false, data.trackLabel || '');
+      } else if (data.type === 'ARCADE_UNLOAD_OR_PAUSE') {
+        hardCutAndResetAllMusic();
       }
     });
 

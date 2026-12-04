@@ -358,7 +358,21 @@
       opacity: 1;
       pointer-events: auto;
     }
-    #arcadeIframe { width: 100%; height: 100%; border: none; display: block; }
+    #arcadeIframe { width: 100%; height: 100%; border: none; display: block; contain: strict; transform: translateZ(0); }
+
+    body.emulator-active-parent #entranceFacade,
+    body.emulator-active-parent #windDebrisCanvas,
+    body.emulator-active-parent #portraitNoticeBanner,
+    body.emulator-active-parent #copyToast {
+      display: none !important;
+      visibility: hidden !important;
+      content-visibility: hidden !important;
+      animation: none !important;
+    }
+
+    body.emulator-active-parent * {
+      animation-play-state: paused !important;
+    }
   </style>
 </head>
 <body>
@@ -877,17 +891,24 @@
 
       door.classList.add('doors-open');
 
-      setTimeout(() => {
-        enableArcadeIframe(true, true);
-        facade.classList.add('entering-arcade');
-      }, 950);
-
-      setTimeout(() => {
-        facade.style.display = 'none';
-      }, 2600);
+      if (window.__enterArcadeTimers) {
+        window.__enterArcadeTimers.forEach(id => clearTimeout(id));
+      }
+      window.__enterArcadeTimers = [
+        setTimeout(() => {
+          if (!hasEntered) return;
+          enableArcadeIframe(true, true);
+          facade.classList.add('entering-arcade');
+        }, 950),
+        setTimeout(() => {
+          if (!hasEntered) return;
+          facade.style.display = 'none';
+        }, 2600)
+      ];
     }
 
     function returnToStreetFromArcade() {
+      document.body.classList.remove('emulator-active-parent');
       stopAndResetAllMusic();
       hasEntered = false;
       isOnStreet = true;
@@ -919,9 +940,27 @@
           loadPlaylistTrack(pickRandomShuffleIndex(-1), true, true);
         }
       } else if (data.type === 'ARCADE_EMULATOR_OPEN') {
+        document.body.classList.add('emulator-active-parent');
+        if (window.__setWindDebrisActive) {
+          window.__setWindDebrisActive(false);
+        }
         enableArcadeIframe(true, false);
         if (isMusicPlaying) { pausedByEmulator = true; pauseAllMusic(); }
+        if (playlistPlayer && playlistPlayer.paused) {
+          try {
+            playlistPlayer.removeAttribute('src');
+            playlistPlayer.load();
+          } catch (e) {}
+        }
+        if (streetAmbientPlayer) {
+          try {
+            streetAmbientPlayer.pause();
+            streetAmbientPlayer.removeAttribute('src');
+            streetAmbientPlayer.load();
+          } catch (e) {}
+        }
       } else if (data.type === 'ARCADE_EMULATOR_CLOSE') {
+        document.body.classList.remove('emulator-active-parent');
         enableArcadeIframe(true, false);
         if (pausedByEmulator && !userPausedManually) { pausedByEmulator = false; playCurrentAudio(); }
       } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
@@ -937,7 +976,7 @@
         data.type === 'ARCADE_RETURN_TO_DOOR' ||
         data.type === 'VOLTAR_PARA_A_PORTA'
       ) {
-        returnToStreetFromArcade();
+        stopAndResetAllMusic();
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
         const fadeMs = Number(data.fadeDurationMs) || 1500;
@@ -1068,10 +1107,14 @@
       let rafId = null;
 
       function resizeDebrisCanvas() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (!debrisEnabled) {
+          canvas.width = 1;
+          canvas.height = 1;
+          return;
+        }
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
       }
 
       resizeDebrisCanvas();
@@ -1374,6 +1417,7 @@
 
       function startDebrisLoop() {
         if (rafId !== null || !debrisEnabled) return;
+        resizeDebrisCanvas();
         lastTime = performance.now();
         rafId = requestAnimationFrame(step);
       }
@@ -1385,7 +1429,8 @@
         }
         particles.length = 0;
         treeLeaves.length = 0;
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        canvas.width = 1;
+        canvas.height = 1;
       }
 
       window.__setWindDebrisActive = function(active, resetCycle = false) {
