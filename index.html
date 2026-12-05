@@ -945,12 +945,12 @@
           window.__setWindDebrisActive(false);
         }
         enableArcadeIframe(true, false);
-        if (isMusicPlaying) { pausedByEmulator = true; pauseAllMusic(); }
-        if (playlistPlayer && playlistPlayer.paused) {
-          try {
-            playlistPlayer.removeAttribute('src');
-            playlistPlayer.load();
-          } catch (e) {}
+        const wasPlaying = isMusicPlaying || (playlistPlayer && !playlistPlayer.paused);
+        if (wasPlaying) {
+          pausedByEmulator = true;
+          pauseAllMusic();
+        } else if (hasEntered && !userPausedManually) {
+          pausedByEmulator = true;
         }
         if (streetAmbientPlayer) {
           try {
@@ -962,7 +962,17 @@
       } else if (data.type === 'ARCADE_EMULATOR_CLOSE') {
         document.body.classList.remove('emulator-active-parent');
         enableArcadeIframe(true, false);
-        if (pausedByEmulator && !userPausedManually) { pausedByEmulator = false; playCurrentAudio(); }
+        if (hasEntered && !userPausedManually && (pausedByEmulator || !isMusicPlaying)) {
+          pausedByEmulator = false;
+          loadPlaylistTrack(playlistIndex, true, false).catch(() => {
+            const retryPlay = () => {
+              if (hasEntered && !userPausedManually && !isMusicPlaying) {
+                loadPlaylistTrack(playlistIndex, true, false).catch(() => {});
+              }
+            };
+            window.addEventListener('pointerdown', retryPlay, { once: true });
+          });
+        }
       } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
         stopAndResetAllMusic();
       } else if (data.type === 'TOGGLE_BG_MUSIC') {

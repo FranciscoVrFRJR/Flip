@@ -3728,6 +3728,11 @@
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({ type: 'ARCADE_EMULATOR_CLOSE' }, '*');
       }
+      if (window.top && window.top !== window && window.top !== window.parent) {
+        try {
+          window.top.postMessage({ type: 'ARCADE_EMULATOR_CLOSE' }, '*');
+        } catch (e) {}
+      }
     }
 
     let joystickRafPending = false;
