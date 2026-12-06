@@ -13,7 +13,7 @@
   <title>Memorizei Games - Casa de Jogos (1985)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="icon" type="image/ico" sizes="32x32" href="memorizei.ico" />
+  <link rel="icon" type="image/ico" sizes="32x32" href="favicon.ico" />
   <link rel="apple-touch-icon" href="memorizei.ico" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -271,18 +271,18 @@
       background: linear-gradient(180deg, #13224a 0%, #0a1229 100%);
       border: 2px solid #00c4ff; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
       padding: 14px 8px;
-      transition: transform 1.3s cubic-bezier(0.25, 0.9, 0.3, 1);
+      transition: transform 1.85s cubic-bezier(0.25, 0.9, 0.3, 1);
       z-index: 10;
     }
 
     .door-frame.closing-slow .door-leaf {
-      transition: transform var(--door-close-duration, 3.6s) cubic-bezier(0.22, 0.88, 0.28, 1);
+      transition: transform var(--door-close-duration, 5.6s) cubic-bezier(0.22, 0.88, 0.28, 1);
     }
 
     .door-leaf.left { left: 10px; transform-origin: left center; border-right: 1px solid rgba(255, 255, 255, 0.35); }
     .door-leaf.right { right: 10px; transform-origin: right center; border-left: 1px solid rgba(255, 255, 255, 0.35); }
-    .door-frame:hover .door-leaf.left { transform: perspective(1100px) rotateY(-18deg); }
-    .door-frame:hover .door-leaf.right { transform: perspective(1100px) rotateY(18deg); }
+    .door-frame:not(.door-busy):not(.doors-open):hover .door-leaf.left { transform: perspective(1100px) rotateY(-18deg); }
+    .door-frame:not(.door-busy):not(.doors-open):hover .door-leaf.right { transform: perspective(1100px) rotateY(18deg); }
     .door-frame.doors-open .door-leaf.left { transform: perspective(1100px) rotateY(-105deg); }
     .door-frame.doors-open .door-leaf.right { transform: perspective(1100px) rotateY(105deg); }
 
@@ -290,9 +290,49 @@
     .door-handle { width: 8px; height: 44px; border-radius: 999px; background: linear-gradient(180deg, #fde047, #f59e0b); }
     .door-bottom-panel { width: 100%; height: 26%; border-radius: 6px; border: 1.5px solid rgba(255, 123, 0, 0.45); background: repeating-linear-gradient(45deg, rgba(255, 123, 0, 0.08), rgba(255, 123, 0, 0.08) 6px, transparent 6px, transparent 12px); }
 
-    .push-sign-wrap { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-    .push-sign { background: linear-gradient(90deg, #ff7b00 0%, #e6007e 100%); border: 2px solid #ffffff; border-radius: 999px; padding: 10px 18px; font-family: 'Press Start 2P', monospace; font-size: 9px; color: #ffffff; white-space: nowrap; }
-    .door-frame.doors-open .push-sign-wrap { opacity: 0; pointer-events: none; }
+    .push-sign-wrap {
+      position: absolute; inset: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
+      opacity: 1;
+      transition: opacity 0.22s ease-out;
+    }
+    @keyframes pushSignPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 10px rgba(255, 123, 0, 0.65), 0 0 20px rgba(230, 0, 126, 0.45);
+      }
+      50% {
+        transform: scale(1.08);
+        box-shadow: 0 0 18px rgba(255, 123, 0, 0.95), 0 0 34px rgba(230, 0, 126, 0.8), 0 0 46px rgba(0, 245, 212, 0.35);
+      }
+    }
+
+    .push-sign {
+      background: linear-gradient(90deg, #ff7b00 0%, #e6007e 100%);
+      border: 2px solid #ffffff;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      color: #ffffff;
+      white-space: nowrap;
+      will-change: transform, box-shadow;
+      animation: pushSignPulse 1.6s ease-in-out infinite;
+    }
+
+    .door-frame:hover .push-sign {
+      animation-duration: 0.85s;
+    }
+    .door-frame.doors-open .push-sign-wrap,
+    .door-frame.door-busy .push-sign-wrap {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transition: none !important;
+    }
+    .door-frame.door-busy {
+      cursor: wait;
+    }
 
     .sidewalk-floor {
       position: relative;
@@ -862,8 +902,20 @@
       }
     }
 
+    let isDoorClosing = false;
+    window.__doorCloseTimers = [];
+
+    function clearDoorCloseTimers() {
+      if (window.__doorCloseTimers) {
+        window.__doorCloseTimers.forEach(id => clearTimeout(id));
+      }
+      window.__doorCloseTimers = [];
+    }
+
     function enterArcadeHouse() {
-      if (hasEntered) return;
+      if (hasEntered || isDoorClosing) return;
+      clearDoorCloseTimers();
+      isDoorClosing = false;
       hasEntered = true;
       stopStreetAmbientMusic();
       setTimeout(() => {
@@ -889,7 +941,11 @@
       fitFacadeTo1280x720();
       void facade.offsetWidth;
 
-      door.classList.add('doors-open');
+      if (door) {
+        door.classList.remove('closing-slow');
+        door.style.removeProperty('--door-close-duration');
+        door.classList.add('door-busy', 'doors-open');
+      }
 
       if (window.__enterArcadeTimers) {
         window.__enterArcadeTimers.forEach(id => clearTimeout(id));
@@ -899,18 +955,18 @@
           if (!hasEntered) return;
           enableArcadeIframe(true, true);
           facade.classList.add('entering-arcade');
-        }, 950),
+        }, 1300),
         setTimeout(() => {
           if (!hasEntered) return;
           facade.style.display = 'none';
-        }, 2600)
+          if (door) door.classList.remove('door-busy');
+        }, 2950)
       ];
     }
 
     function returnToStreetFromArcade() {
       document.body.classList.remove('emulator-active-parent');
       stopAndResetAllMusic();
-      hasEntered = false;
       isOnStreet = true;
       playRandomStreetMusic(true);
       if (window.__setWindDebrisActive) {
@@ -928,6 +984,10 @@
       if (typeof data === 'string') {
         const normalized = data.trim().toLowerCase();
         if (normalized.includes('voltar para a porta') || normalized.includes('voltar para a rua')) {
+          isDoorClosing = false;
+          hasEntered = false;
+          const door = document.getElementById('arcadeDoor');
+          if (door) door.classList.remove('door-busy', 'doors-open', 'closing-slow');
           returnToStreetFromArcade();
           disableArcadeIframe();
         }
@@ -986,6 +1046,9 @@
         data.type === 'ARCADE_RETURN_TO_DOOR' ||
         data.type === 'VOLTAR_PARA_A_PORTA'
       ) {
+        clearDoorCloseTimers();
+        isDoorClosing = true;
+        hasEntered = true;
         stopAndResetAllMusic();
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
@@ -994,7 +1057,7 @@
         if (door) {
           door.classList.remove('closing-slow');
           door.style.removeProperty('--door-close-duration');
-          door.classList.add('doors-open');
+          door.classList.add('door-busy', 'doors-open');
         }
 
         if (facade) {
@@ -1014,6 +1077,9 @@
           });
         }
       } else if (data.type === 'ARCADE_FINISH_RETURN_DOOR') {
+        clearDoorCloseTimers();
+        isDoorClosing = true;
+        hasEntered = true;
         returnToStreetFromArcade();
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
@@ -1030,24 +1096,34 @@
         }
 
         if (door) {
-          door.style.setProperty('--door-close-duration', '1.4s');
+          door.classList.add('door-busy', 'doors-open');
+          door.style.setProperty('--door-close-duration', '3.8s');
           door.classList.add('closing-slow');
+          void door.offsetWidth;
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               door.classList.remove('doors-open');
             });
           });
-          setTimeout(() => {
-            door.classList.remove('closing-slow');
-            door.style.removeProperty('--door-close-duration');
+          window.__doorCloseTimers.push(setTimeout(() => {
+            door.classList.remove('door-busy');
+            isDoorClosing = false;
             hasEntered = false;
             disableArcadeIframe();
-          }, 1500);
+          }, 2350));
+          window.__doorCloseTimers.push(setTimeout(() => {
+            door.classList.remove('closing-slow');
+            door.style.removeProperty('--door-close-duration');
+          }, 3900));
         } else {
+          isDoorClosing = false;
           hasEntered = false;
           disableArcadeIframe();
         }
       } else if (data.type === 'ARCADE_RETURN_DOOR') {
+        clearDoorCloseTimers();
+        isDoorClosing = true;
+        hasEntered = true;
         returnToStreetFromArcade();
         const facade = document.getElementById('entranceFacade');
         const door = document.getElementById('arcadeDoor');
@@ -1064,25 +1140,30 @@
           facade.style.removeProperty('transform');
         }
         if (door) {
-          door.style.setProperty('--door-close-duration', '2.2s');
-          door.classList.add('doors-open');
+          door.style.setProperty('--door-close-duration', '5.6s');
+          door.classList.add('door-busy', 'doors-open');
           door.classList.remove('closing-slow');
           void door.offsetWidth;
-          setTimeout(() => {
+          window.__doorCloseTimers.push(setTimeout(() => {
             door.classList.add('closing-slow');
             requestAnimationFrame(() => {
               requestAnimationFrame(() => {
                 door.classList.remove('doors-open');
               });
             });
-          }, 120);
-          setTimeout(() => {
-            door.classList.remove('closing-slow');
-            door.style.removeProperty('--door-close-duration');
+          }, 120));
+          window.__doorCloseTimers.push(setTimeout(() => {
+            door.classList.remove('door-busy');
+            isDoorClosing = false;
             hasEntered = false;
             disableArcadeIframe();
-          }, 2400);
+          }, 3400));
+          window.__doorCloseTimers.push(setTimeout(() => {
+            door.classList.remove('closing-slow');
+            door.style.removeProperty('--door-close-duration');
+          }, 5750));
         } else {
+          isDoorClosing = false;
           hasEntered = false;
           disableArcadeIframe();
         }
