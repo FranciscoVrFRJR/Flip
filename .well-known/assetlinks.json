@@ -1,14 +1,8 @@
-[
-  {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "app.memorizei.games",
-      "sha256_cert_fingerprints": [
-        "B8:6E:52:A8:80:E7:58:7A:D1:D0:C4:8E:1E:9A:D4:7D:22:A8:7A:73:72:20:2D:D0:EF:1C:23:05:91:0C:4A:70"
-      ]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.memorizei.games",
+        "sha256_cert_fingerprints": ["1B:B4:8B:7E:61:E3:35:7A:BD:42:9C:C1:33:9C:C0:4C:1E:F1:F4:BC:0E:B9:C5:FE:8F:AA:93:3D:D1:F1:1F:0A"]
+      }
+    }]
