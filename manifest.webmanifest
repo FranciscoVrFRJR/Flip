@@ -1,4 +1,5 @@
 {
+  "id": "./index.html",
   "name": "Memorizei Games",
   "short_name": "Memorizei Games",
   "description": "Casa de Jogos e Arcade Station - Memorizei Games",
@@ -8,17 +9,42 @@
   "orientation": "landscape",
   "background_color": "#030612",
   "theme_color": "#040d2b",
+  "categories": ["games", "entertainment"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "imagens/IconeAndroid2.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "imagens/IconeAndroid.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "imagens/IconeAndroid.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "imagens/print-desktop.png",
+      "sizes": "1780x963",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Memorizei Games - Fliperama Arcade"
+    },
+    {
+      "src": "imagens/print-mobile.png",
+      "sizes": "568x846",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Memorizei Games - Versão Mobile"
     }
   ]
 }
