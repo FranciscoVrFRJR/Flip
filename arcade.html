@@ -2558,6 +2558,15 @@
           romPath: 'MEMO/Arcade/crswd2bl.zip',
           core: 'fbneo'
         },
+
+	{
+          title: 'The Gladiator-ROTS',
+          year: '2003',
+          icon: '⛩️',
+          desc: 'Empunhe sua lâmina, domine combos devastadores e abra caminho na base do aço contra hordas implacáveis!',
+          romPath: 'MEMO/Arcade/theglad.zip',
+          core: 'fbneo'
+        },
 	{
           title: 'Wild West, Cowboys de Moo Mesa',
           year: '1992',
@@ -2584,10 +2593,18 @@
       'MS DOS': [
         { title: 'DOOM (1993)', year: '1993', icon: '👾', desc: 'O pai dos jogos de tiro em primeira pessoa nos corredores de Marte.' },
         { title: 'Duke Nukem 3D', year: '1996', icon: '🕶️', desc: 'Ação explosiva em Los Angeles com humor ácido e arsenal pesado.' },
-        { title: 'Prince of Persia', year: '1989', icon: '⏳', desc: 'Plataforma cinematográfica com armadilhas e duelos de espada em 60 minutos.' },
+        { title: 'Prince of Persia', year: '1989', icon: '⏳', desc: 'Plataforma cinematográfica com armadilhas e duelos de espada em 60 minutos.' 	},
         { title: 'Warcraft II', year: '1995', icon: '🛡️', desc: 'Estratégia em tempo real épica entre Humanos e Orcs.' },
         { title: 'Blood', year: '1997', icon: '🕯️', desc: 'Terror gótico clássico com Caleb enfrentando cultistas e criaturas.' }
       ],
+
+	'Gameboy Advanced': [
+        { title: 'DOOM (1993)', year: '1993', icon: '👾', desc: 'O pai dos jogos de tiro em primeira pessoa nos corredores de Marte.' },
+        { title: 'Duke Nukem 3D', year: '1996', icon: '🕶️', desc: 'Ação explosiva em Los Angeles com humor ácido e arsenal pesado.' },
+        { title: 'Warcraft II', year: '1995', icon: '🛡️', desc: 'Estratégia em tempo real épica entre Humanos e Orcs.' },
+        { title: 'Blood', year: '1997', icon: '🕯️', desc: 'Terror gótico clássico com Caleb enfrentando cultistas e criaturas.' }
+      ],
+
       'Meus Jogos': [
         { title: 'Memorizei Tower Defense', year: '2026', icon: '🏰', desc: 'Defenda sua base contra ondas crescentes com torres atualizáveis.' },
         { title: 'Pixel Ant Hunt', year: '2026', icon: '🐜', desc: 'Arcade rápido de reflexos em estilo pixel art retrô.' },
@@ -2595,9 +2612,10 @@
         { title: 'Asymmetric Room Hunt', year: '2026', icon: '🔦', desc: 'Caçada assimétrica cheia de tensão e estratégia.' },
         { title: 'Desafio Arcade Memorizei', year: '2026', icon: '🏆', desc: 'Coletânea exclusiva criada por Francisco Virgilio.' }
       ]
+
     };
 
-    const PLATFORMS = ['Fliperama', 'Nitendo 8Bits', 'Mega Drive', 'MS DOS', 'Meus Jogos'];
+    const PLATFORMS = ['Fliperama', 'Nitendo 8Bits', 'Mega Drive', 'MS DOS', 'Meus Jogos', 'Gameboy Advanced'];
 
     let selectedPlatform = 'Fliperama';
     let selectedGame = CATALOG['Fliperama'][0];
