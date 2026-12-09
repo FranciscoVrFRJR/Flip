@@ -924,8 +924,19 @@
       userPausedManually = false;
       pausedByEmulator = false;
       mode = 'playlist';
-      playlistIndex = 0;
+      playlistIndex = pickRandomShuffleIndex(-1);
       playDoorChime();
+
+      // Pré-carrega e destrava a primeira música da casa dentro do gesto de clique do usuário
+      if (playlistPlayer) {
+        try {
+          const initialTrack = MUSIC_PLAYLIST[playlistIndex];
+          if (initialTrack && (playlistPlayer.getAttribute('src') || '') !== initialTrack.src) {
+            playlistPlayer.setAttribute('src', initialTrack.src);
+            playlistPlayer.load();
+          }
+        } catch (e) {}
+      }
 
       if (window.__setWindDebrisActive) {
         window.__setWindDebrisActive(false);
@@ -997,7 +1008,10 @@
 
       if (data.type === 'ARCADE_INTRO_ENDED') {
         if (hasEntered && !userPausedManually && !pausedByEmulator) {
-          loadPlaylistTrack(pickRandomShuffleIndex(-1), true, true);
+          const targetIdx = (playlistPlayer && playlistPlayer.getAttribute('src'))
+            ? playlistIndex
+            : pickRandomShuffleIndex(-1);
+          loadPlaylistTrack(targetIdx, true, true);
         }
       } else if (data.type === 'ARCADE_EMULATOR_OPEN') {
         document.body.classList.add('emulator-active-parent');
@@ -1545,9 +1559,18 @@
 
     if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js')
+        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
           .then((reg) => {
-            console.log('Service Worker registrado:', reg.scope);
+            reg.update().catch(() => {});
+            reg.addEventListener('updatefound', () => {
+              const newWorker = reg.installing;
+              if (!newWorker) return;
+              newWorker.addEventListener('statechange', () => {
+                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                  window.location.reload();
+                }
+              });
+            });
           })
           .catch((err) => {
             console.warn('Falha ao registrar Service Worker:', err);
