@@ -2526,16 +2526,7 @@
 	 romPath: 'MEMO/Arcade/splatter.zip',
 	 core:'fbneo'
 	},
-
-        { title: 'Capitain Commando', 
-	year: '1991', 
-	icon: '👊', 
-	desc: 'Limpe as ruas de Metro City com Haggar, Cody e Guy.',
-	romPath:'MEMO/Arcade/captcomm.zip',
-	core:'fbneo'
-
-	 },
-        {
+ 	{
           title: 'Golden Axe',
           year: '1989',
           icon: '🪓',
@@ -2543,6 +2534,13 @@
           romPath: 'MEMO/Arcade/goldnaxe.zip',
           core: 'mame2003_plus'
         },
+        { title: 'Capitain Commando', 
+	year: '1991', 
+	icon: '👊', 
+	desc: 'Limpe as ruas de Metro City com Haggar, Cody e Guy.',
+	romPath:'MEMO/Arcade/captcomm.zip',
+	core:'fbneo'
+	 },
         {
           title: 'Crossed Swords',
           year: '1991',
@@ -2559,6 +2557,19 @@
           romPath: 'MEMO/Arcade/crswd2bl.zip',
           core: 'fbneo'
         },
+	
+	{
+          title: 'Wild West, Cowboys de Moo Mesa',
+          year: '1992',
+          icon: '🤠',
+          desc: 'Saque sua arma e encare o tiroteio frenético com os heróis bovinos mais casca-grossa do Velho Oeste!',
+          romPath: 'MEMO/Arcade/moomesa.zip',
+          core: 'fbneo'
+        }
+      ],
+
+
+'Metal Slugs': [
 	{
           title: 'Metal Slug',
           year: '1996',
@@ -2606,17 +2617,10 @@
           desc: 'Explosões sem parar, tanques icônicos e ação run-and-gun frenética no clássico arcade que definiu o gênero 6!',
           romPath: 'MEMO/Arcade/mslug6.zip',
           core: 'fbneo'
-        },
-	{
-          title: 'Wild West, Cowboys de Moo Mesa',
-          year: '1992',
-          icon: '🤠',
-          desc: 'Saque sua arma e encare o tiroteio frenético com os heróis bovinos mais casca-grossa do Velho Oeste!',
-          romPath: 'MEMO/Arcade/moomesa.zip',
-          core: 'fbneo'
         }
-      ],
-      'Nintendo 8Bits': [
+       ],
+
+      'NES 8Bits': [
         { title: 'Super Mario Bros. 3', year: '1988', icon: '🍄', desc: 'Aventura inesquecível pelo Reino dos Cogumelos com roupa de Guaxinim.' },
         { title: 'Contra', year: '1987', icon: '🔫', desc: 'Tiro e ação intensa na selva contra invasores alienígenas.' },
         { title: 'Mega Man 2', year: '1988', icon: '🤖', desc: 'Derrote os 8 Robot Masters do Dr. Wily e absorva suas armas.' },
@@ -2655,7 +2659,7 @@
 
     };
 
-    const PLATFORMS = ['Fliperama', 'Nitendo 8Bits', 'Mega Drive', 'MS DOS', 'Meus Jogos', 'Gameboy Advanced'];
+    const PLATFORMS = ['Fliperama','Metal Slugs', 'NES 8Bits', 'Mega Drive', 'MS DOS', 'Meus Jogos', 'Gameboy Advanced'];
 
     let selectedPlatform = 'Fliperama';
     let selectedGame = CATALOG['Fliperama'][0];
