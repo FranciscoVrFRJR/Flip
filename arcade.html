@@ -2566,7 +2566,7 @@
           icon: '⛩️',
           desc: 'Empunhe sua lâmina, domine combos devastadores e abra caminho na base do aço contra hordas implacáveis!',
           romPath: 'MEMO/Arcade/theglad.zip',
-          core: 'mame2003_plus'
+          core: 'fbneo'
         },
 	{
           title: 'Wild West, Cowboys de Moo Mesa',
@@ -2897,7 +2897,6 @@
           if (el.dataset.enterHouseBound === '1') return;
           el.dataset.enterHouseBound = '1';
           el.addEventListener('click', () => {
-            startBackgroundMusicOnEnterHouse();
             triggerCrtEntranceEffect();
           }, { capture: true });
         }
@@ -4026,7 +4025,6 @@
         data.type === 'ENTER_HOUSE' ||
         data.type === 'PLAY_ARCADE_ENTRANCE_CRT'
       ) {
-        startBackgroundMusicOnEnterHouse();
         restartCrtAnimation();
         requestAnimationFrame(() => {
           playSideMenusSlideIn();

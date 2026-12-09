@@ -742,6 +742,7 @@
     let userPausedManually = false;
     let pausedByEmulator = false;
     let hasEntered = false;
+    let waitingForArcadeIntro = false;
 
     function handleAndroidAppClick(event) {
       if (event) { event.preventDefault(); event.stopPropagation(); }
@@ -923,18 +924,18 @@
       }, 0);
       userPausedManually = false;
       pausedByEmulator = false;
+      waitingForArcadeIntro = true;
       mode = 'playlist';
       playlistIndex = pickRandomShuffleIndex(-1);
       playDoorChime();
 
-      // Pré-carrega e destrava a primeira música da casa dentro do gesto de clique do usuário
+      // Garante que nenhuma música M*.mp3 toque antes da introdução I.mp3 terminar
       if (playlistPlayer) {
         try {
-          const initialTrack = MUSIC_PLAYLIST[playlistIndex];
-          if (initialTrack && (playlistPlayer.getAttribute('src') || '') !== initialTrack.src) {
-            playlistPlayer.setAttribute('src', initialTrack.src);
-            playlistPlayer.load();
-          }
+          playlistPlayer.pause();
+          playlistPlayer.currentTime = 0;
+          playlistPlayer.removeAttribute('src');
+          playlistPlayer.load();
         } catch (e) {}
       }
 
@@ -976,6 +977,7 @@
     }
 
     function returnToStreetFromArcade() {
+      waitingForArcadeIntro = false;
       document.body.classList.remove('emulator-active-parent');
       stopAndResetAllMusic();
       isOnStreet = true;
@@ -1007,11 +1009,14 @@
       if (!data || typeof data !== 'object') return;
 
       if (data.type === 'ARCADE_INTRO_ENDED') {
+        waitingForArcadeIntro = false;
         if (hasEntered && !userPausedManually && !pausedByEmulator) {
-          const targetIdx = (playlistPlayer && playlistPlayer.getAttribute('src'))
-            ? playlistIndex
-            : pickRandomShuffleIndex(-1);
-          loadPlaylistTrack(targetIdx, true, true);
+          const nextIdx = pickRandomShuffleIndex(playlistIndex);
+          loadPlaylistTrack(nextIdx, true, true);
+        }
+      } else if (data.type === 'PLAY_BG_MUSIC' || data.type === 'START_BG_MUSIC') {
+        if (hasEntered && !waitingForArcadeIntro && !userPausedManually && !pausedByEmulator) {
+          playCurrentAudio();
         }
       } else if (data.type === 'ARCADE_EMULATOR_OPEN') {
         document.body.classList.add('emulator-active-parent');
