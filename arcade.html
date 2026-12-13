@@ -278,24 +278,30 @@
       width: 100%;
       max-width: 1252px;
       margin: 2px auto 0;
-      perspective: 1200px;
-      transform-style: preserve-3d;
       transform-origin: var(--crt-origin-x, 50%) var(--crt-origin-y, 46%);
-      transition: transform 10.00s cubic-bezier(0.22, 1, 0.36, 1), filter 10.00s ease;
-      will-change: transform, filter;
+      transition: transform 10.00s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      backface-visibility: hidden;
     }
 
     /* VOLTA: mais rápida */
     body.who-am-i-returning .arcade-stage {
-      transition: transform 5.00s cubic-bezier(0.25, 0.9, 0.3, 1), filter 5.00s ease !important;
+      transition: transform 5.00s cubic-bezier(0.25, 0.9, 0.3, 1) !important;
     }
 
+    /* Zoom 2D puro na GPU (sem filter e sem 3D preserve-3d para não repintar a tela) */
     body.who-am-i-zoom-active .arcade-stage {
       transform:
-        translate3d(var(--crt-zoom-tx, 0px), var(--crt-zoom-ty, 28px), 120px)
-        scale(var(--crt-zoom-scale, 3.65));
-      filter: contrast(1.06) brightness(1.04);
+        translate(var(--crt-zoom-tx, 0px), var(--crt-zoom-ty, 28px))
+        scale(var(--crt-zoom-scale, 3.65))
+        translateZ(0);
       z-index: 80;
+    }
+
+    /* Pausa apenas a animação do grid de fundo enquanto o zoom estiver acontecendo */
+    body.who-am-i-zoom-active,
+    body.who-am-i-returning {
+      animation-play-state: paused !important;
     }
 
     /* =========================================================
@@ -407,6 +413,21 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
+    }
+
+    .who-am-i-message-scroll > * {
+      opacity: 0;
+      transition: opacity 5.0s ease-in-out;
+      will-change: opacity;
+    }
+
+    .who-am-i-message-scroll.content-visible > * {
+      opacity: 1;
+    }
+
+    .who-am-i-message-scroll.content-fading-out > * {
+      opacity: 0;
+      transition: opacity 2.5s ease-in-out;
     }
 
     .who-am-i-message-scroll::-webkit-scrollbar {
@@ -1705,6 +1726,31 @@
       transition: all 0.12s ease;
       white-space: normal;
       flex-shrink: 0;
+      animation: returnDoorGlowFade 3.4s ease-in-out infinite;
+      will-change: box-shadow, text-shadow;
+    }
+
+    @keyframes returnDoorGlowFade {
+      0%, 100% {
+        box-shadow:
+          0 4px 0 #450a0a,
+          0 0 8px rgba(239, 68, 68, 0.35),
+          0 0 14px rgba(255, 92, 82, 0.18),
+          inset 0 0 4px rgba(255, 255, 255, 0.2);
+        text-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.75),
+          0 0 4px rgba(254, 202, 202, 0.15);
+      }
+      50% {
+        box-shadow:
+          0 4px 0 #450a0a,
+          0 0 20px rgba(239, 68, 68, 0.92),
+          0 0 32px rgba(255, 110, 100, 0.72),
+          inset 0 0 12px rgba(255, 255, 255, 0.65);
+        text-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.75),
+          0 0 12px rgba(255, 230, 230, 0.9);
+      }
     }
 
     .return-door-btn:hover {
@@ -1870,6 +1916,31 @@
       cursor: pointer;
       transition: all 0.12s ease;
       white-space: normal;
+      animation: deckPlayGlowFade 3.4s ease-in-out infinite;
+      will-change: box-shadow, text-shadow;
+    }
+
+    @keyframes deckPlayGlowFade {
+      0%, 100% {
+        box-shadow:
+          0 4px 0 #6e1400,
+          0 0 8px rgba(255, 123, 0, 0.35),
+          0 0 14px rgba(0, 196, 255, 0.15),
+          inset 0 0 4px rgba(255, 255, 255, 0.22);
+        text-shadow:
+          0 2px 2px rgba(0, 0, 0, 0.55),
+          0 0 4px rgba(255, 224, 102, 0.15);
+      }
+      50% {
+        box-shadow:
+          0 4px 0 #6e1400,
+          0 0 20px rgba(255, 123, 0, 0.92),
+          0 0 32px rgba(0, 196, 255, 0.72),
+          inset 0 0 12px rgba(255, 255, 255, 0.65);
+        text-shadow:
+          0 2px 2px rgba(0, 0, 0, 0.55),
+          0 0 12px rgba(255, 240, 150, 0.9);
+      }
     }
 
     .deck-play-rect-btn:hover {
@@ -3806,7 +3877,7 @@
       if (isReturningToDoor) return;
       isReturningToDoor = true;
       clearReturnToDoorTimers();
-      closeWhoAmIZoom();
+      closeWhoAmIZoom(true);
 
       hardCutAndResetAllMusic();
 
@@ -4306,10 +4377,15 @@
       }
     }
 
+    let whoAmIFadeTimeout = null;
+
     function openWhoAmIZoom() {
       if (isEmulatorCurrentlyOpen()) return;
       if (typeof stopScreensaverTimer === 'function') stopScreensaverTimer();
       if (typeof exitScreensaverMode === 'function') exitScreensaverMode(false);
+
+      clearTimeout(whoAmIFadeTimeout);
+      document.body.classList.remove('who-am-i-returning');
 
       const crtMonitor = document.getElementById('crtMonitor');
       if (crtMonitor) {
@@ -4317,34 +4393,76 @@
       }
 
       const whoStage = document.getElementById('whoAmIStage');
+      let scrollBox = null;
       if (whoStage) {
         whoStage.classList.add('active');
-        const scrollBox = whoStage.querySelector('.who-am-i-message-scroll');
-        if (scrollBox) scrollBox.scrollTop = 0;
+        scrollBox = whoStage.querySelector('.who-am-i-message-scroll');
+        if (scrollBox) {
+          scrollBox.classList.remove('content-visible', 'content-fading-out');
+          scrollBox.scrollTop = 0;
+          void scrollBox.offsetWidth;
+        }
       }
 
       applyExactCrtZoomOrigin();
       isWhoAmIZoomOpen = true;
       requestAnimationFrame(() => {
         document.body.classList.add('who-am-i-zoom-active');
+        if (scrollBox) {
+          requestAnimationFrame(() => {
+            scrollBox.classList.add('content-visible');
+          });
+        }
       });
       playBeep(980, 0.07);
       setTimeout(() => playBeep(1320, 0.14), 75);
     }
 
-    function closeWhoAmIZoom() {
+    function closeWhoAmIZoom(immediate = false) {
+      clearTimeout(whoAmIFadeTimeout);
       const crtMonitor = document.getElementById('crtMonitor');
-      if (crtMonitor) {
-        crtMonitor.classList.remove('who-am-i-open');
-      }
       const whoStage = document.getElementById('whoAmIStage');
-      if (whoStage) {
-        whoStage.classList.remove('active');
+      const scrollBox = whoStage ? whoStage.querySelector('.who-am-i-message-scroll') : null;
+
+      if (immediate || !isWhoAmIZoomOpen) {
+        if (scrollBox) {
+          scrollBox.classList.remove('content-visible', 'content-fading-out');
+        }
+        if (crtMonitor) {
+          crtMonitor.classList.remove('who-am-i-open');
+        }
+        if (whoStage) {
+          whoStage.classList.remove('active');
+        }
+        isWhoAmIZoomOpen = false;
+        document.body.classList.remove('who-am-i-zoom-active', 'who-am-i-returning');
+        if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
+        return;
       }
-      isWhoAmIZoomOpen = false;
-      document.body.classList.remove('who-am-i-zoom-active');
+
       playBeep(520, 0.08);
-      if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
+      if (scrollBox) {
+        scrollBox.classList.remove('content-visible');
+        scrollBox.classList.add('content-fading-out');
+      }
+
+      document.body.classList.add('who-am-i-returning');
+      document.body.classList.remove('who-am-i-zoom-active');
+
+      whoAmIFadeTimeout = setTimeout(() => {
+        if (scrollBox) {
+          scrollBox.classList.remove('content-visible', 'content-fading-out');
+        }
+        if (crtMonitor) {
+          crtMonitor.classList.remove('who-am-i-open');
+        }
+        if (whoStage) {
+          whoStage.classList.remove('active');
+        }
+        isWhoAmIZoomOpen = false;
+        document.body.classList.remove('who-am-i-returning');
+        if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
+      }, 2500);
     }
 
     document.addEventListener('keydown', (e) => {
@@ -4837,7 +4955,7 @@
     }
 
     function openEmulatorFullscreen() {
-      closeWhoAmIZoom();
+      closeWhoAmIZoom(true);
       playBeep(520, 0.08);
       setTimeout(() => playBeep(780, 0.12), 70);
       setTimeout(() => playBeep(1040, 0.18), 150);
