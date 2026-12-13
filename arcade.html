@@ -4579,7 +4579,7 @@
         return;
       }
 
-      playBeep(520, 0.08);
+      playBeep(520, 0.88);
       if (scrollBox) {
         scrollBox.classList.remove('content-visible');
         scrollBox.classList.add('content-fading-out');
@@ -4587,11 +4587,11 @@
 
       document.body.classList.add('who-am-i-returning');
       document.body.classList.remove('who-am-i-zoom-active');
-      setParallaxAndLogoSpinActive(true);
 
       whoAmIFadeTimeout = setTimeout(() => {
         if (scrollBox) {
           scrollBox.classList.remove('content-visible', 'content-fading-out');
+          scrollBox.classList.add('content-visible');
         }
         if (crtMonitor) {
           crtMonitor.classList.remove('who-am-i-open');
@@ -4601,6 +4601,7 @@
         }
         isWhoAmIZoomOpen = false;
         document.body.classList.remove('who-am-i-zoom-active', 'who-am-i-returning');
+        setParallaxAndLogoSpinActive(true);
         setShowcaseEffectsEnabled(true);
         triggerArcadeFadeInOutAfterZoomOut();
         if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
