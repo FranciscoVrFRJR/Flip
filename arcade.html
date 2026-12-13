@@ -263,8 +263,8 @@
       font-family: 'Press Start 2P', monospace;
     }
 
-    /* Container Principal Lado a Lado: menus pareados pelo topo */
-
+    /* Container Principal Lado a Lado: menus pareados pelo topo. Efeito ZOOM!!!! */
+	/* IDA: mais lenta e suave */
     .arcade-stage {
       display: flex;
       flex-direction: row;
@@ -274,9 +274,221 @@
       gap: 24px;
       width: max-content;
       margin: 2px auto 0;
-      transform-origin: center center;
+      perspective: 1200px;
+      transform-style: preserve-3d;
+      transform-origin: var(--crt-origin-x, 50%) var(--crt-origin-y, 46%);
+      transition: transform 10.00s cubic-bezier(0.22, 1, 0.36, 1), filter 10.00s ease;
+      will-change: transform, filter;
     }
 
+	/* VOLTA: mais rápida */
+	/* VOLTA: 5s */
+    body.who-am-i-returning .arcade-stage {
+  transition: transform 5.00s cubic-bezier(0.25, 0.9, 0.3, 1), filter 5.00s ease !important;
+	}
+
+
+    body.who-am-i-zoom-active .arcade-stage {
+      transform:
+        translate3d(var(--crt-zoom-tx, 0px), var(--crt-zoom-ty, 28px), 120px)
+        scale(var(--crt-zoom-scale, 3.65));
+      filter: contrast(1.06) brightness(1.04);
+      z-index: 80;
+    }
+
+    /* =========================================================
+       ZOOM NO GABINETE / TELA CRT ("QUEM SOU EU?")
+    ========================================================= */
+    .top-music-bar,
+    .top-station-header,
+    .side-menubar,
+    .floating-logo-container {
+      transition: opacity 0.85s ease;
+    }
+
+    body.who-am-i-zoom-active .top-music-bar,
+    body.who-am-i-zoom-active .top-station-header,
+    body.who-am-i-zoom-active .side-menubar,
+    body.who-am-i-zoom-active .floating-logo-container {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    body.who-am-i-zoom-active .arcade-cabinet {
+      position: relative;
+      z-index: 80;
+    }
+
+    /* Oculta completamente os textos de fundo da tela CRT quando "Quem sou eu?" estiver ativo */
+    #crtMonitor.who-am-i-open .logo-stage,
+    #crtMonitor.who-am-i-open .game-preview-stage,
+    #crtMonitor.who-am-i-open .arcade-screensaver-layer,
+    #crtMonitor.who-am-i-open .static-split-container,
+    #crtMonitor.who-am-i-open .crt-brand-pill,
+    #crtMonitor.who-am-i-open .brand-memorizei,
+    #crtMonitor.who-am-i-open .brand-games,
+    #crtMonitor.who-am-i-open .crt-cta-btn {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    .who-am-i-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background:
+        radial-gradient(circle at 50% 40%, #0a235e 0%, #041136 68%, #020718 100%);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .who-am-i-stage.active {
+      display: flex;
+      animation: crt80sVerticalHold 7.5s infinite, crt80sPhosphorFlicker 0.14s infinite;
+    }
+
+    .who-am-i-stage.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(0, 196, 255, 0.08) 30%,
+        rgba(255, 255, 255, 0.16) 50%,
+        rgba(230, 0, 126, 0.08) 70%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 4;
+      animation: crt80sScanBar 4.2s linear infinite;
+    }
+
+    .who-am-i-header {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(0, 196, 255, 0.35);
+      padding-bottom: 4px;
+    }
+
+    .who-am-i-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6px;
+      color: #00f5d4;
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid rgba(0, 196, 255, 0.5);
+      padding: 3px 6px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+
+    .who-am-i-message-scroll {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      padding: 6px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .who-am-i-message-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .who-am-i-message-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 196, 255, 0.65);
+      border-radius: 999px;
+    }
+
+    .who-am-i-text {
+      margin: 0;
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 10px;
+      line-height: 1.34;
+      color: #f0f9ff;
+      text-shadow:
+        -0.5px 0 rgba(255, 0, 85, 0.45),
+        0.5px 0 rgba(0, 245, 212, 0.45),
+        0 0 8px rgba(0, 196, 255, 0.35);
+      max-width: 100%;
+      width: 100%;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+
+    .who-am-i-photo {
+      float: left;
+      width: 100px;
+      height: 125px;
+      margin: 1px 8px 4px 0;
+      border-radius: 4px;
+      border: 1.5px solid #00c4ff;
+      box-shadow: 0 0 8px rgba(0, 196, 255, 0.55);
+      object-fit: cover;
+      object-position: top center;
+      background-color: #ffffff;
+    }
+
+    .who-am-i-text-inner {
+      display: block;
+      margin: auto 0;
+    }
+
+    .who-am-i-tribute {
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .who-am-i-footer {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding-top: 4px;
+    }
+
+    .who-am-i-back-btn {
+      background: linear-gradient(180deg, #ff7b00 0%, #b91c1c 100%);
+      border: 1.5px solid #fde047;
+      border-radius: 5px;
+      padding: 3px 10px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 6.5px;
+      color: #ffffff;
+      text-shadow: 0 1px 2px #000;
+      box-shadow:
+        0 0 10px rgba(255, 123, 0, 0.65),
+        inset 0 0 5px rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s, filter 0.15s;
+    }
+
+    .who-am-i-back-btn:hover {
+      filter: brightness(1.12);
+      transform: scale(1.04);
+    }
+
+    .who-am-i-back-btn:active {
+      transform: scale(0.95);
+    }
 
     /* Coluna esquerda mantém a logo acima sem empurrar o menu para baixo do menu direito */
     .left-column-stage {
@@ -389,12 +601,10 @@
       will-change: transform, opacity;
     }
 
-    /* Efeito Slide de entrada: Menu de Plataformas (esquerda -> direita até a posição atual, 5s) */
     .side-menubar-left.slide-enter-left {
       animation: slideMenuFromLeftToCurrent 10s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    /* Efeito Slide de entrada: Menu de Jogos (direita -> esquerda até a posição atual, 5s) */
     .side-menubar-right.slide-enter-right {
       animation: slideMenuFromRightToCurrent 10s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
     }
@@ -421,7 +631,6 @@
       }
     }
 
-    /* Barra superior colorida da logo nos menus */
     .side-menubar::before {
       content: '';
       position: absolute;
@@ -481,14 +690,69 @@
       background: linear-gradient(135deg, #0047ab 0%, #9d0057 55%, #d95d00 100%);
       border-color: #ffffff;
       color: #ffffff;
+      text-shadow: 0 1px 2px #000, 0 0 8px rgba(230, 0, 126, 0.55), 0 0 14px rgba(0, 196, 255, 0.35);
       box-shadow:
         0 4px 0 #030a24,
-        0 0 18px rgba(230, 0, 126, 0.55);
+        0 0 14px rgba(0, 119, 255, 0.45),
+        0 0 22px rgba(230, 0, 126, 0.55),
+        0 0 28px rgba(255, 123, 0, 0.35),
+        inset 0 0 8px rgba(230, 0, 126, 0.35);
+      animation: menuBtnWhoAmIGlowFade 3.4s ease-in-out infinite;
+      will-change: box-shadow, text-shadow;
     }
 
-    /* =========================================================
-       ABERTURA VERTICAL GRADUAL DOS CATÁLOGOS APÓS O SLIDE
-    ========================================================= */
+    .menu-btn.active::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(0, 119, 255, 0.42) 0%, rgba(157, 0, 87, 0.52) 55%, rgba(255, 123, 0, 0.45) 100%);
+      animation: menuBtnGradientPulseFade 3.4s ease-in-out infinite;
+      will-change: opacity;
+      z-index: 0;
+    }
+
+    .menu-btn.active > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    @keyframes menuBtnGradientPulseFade {
+      0%, 100% {
+        opacity: 0.18;
+      }
+      50% {
+        opacity: 0.92;
+      }
+    }
+
+    @keyframes menuBtnWhoAmIGlowFade {
+      0%, 100% {
+        box-shadow:
+          0 4px 0 #030a24,
+          0 0 7px rgba(0, 119, 255, 0.25),
+          0 0 10px rgba(230, 0, 126, 0.25),
+          0 0 12px rgba(255, 123, 0, 0.15),
+          inset 0 0 4px rgba(230, 0, 126, 0.2);
+        text-shadow:
+          0 1px 2px #000,
+          0 0 4px rgba(230, 0, 126, 0.25);
+      }
+      50% {
+        box-shadow:
+          0 4px 0 #030a24,
+          0 0 18px rgba(0, 119, 255, 0.78),
+          0 0 26px rgba(230, 0, 126, 0.92),
+          0 0 34px rgba(255, 123, 0, 0.75),
+          inset 0 0 12px rgba(255, 123, 0, 0.45);
+        text-shadow:
+          0 1px 2px #000,
+          0 0 8px rgba(230, 0, 126, 0.85),
+          0 0 14px rgba(255, 123, 0, 0.65);
+      }
+    }
+
     .catalog-list-wrapper {
       position: relative;
       overflow: visible;
@@ -565,6 +829,18 @@
       background: #00f5d4;
       border-color: #ffffff;
       box-shadow: 0 0 8px #00f5d4, 0 0 14px #00c4ff;
+      animation: menuBtnLedWhoAmIFade 3.4s ease-in-out infinite;
+    }
+
+    @keyframes menuBtnLedWhoAmIFade {
+      0%, 100% {
+        opacity: 0.65;
+        box-shadow: 0 0 4px #00f5d4, 0 0 8px #00c4ff;
+      }
+      50% {
+        opacity: 1;
+        box-shadow: 0 0 12px #00f5d4, 0 0 22px #00c4ff, 0 0 28px #ffffff;
+      }
     }
 
     /* =========================================================
@@ -670,7 +946,6 @@
       animation: ledFlickerSub 5.5s infinite;
     }
 
-    /* Falha irregular de LED mantendo as cores originais */
     @keyframes ledFlickerTitle {
       0%, 14%, 16%, 29%, 31%, 33%, 58%, 60%, 84%, 86%, 88%, 100% {
         opacity: 1;
@@ -814,7 +1089,6 @@
       animation: crt80sVerticalHold 7.5s infinite, crt80sPhosphorFlicker 0.14s infinite;
     }
 
-    /* Faixa de varredura (V-Sync / Roll Bar) subindo como TV antiga dos anos 80 */
     .logo-stage::before {
       content: '';
       position: absolute;
@@ -834,7 +1108,6 @@
       animation: crt80sScanBar 4.2s linear infinite;
     }
 
-    /* Aberração cromática RGB + leve tremor horizontal de sincronismo */
     .logo-stage .brand-memorizei {
       animation: logoFloat 2.6s ease-in-out infinite alternate, crt80sRgbGlitch 5.2s infinite;
     }
@@ -843,7 +1116,6 @@
       animation: crt80sHorizontalJitter 6.4s infinite;
     }
 
-    /* Barra de varredura descendo lentamente na tela CRT */
     @keyframes crt80sScanBar {
       0% {
         top: -50px;
@@ -853,7 +1125,6 @@
       }
     }
 
-    /* Tremor periódico de sincronismo vertical (V-Hold anos 80) */
     @keyframes crt80sVerticalHold {
       0%, 44%, 48%, 86%, 90%, 100% {
         transform: translateY(0px) skewX(0deg);
@@ -881,7 +1152,6 @@
       }
     }
 
-    /* Micro-oscilação de fósforo da lâmpada CRT (60Hz) */
     @keyframes crt80sPhosphorFlicker {
       0%, 100% {
         opacity: 0.99;
@@ -891,7 +1161,6 @@
       }
     }
 
-    /* Deslocamento RGB (vermelho/ciano) típico de tubo de imagem antigo */
     @keyframes crt80sRgbGlitch {
       0%, 38%, 42%, 78%, 82%, 100% {
         filter: drop-shadow(0 4px 0 #003580) drop-shadow(0 0 16px rgba(0, 196, 255, 0.55));
@@ -913,7 +1182,6 @@
       }
     }
 
-    /* Puxão horizontal rápido no sinal RF */
     @keyframes crt80sHorizontalJitter {
       0%, 60%, 64%, 100% {
         transform: translateX(0px);
@@ -996,7 +1264,6 @@
       animation: crt80sVerticalHold 7.5s infinite, crt80sPhosphorFlicker 0.14s infinite;
     }
 
-    /* Faixa de varredura (V-Sync / Roll Bar) também na tela de preview do jogo */
     .game-preview-stage.visible::before {
       content: '';
       position: absolute;
@@ -1016,7 +1283,6 @@
       animation: crt80sScanBar 4.2s linear infinite;
     }
 
-    /* Aberração cromática RGB no título e ícone do jogo selecionado */
     .game-preview-stage.visible #previewTitle {
       animation: crt80sRgbGlitch 5.2s infinite;
     }
@@ -1131,7 +1397,6 @@
       z-index: 12;
       transition: opacity 0.2s;
     }
-
 
     /* =========================================================
        MODO PROTETOR DE TELA (SCREENSAVER KARATECA)
@@ -1646,14 +1911,38 @@
       border-radius: 5px;
       padding: 5px 9px;
       font-family: 'Press Start 2P', monospace;
-      font-size: 8px;
+      font-size: 7.5px;
       color: #ffffff;
-      text-shadow: 0 1px 2px #000;
+      text-shadow: 0 1px 2px #000, 0 0 8px rgba(255, 224, 102, 0.35);
       box-shadow:
-        0 0 12px rgba(255, 123, 0, 0.65),
-        inset 0 0 6px rgba(255, 255, 255, 0.4);
+        0 0 10px rgba(255, 123, 0, 0.45),
+        0 0 18px rgba(253, 224, 71, 0.25),
+        inset 0 0 5px rgba(255, 255, 255, 0.3);
       cursor: pointer;
       transition: transform 0.1s;
+      animation: whoAmIGlowFade 3.4s ease-in-out infinite;
+      will-change: box-shadow, text-shadow;
+    }
+
+    @keyframes whoAmIGlowFade {
+      0%, 100% {
+        box-shadow:
+          0 0 8px rgba(255, 123, 0, 0.35),
+          0 0 14px rgba(253, 224, 71, 0.15),
+          inset 0 0 4px rgba(255, 255, 255, 0.22);
+        text-shadow:
+          0 1px 2px #000,
+          0 0 4px rgba(255, 224, 102, 0.15);
+      }
+      50% {
+        box-shadow:
+          0 0 18px rgba(255, 123, 0, 0.9),
+          0 0 30px rgba(253, 224, 71, 0.65),
+          inset 0 0 10px rgba(255, 255, 255, 0.65);
+        text-shadow:
+          0 1px 2px #000,
+          0 0 12px rgba(255, 240, 150, 0.85);
+      }
     }
 
     .coin-slot:active {
@@ -1811,7 +2100,6 @@
       visibility: hidden;
     }
 
-    /* Moldura externa escura estilo marquee-retainer (mais quadrada e alta) */
     .emu-controls-alert-retainer {
       position: relative;
       width: 340px;
@@ -1862,7 +2150,6 @@
       transform: scale(0.94);
     }
 
-    /* Caixa interna iluminada com aspecto mais quadrado e alto */
     .emu-controls-alert-box {
       position: relative;
       flex: 1;
@@ -1880,7 +2167,6 @@
         0 0 16px rgba(0, 196, 255, 0.4);
     }
 
-    /* Reflexo vítreo diagonal idêntico ao marquee-box */
     .emu-controls-alert-box::after {
       content: '';
       position: absolute;
@@ -1889,7 +2175,6 @@
       pointer-events: none;
     }
 
-    /* Barra superior colorida */
     .emu-controls-alert-box::before {
       content: '';
       position: absolute;
@@ -1972,7 +2257,6 @@
       box-shadow: 0 1px 4px rgba(5, 22, 80, 0.25);
     }
 
-  
     /* =========================================================
        DESLIGAMENTO NA TOMADA A FORÇA (TELA DO ARCADE CRT)
     ========================================================= */
@@ -2010,6 +2294,7 @@
     #crtMonitor.mains-power-off .logo-stage,
     #crtMonitor.mains-power-off .game-preview-stage,
     #crtMonitor.mains-power-off .arcade-screensaver-layer,
+    #crtMonitor.mains-power-off .who-am-i-stage,
     #crtMonitor.mains-power-off .static-split-container {
       filter: brightness(0) contrast(1.8);
       transition: filter 0.22s ease-out;
@@ -2067,7 +2352,7 @@
   <div class="door-panel right"></div>
 </div>
 
-<div class="fixed top-[clamp(8px,1.2vw,36px)] right-[clamp(8px,1.2vw,36px)] z-50 flex items-center gap-[clamp(4px,0.5vw,16px)] px-[clamp(8px,0.9vw,28px)] py-[clamp(6px,0.65vw,20px)] rounded-full bg-slate-950/90 border-[clamp(1.5px,0.16vw,4px)] border-cyan-400 text-amber-300 shadow-lg">
+<div class="top-music-bar fixed top-[clamp(8px,1.2vw,36px)] right-[clamp(8px,1.2vw,36px)] z-50 flex items-center gap-[clamp(4px,0.5vw,16px)] px-[clamp(8px,0.9vw,28px)] py-[clamp(6px,0.65vw,20px)] rounded-full bg-slate-950/90 border-[clamp(1.5px,0.16vw,4px)] border-cyan-400 text-amber-300 shadow-lg">
     <button
       type="button"
       id="prevMusicBtn"
@@ -2103,7 +2388,7 @@
   </div>
 
   <div id="arcadeViewport1280">
-  <div class="w-full max-w-5xl flex items-center justify-between mb-2 px-2">
+  <div class="top-station-header w-full max-w-5xl flex items-center justify-between mb-2 px-2">
     <div class="flex items-center gap-2.5">
       <span class="inline-block w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
       <span class="arcade-station-blink font-brand font-extrabold text-xs tracking-wider text-white">
@@ -2234,6 +2519,49 @@
               </div>
             </div>
 
+            <div id="crtScreenTarget" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;z-index:1;"></div>
+            <div class="who-am-i-stage" id="whoAmIStage">
+              <div class="who-am-i-header">
+                <span class="who-am-i-badge">★ QUEM SOU EU? ★</span>
+                <button
+                  type="button"
+                  id="whoAmITopBackBtn"
+                  class="who-am-i-back-btn"
+                  onclick="closeWhoAmIZoom()"
+                  title="Voltar para a visão normal do fliperama"
+                >
+                  ◀ VOLTAR
+                </button>
+              </div>
+
+              <div class="who-am-i-message-scroll">
+                <div class="who-am-i-text">
+                  <div class="who-am-i-text-inner">
+                    <img src="imagens/EU.jpg" alt="Foto de Francisco Fortes Jr" class="who-am-i-photo" />
+                    <span>
+                      Meu nome é Francisco(Chicão), eu criei esse site sozinho, não tenho conhecimento aprofundado em Programação e Design WEB, apenas 350h de linguagens voltados para a WEB(HTML, CSS, JS, Python, e SQL), mas com ajuda de muitas pesquisas, tempo, estudos, IA, e fóruns, eu consegui criar esse site como pontfólio e ganho de experiência, sou formado em Engenharia de Computação e tenho Pós-Graduação em Engenharia de Redes e Segurança de dados. Esse site foi feito com muito amor, dedicação, e muito carinho. Seja bem vindo e obrigado de coração em aproveita-lo. Por favor, não esquece de contrubuir, vai que financeiramente eu abro uma empresa e consigo criar coisas bem mais legais e contratar programadores.
+                    </span>
+                    <div class="who-am-i-tribute">
+                      🌻 EU AMO MINHA NOIVA! 🌻<br> 🤍 (Baby) Júlia (My bae) -> EU TE AMO! 🤍 <br>
+                      🤪🌷❤️ E sou careta mesmo! ❤️🌷😜
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="who-am-i-footer">
+                <button
+                  type="button"
+                  id="whoAmIBackBtn"
+                  class="who-am-i-back-btn"
+                  onclick="closeWhoAmIZoom()"
+                  title="Voltar para a visão normal do fliperama"
+                >
+                  ◀ VOLTAR
+                </button>
+              </div>
+            </div>
+
             <div class="static-split-container" id="staticSplitContainer">
               <div class="static-hud" id="staticHud" style="opacity: 1;">
                 <span>CH 03 • AV-IN</span>
@@ -2250,7 +2578,6 @@
 
             <div class="split-flash-line" id="splitFlashLine"></div>
 
-            
             <div class="crt-power-off-layer" id="crtPowerOffLayer" aria-hidden="true">
               <div class="crt-power-off-beam"></div>
             </div>
@@ -2307,8 +2634,8 @@
 
       <div class="cabinet-base">
         <div class="coin-door-box">
-          <div class="coin-slot" onclick="insertCoin()" title="Clique para inserir ficha">
-            GRÁTIS • R$0,00
+          <div class="coin-slot" id="whoAmIBtn" onclick="openWhoAmIZoom()" title="Quem sou eu?">
+            Quem sou eu?
           </div>
           <div class="coin-return-pocket" title="Retorno de ficha"></div>
         </div>
@@ -2370,7 +2697,6 @@
       <div id="emuActiveBox" class="hidden w-full max-w-5xl h-[585px] bg-black border-4 border-cyan-400 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.4)] overflow-visible relative">
         <div id="emuGameContainer" class="w-full h-full"></div>
 
-        <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (TOPO COMPACTO) -->
         <div id="emuControlsAlert" class="emu-controls-alert-overlay" aria-live="polite">
           <div class="emu-controls-alert-retainer">
             <button
@@ -2398,7 +2724,6 @@
           </div>
         </div>
 
-
         <div id="emuSplashOverlay">
           <div id="splashIcon" class="splash-icon-jump mb-4">🥋</div>
           <h2 id="splashTitle" class="font-brand font-black text-2xl md:text-3xl text-white mb-2">
@@ -2419,7 +2744,6 @@
       </div>
 
       <div id="emuFallbackBox" class="w-[1024px] h-[576px] bg-[#040d2b] border-4 border-cyan-500/50 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.28)] flex flex-col items-center justify-center p-6 text-center relative overflow-visible">
-        <!-- QUADRO DE ATENÇÃO ESTILO MARQUEE MEMORIZEI (TOPO COMPACTO) -->
         <div id="emuControlsAlertFallback" class="emu-controls-alert-overlay" aria-live="polite">
           <div class="emu-controls-alert-retainer">
             <button
@@ -2467,8 +2791,6 @@
       </div>
     </div>
     </div>
-
-
   </div>
 
   <script>
@@ -2502,7 +2824,7 @@
           desc: 'O rei dos jogos de luta arcade com Ryu, Ken, Chun-Li, Akuma e Super Combos.',
           romPath: 'MEMO/Arcade/ssf2t.zip',
           core: 'fbneo'
-        },	
+        },
         {
           title: 'D&D SOM',
           year: '1996',
@@ -2511,24 +2833,23 @@
           romPath: 'MEMO/Arcade/ddsom.zip',
           core: 'fbneo'
         },
-       
- 	{ 
-	title: 'Sunset Riders', 
-	year: '1998', 
-	icon: '👢', 
-	desc: 'Saque rápido, atire primeiro e leve a recompensa: o Velho Oeste nunca foi tão eletrizante.',
-	romPath: 'MEMO/Arcade/ssriders.zip',
-	core: 'fbneo'
-	},
-
-       { title: 'Splatter House',
- 	 year: '1988',
-	 icon: '🔪',
-	 desc: 'Coloque a máscara, pegue o cutelo e transforme o terror em pedaços!', 
-	 romPath: 'MEMO/Arcade/splatter.zip',
-	 core:'fbneo'
-	},
- 	{
+        {
+          title: 'Sunset Riders',
+          year: '1998',
+          icon: '👢',
+          desc: 'Saque rápido, atire primeiro e leve a recompensa: o Velho Oeste nunca foi tão eletrizante.',
+          romPath: 'MEMO/Arcade/ssriders.zip',
+          core: 'fbneo'
+        },
+        {
+          title: 'Splatter House',
+          year: '1988',
+          icon: '🔪',
+          desc: 'Coloque a máscara, pegue o cutelo e transforme o terror em pedaços!',
+          romPath: 'MEMO/Arcade/splatter.zip',
+          core: 'fbneo'
+        },
+        {
           title: 'Golden Axe',
           year: '1989',
           icon: '🪓',
@@ -2536,13 +2857,14 @@
           romPath: 'MEMO/Arcade/goldnaxe.zip',
           core: 'mame2003_plus'
         },
-        { title: 'Capitain Commando', 
-	year: '1991', 
-	icon: '👊', 
-	desc: 'Limpe as ruas de Metro City com Haggar, Cody e Guy.',
-	romPath:'MEMO/Arcade/captcomm.zip',
-	core:'fbneo'
-	 },
+        {
+          title: 'Capitain Commando',
+          year: '1991',
+          icon: '👊',
+          desc: 'Limpe as ruas de Metro City com Haggar, Cody e Guy.',
+          romPath: 'MEMO/Arcade/captcomm.zip',
+          core: 'fbneo'
+        },
         {
           title: 'Crossed Swords',
           year: '1991',
@@ -2559,7 +2881,7 @@
           romPath: 'MEMO/Arcade/crswd2bl.zip',
           core: 'fbneo'
         },
-	{
+        {
           title: 'Rock n Roll Racing',
           year: '1993',
           icon: '🎸',
@@ -2567,7 +2889,7 @@
           romPath: 'MEMO/SNES/Rock n Roll Racing.zip',
           core: 'snes'
         },
-	{
+        {
           title: 'Dune II - The Battle for Arrakis',
           year: '1994',
           icon: '🏜️',
@@ -2575,8 +2897,7 @@
           romPath: 'MEMO/SNES/Dune II - The Battle for Arrakis.zip',
           core: 'segaMD'
         },
-	
-	{
+        {
           title: 'Wild West, Cowboys de Moo Mesa',
           year: '1992',
           icon: '🤠',
@@ -2586,9 +2907,8 @@
         }
       ],
 
-
-	'Metal Slugs': [
-	{
+      'Metal Slugs': [
+        {
           title: 'Metal Slug',
           year: '1996',
           icon: '🔫',
@@ -2596,7 +2916,7 @@
           romPath: 'MEMO/Arcade/mslug.zip',
           core: 'fbneo'
         },
-	{
+        {
           title: 'Metal Slug 2',
           year: '1998',
           icon: '🗡️',
@@ -2604,7 +2924,7 @@
           romPath: 'MEMO/Arcade/mslug2.zip',
           core: 'fbneo'
         },
-	{
+        {
           title: 'Metal Slug 3',
           year: '2000',
           icon: '💥',
@@ -2612,7 +2932,7 @@
           romPath: 'MEMO/Arcade/mslug3.zip',
           core: 'fbneo'
         },
-	{
+        {
           title: 'Metal Slug 4',
           year: '2002',
           icon: '💣',
@@ -2620,7 +2940,7 @@
           romPath: 'MEMO/Arcade/mslug4.zip',
           core: 'fbneo'
         },
-	{
+        {
           title: 'Metal Slug 5',
           year: '2003',
           icon: '🎖️',
@@ -2628,7 +2948,7 @@
           romPath: 'MEMO/Arcade/mslug5.zip',
           core: 'fbneo'
         },
-	{
+        {
           title: 'Metal Slug Advance',
           year: '2004',
           icon: '🎆',
@@ -2636,24 +2956,23 @@
           romPath: 'MEMO/Arcade/mslugGBA.zip',
           core: 'gba'
         },
-
-	{
-	title: 'Metal Slug: 1st Mission',
-  	year: '1999',
- 	icon: '🎆',
-  	desc: 'Ação run-and-gun portátil com barra de vida e rotas alternativas no clássico do Neo Geo Pocket Color!',
-	romPath: 'MEMO/Arcade/mslugNEO1.zip', // Ajuste para o caminho/nome exato do seu arquivo (.ngc ou .zip)
-  	core: 'ngp'
-	},
-	{
-  	title: 'Metal Slug: 2nd Mission',
-  	year: '2000',
-  	icon: '🎆',
-  	desc: 'Mais ação, veículos e múltiplos caminhos na sequência portátil do Neo Geo Pocket Color!',
-  	romPath: 'MEMO/Arcade/mslugNEO2.zip', // Ajuste para o caminho/nome exato do seu arquivo (.ngc ou .zip)
-  	core: 'ngp'
-	},
-	{	
+        {
+          title: 'Metal Slug: 1st Mission',
+          year: '1999',
+          icon: '🎆',
+          desc: 'Ação run-and-gun portátil com barra de vida e rotas alternativas no clássico do Neo Geo Pocket Color!',
+          romPath: 'MEMO/Arcade/mslugNEO1.zip',
+          core: 'ngp'
+        },
+        {
+          title: 'Metal Slug: 2nd Mission',
+          year: '2000',
+          icon: '🎆',
+          desc: 'Mais ação, veículos e múltiplos caminhos na sequência portátil do Neo Geo Pocket Color!',
+          romPath: 'MEMO/Arcade/mslugNEO2.zip',
+          core: 'ngp'
+        },
+        {
           title: "King's Bounty: The Conqueror's Quest",
           year: '1991',
           icon: '👑',
@@ -2661,7 +2980,7 @@
           romPath: "MEMO/SNES/Kings Bounty_ The Conquerors Quest.zip",
           core: 'segaMD'
         },
-	{
+        {
           title: 'Another World',
           year: '1992',
           icon: '🌌',
@@ -2669,16 +2988,15 @@
           romPath: 'MEMO/SNES/Another World (E) [!].zip',
           core: 'snes'
         },
-	{
+        {
           title: 'Zombies Ate My Neighbors',
           year: '1993',
           icon: '🧟',
           desc: 'Ação e tiro top-down em filmes de terror clássicos onde você salva os vizinhos usando armas inusitadas.',
           romPath: 'MEMO/SNES/Zombies Ate My Neighbors.zip',
           core: 'snes'
-        },
-
-       ],
+        }
+      ],
 
       'NES 8Bits': [
         {
@@ -2771,7 +3089,7 @@
         }
       ],
 
-'Mega Drive': [
+      'Mega Drive': [
         {
           title: 'Beyond Oasis',
           year: '1994',
@@ -2860,10 +3178,9 @@
           romPath: 'MEMO/MegaDrive/Rocket Knight Adventures (USA).zip',
           core: 'segaMD'
         }
-        
       ],
 
-'GENESIS/SNES': [
+      'GENESIS/SNES': [
         {
           title: 'Shinobi III - Return of the Ninja Master',
           year: '1993',
@@ -2955,33 +3272,34 @@
       ],
 
       'PC': [
-        { title: 'The Ultimate DOOM',
+        {
+          title: 'The Ultimate DOOM',
           year: '1993',
           icon: '👾',
           desc: 'O pai dos jogos de tiro em primeira pessoa nos corredores de Marte (4 Episódios completos).',
           romPath: 'MEMO/PC/DOOM.WAD',
           core: 'prboom'
-	},
+        },
         {
           title: 'Warcraft II',
           year: '1995',
           icon: '🛡️',
           desc: 'Estratégia em tempo real épica entre Humanos e Orcs via MS-DOS.',
-          romPath: 'MEMO/PC/Warcraft2.zip',
-          dosExecutable: 'WAR2.EXE',
+          romPath: 'MEMO/PC/War2.zip',
+          dosExecutable: 'WAR.EXE',
           type: 'dos'
         },
-	{
+        {
           title: 'Celeste Classic',
           year: '2019',
           icon: '🍓',
           desc: 'Escale a montanha Celeste neste desafiador port do clássico de plataforma PICO-8 para Game Boy Advance com saltos precisos, dashes e morangos secretos.',
-          romPath: 'MEMO/PC/Celeste Classic.zip', 
+          romPath: 'MEMO/PC/Celeste Classic.zip',
           core: 'gba'
         }
       ],
 
-	'Gameboy Advanced': [
+      'Gameboy Advanced': [
         { title: 'DOOM (1993)', year: '1993', icon: '👾', desc: 'O pai dos jogos de tiro em primeira pessoa nos corredores de Marte.' },
         { title: 'Duke Nukem 3D', year: '1996', icon: '🕶️', desc: 'Ação explosiva em Los Angeles com humor ácido e arsenal pesado.' },
         { title: 'Warcraft II', year: '1995', icon: '🛡️', desc: 'Estratégia em tempo real épica entre Humanos e Orcs.' },
@@ -2995,7 +3313,6 @@
         { title: 'Asymmetric Room Hunt', year: '2026', icon: '🔦', desc: 'Caçada assimétrica cheia de tensão e estratégia.' },
         { title: 'Desafio Arcade Memorizei', year: '2026', icon: '🏆', desc: 'Coletânea exclusiva criada por Francisco Virgilio.' }
       ]
-
     };
 
     const PLATFORMS = ['Fliperama','Metal Slugs', 'NES 8Bits', 'Mega Drive', 'GENESIS/SNES','PC', 'Meus Jogos', 'Gameboy Advanced'];
@@ -3175,13 +3492,9 @@
       }
     }
 
-    function playBeep(freq = 540, duration = 0.08, type = 'square') {
-      // Sem som de efeito: apenas MUSICA/I.mp3 é usado como áudio de entrada
-    }
+    function playBeep(freq = 540, duration = 0.08, type = 'square') {}
 
-    function playSplitSound() {
-      // Sem som de efeito ao abrir a divisão da tela
-    }
+    function playSplitSound() {}
 
     let bgMusicPlaying = false;
     let enteredHouseOnce = false;
@@ -3286,12 +3599,9 @@
     }
 
     let isReturningToDoor = false;
-
     let mainsPowerOffAudioInstance = null;
 
-    function playCrtShutdownSynthFallback() {
-      // Sem efeito sonoro sintetizado de desligamento
-    }
+    function playCrtShutdownSynthFallback() {}
 
     async function startOMp3First() {
       try {
@@ -3456,6 +3766,7 @@
       if (isReturningToDoor) return;
       isReturningToDoor = true;
       clearReturnToDoorTimers();
+      closeWhoAmIZoom();
 
       hardCutAndResetAllMusic();
 
@@ -3903,18 +4214,113 @@
       document.getElementById('logoStage').style.display = 'flex';
     }
 
-    function insertCoin() {
-      credits++;
-      document.getElementById('creditCounter').textContent =
-        'CRÉDITOS: ' + String(credits).padStart(2, '0');
+    let isWhoAmIZoomOpen = false;
+
+    function applyExactCrtZoomOrigin() {
+      const stage = document.querySelector('.arcade-stage');
+      const target = document.getElementById('crtScreenTarget') || document.getElementById('crtMonitor');
+      if (!stage || !target) return;
+
+      const wasActive = document.body.classList.contains('who-am-i-zoom-active');
+      const prevTransition = stage.style.transition;
+      const prevTransform = stage.style.transform;
+
+      if (wasActive) {
+        document.body.classList.remove('who-am-i-zoom-active');
+      }
+      stage.style.transition = 'none';
+      stage.style.transform = 'none';
+      stage.getBoundingClientRect();
+
+      const stageRect = stage.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+
+      if (stageRect.width > 0 && stageRect.height > 0 && targetRect.width > 0 && targetRect.height > 0) {
+        const centerX = targetRect.left + targetRect.width / 2;
+        const centerY = targetRect.top + targetRect.height / 2;
+
+        const originX = ((centerX - stageRect.left) / stageRect.width) * 100;
+        const originY = ((centerY - stageRect.top) / stageRect.height) * 100;
+
+        const fitScaleW = (stageRect.width * 0.86) / targetRect.width;
+        const fitScaleH = (stageRect.height * 0.82) / targetRect.height;
+        const computedScale = Math.max(2.2, Math.min(4.4, Math.min(fitScaleW, fitScaleH)));
+
+        const vpCenterX = window.innerWidth / 2;
+        const vpCenterY = window.innerHeight / 2;
+        const tx = (vpCenterX - centerX) * 0.25;
+        const ty = (vpCenterY - centerY) * 0.25;
+
+        stage.style.setProperty('--crt-origin-x', `${originX.toFixed(2)}%`);
+        stage.style.setProperty('--crt-origin-y', `${originY.toFixed(2)}%`);
+        stage.style.setProperty('--crt-zoom-scale', computedScale.toFixed(2));
+        stage.style.setProperty('--crt-zoom-tx', `${tx.toFixed(1)}px`);
+        stage.style.setProperty('--crt-zoom-ty', `${ty.toFixed(1)}px`);
+      }
+
+      stage.style.transform = prevTransform;
+      stage.style.transition = prevTransition;
+      if (wasActive) {
+        void stage.offsetWidth;
+        document.body.classList.add('who-am-i-zoom-active');
+      }
+    }
+
+    function openWhoAmIZoom() {
+      if (isEmulatorCurrentlyOpen()) return;
+      if (typeof stopScreensaverTimer === 'function') stopScreensaverTimer();
+      if (typeof exitScreensaverMode === 'function') exitScreensaverMode(false);
+
+      const crtMonitor = document.getElementById('crtMonitor');
+      if (crtMonitor) {
+        crtMonitor.classList.add('who-am-i-open');
+      }
+
+      const whoStage = document.getElementById('whoAmIStage');
+      if (whoStage) {
+        whoStage.classList.add('active');
+        const scrollBox = whoStage.querySelector('.who-am-i-message-scroll');
+        if (scrollBox) scrollBox.scrollTop = 0;
+      }
+
+      applyExactCrtZoomOrigin();
+      isWhoAmIZoomOpen = true;
+      requestAnimationFrame(() => {
+        document.body.classList.add('who-am-i-zoom-active');
+      });
       playBeep(980, 0.07);
       setTimeout(() => playBeep(1320, 0.14), 75);
+    }
+
+    function closeWhoAmIZoom() {
+      const crtMonitor = document.getElementById('crtMonitor');
+      if (crtMonitor) {
+        crtMonitor.classList.remove('who-am-i-open');
+      }
+      const whoStage = document.getElementById('whoAmIStage');
+      if (whoStage) {
+        whoStage.classList.remove('active');
+      }
+      isWhoAmIZoomOpen = false;
+      document.body.classList.remove('who-am-i-zoom-active');
+      playBeep(520, 0.08);
+      if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isWhoAmIZoomOpen) {
+        closeWhoAmIZoom();
+      }
+    });
+
+    function insertCoin() {
+      openWhoAmIZoom();
     }
 
     let splashFadeTimeout = null;
     let splashHideTimeout = null;
 
-function launchDosGame(gameObj) {
+    function launchDosGame(gameObj) {
       const activeBox = document.getElementById('emuActiveBox');
       const fallbackBox = document.getElementById('emuFallbackBox');
       const container = document.getElementById('emuGameContainer');
@@ -4185,7 +4591,6 @@ function launchDosGame(gameObj) {
       }, 5000);
     }
 
-
     function launchEmulatorRom(gameObj) {
       const activeBox = document.getElementById('emuActiveBox');
       const fallbackBox = document.getElementById('emuFallbackBox');
@@ -4392,6 +4797,7 @@ function launchDosGame(gameObj) {
     }
 
     function openEmulatorFullscreen() {
+      closeWhoAmIZoom();
       playBeep(520, 0.08);
       setTimeout(() => playBeep(780, 0.12), 70);
       setTimeout(() => playBeep(1040, 0.18), 150);
@@ -4494,7 +4900,6 @@ function launchDosGame(gameObj) {
       });
     }, { passive: true });
 
-
     // =========================================================
     // PROTETOR DE TELA AUTOMÁTICO (45 SEGUNDOS DE INATIVIDADE)
     // =========================================================
@@ -4530,7 +4935,7 @@ function launchDosGame(gameObj) {
     }
 
     function enterScreensaverMode() {
-      if (isEmulatorCurrentlyOpen()) {
+      if (isEmulatorCurrentlyOpen() || isWhoAmIZoomOpen) {
         stopScreensaverTimer();
         return;
       }
@@ -4556,7 +4961,7 @@ function launchDosGame(gameObj) {
       stopScreensaverGif();
       isScreensaverActive = false;
 
-      if (keepPreview && !isEmulatorCurrentlyOpen()) {
+      if (keepPreview && !isEmulatorCurrentlyOpen() && !isWhoAmIZoomOpen) {
         const previewStage = document.getElementById('gamePreviewStage');
         const logoStage = document.getElementById('logoStage');
         if (previewStage && !previewStage.classList.contains('visible')) {
@@ -4568,7 +4973,7 @@ function launchDosGame(gameObj) {
 
     function resetScreensaverTimer() {
       stopScreensaverTimer();
-      if (isEmulatorCurrentlyOpen()) return;
+      if (isEmulatorCurrentlyOpen() || isWhoAmIZoomOpen) return;
 
       screensaverIdleTimer = setTimeout(() => {
         enterScreensaverMode();
@@ -4580,6 +4985,7 @@ function launchDosGame(gameObj) {
         stopScreensaverTimer();
         return;
       }
+      if (isWhoAmIZoomOpen) return;
       if (isScreensaverActive && !fromExitScreensaver) {
         exitScreensaverMode(true);
       }
@@ -4771,7 +5177,6 @@ function launchDosGame(gameObj) {
     window.addEventListener('orientationchange', fitArcadeStageToViewport);
     fitArcadeStageToViewport();
 
-
     document.addEventListener('click', (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
       if (!btn) return;
@@ -4782,7 +5187,6 @@ function launchDosGame(gameObj) {
         }
       }
     }, true);
-
   </script>
 </body>
 </html>
