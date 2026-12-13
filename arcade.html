@@ -297,7 +297,80 @@
         translateZ(0);
       z-index: 80;
     }
-    /* Efeitos do MenuBar e animações permanecem ativos durante zoom in e zoom out de 10s */
+
+    /* Desliga efeito parallax de fundo e giro da logo durante o zoom IN ("Quem sou eu?") */
+    body.who-am-i-zoom-active {
+      animation: none !important;
+      animation-play-state: paused !important;
+    }
+
+    body.who-am-i-zoom-active .floating-logo-container {
+      animation: none !important;
+      animation-play-state: paused !important;
+    }
+
+    body.who-am-i-zoom-active .floating-logo-img,
+    body.who-am-i-zoom-active .floating-logo-img.coin-intro-spin {
+      animation: none !important;
+      animation-play-state: paused !important;
+      transition: none !important;
+      transform: perspective(820px) rotateY(0deg) scale(1) !important;
+    }
+
+    /* =========================================================
+       ZOOM IN ("QUEM SOU EU?"): DESLIGA FADE IN/OUT DOS BOTÕES
+       DO ARCADE E EFEITO VITRINE NO TOPO DO FLIPERAMA.
+       AO VOLTAR (ZOOM OUT), RETORNA TUDO AO NORMAL.
+    ========================================================= */
+    body.who-am-i-zoom-active .marquee-box::after {
+      display: none !important;
+      content: none !important;
+      background: none !important;
+      opacity: 0 !important;
+    }
+
+    body.who-am-i-zoom-active .marquee-box {
+      box-shadow: none !important;
+    }
+
+    body.who-am-i-zoom-active .marquee-title,
+    body.who-am-i-zoom-active .marquee-badge-games,
+    body.who-am-i-zoom-active .marquee-sub {
+      animation: none !important;
+      opacity: 1 !important;
+    }
+
+    body.who-am-i-zoom-active .arcade-btn-round,
+    body.who-am-i-zoom-active .arcade-btn-round *,
+    body.who-am-i-zoom-active .arcade-btn-round::after,
+    body.who-am-i-zoom-active .menu-btn,
+    body.who-am-i-zoom-active .menu-btn *,
+    body.who-am-i-zoom-active .menu-btn::before,
+    body.who-am-i-zoom-active .deck-play-rect-btn,
+    body.who-am-i-zoom-active .deck-play-rect-btn *,
+    body.who-am-i-zoom-active .return-door-btn,
+    body.who-am-i-zoom-active .return-door-btn *,
+    body.who-am-i-zoom-active .crt-cta-btn,
+    body.who-am-i-zoom-active .crt-cta-btn *,
+    body.who-am-i-zoom-active .coin-slot,
+    body.who-am-i-zoom-active .coin-slot *,
+    body.who-am-i-zoom-active .who-am-i-back-btn,
+    body.who-am-i-zoom-active .who-am-i-back-btn * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    body.who-am-i-zoom-active .arcade-btn-round::after {
+      display: none !important;
+      content: none !important;
+      background: none !important;
+    }
+
+    body.who-am-i-zoom-active .menu-btn::before {
+      display: none !important;
+      content: none !important;
+      opacity: 0 !important;
+    }
 
     /* =========================================================
        ZOOM NO GABINETE / TELA CRT ("QUEM SOU EU?")
@@ -4053,6 +4126,7 @@
     let logoSpinInterval = null;
 
     function spinLogoOnce(turns = 1, durationMs = 1100) {
+      if (isWhoAmIZoomOpen || document.body.classList.contains('who-am-i-zoom-active')) return;
       const logo = document.querySelector('.floating-logo-img');
       if (!logo) return;
 
@@ -4069,6 +4143,7 @@
     }
 
     function playLogoCoinIntro() {
+      if (isWhoAmIZoomOpen || document.body.classList.contains('who-am-i-zoom-active')) return;
       const logo = document.querySelector('.floating-logo-img');
       if (!logo) return;
       logoSpinAngle = 4320;
@@ -4104,7 +4179,12 @@
         clearInterval(logoSpinInterval);
       }
       logoSpinInterval = setInterval(() => {
-        if (document.hidden || document.body.classList.contains('emulator-perf-mode')) return;
+        if (
+          document.hidden ||
+          document.body.classList.contains('emulator-perf-mode') ||
+          document.body.classList.contains('who-am-i-zoom-active') ||
+          isWhoAmIZoomOpen
+        ) return;
         spinLogoOnce(2, 1200);
       }, 15000);
     }
@@ -4322,6 +4402,42 @@
     }
 
     let isWhoAmIZoomOpen = false;
+    let savedLogoTransition = '';
+
+    function setParallaxAndLogoSpinActive(active) {
+      const bodyEl = document.body;
+      const logoContainer = document.querySelector('.floating-logo-container');
+      const logoImg = document.querySelector('.floating-logo-img');
+
+      if (!active) {
+        if (bodyEl) {
+          bodyEl.style.animationPlayState = 'paused';
+        }
+        if (logoContainer) {
+          logoContainer.style.animationPlayState = 'paused';
+        }
+        if (logoImg) {
+          savedLogoTransition = logoImg.style.transition || '';
+          logoImg.classList.remove('coin-intro-spin');
+          logoImg.style.animationPlayState = 'paused';
+          logoImg.style.transition = 'none';
+          logoImg.style.setProperty('--spin-deg', '0deg');
+        }
+      } else {
+        if (bodyEl) {
+          bodyEl.style.animationPlayState = 'running';
+        }
+        if (logoContainer) {
+          logoContainer.style.animationPlayState = 'running';
+        }
+        if (logoImg) {
+          logoImg.style.animationPlayState = 'running';
+          logoSpinAngle = 0;
+          logoImg.style.setProperty('--spin-deg', '0deg');
+          logoImg.style.transition = savedLogoTransition || 'transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease';
+        }
+      }
+    }
 
     function applyExactCrtZoomOrigin() {
       const stage = document.querySelector('.arcade-stage');
@@ -4391,6 +4507,7 @@
     function openWhoAmIZoom() {
       if (isEmulatorCurrentlyOpen()) return;
       setShowcaseEffectsEnabled(false);
+      setParallaxAndLogoSpinActive(false);
 
       clearTimeout(whoAmIFadeTimeout);
       document.body.classList.remove('who-am-i-returning');
@@ -4456,6 +4573,7 @@
         }
         isWhoAmIZoomOpen = false;
         document.body.classList.remove('who-am-i-zoom-active', 'who-am-i-returning');
+        setParallaxAndLogoSpinActive(true);
         setShowcaseEffectsEnabled(true);
         if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
         return;
@@ -4469,6 +4587,7 @@
 
       document.body.classList.add('who-am-i-returning');
       document.body.classList.remove('who-am-i-zoom-active');
+      setParallaxAndLogoSpinActive(true);
 
       whoAmIFadeTimeout = setTimeout(() => {
         if (scrollBox) {
