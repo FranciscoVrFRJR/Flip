@@ -2954,12 +2954,31 @@
         }
       ],
 
-      'MS DOS': [
-        { title: 'DOOM (1993)', year: '1993', icon: '👾', desc: 'O pai dos jogos de tiro em primeira pessoa nos corredores de Marte.' },
-        { title: 'Duke Nukem 3D', year: '1996', icon: '🕶️', desc: 'Ação explosiva em Los Angeles com humor ácido e arsenal pesado.' },
-        { title: 'Prince of Persia', year: '1989', icon: '⏳', desc: 'Plataforma cinematográfica com armadilhas e duelos de espada em 60 minutos.' 	},
-        { title: 'Warcraft II', year: '1995', icon: '🛡️', desc: 'Estratégia em tempo real épica entre Humanos e Orcs.' },
-        { title: 'Blood', year: '1997', icon: '🕯️', desc: 'Terror gótico clássico com Caleb enfrentando cultistas e criaturas.' }
+      'PC': [
+        { title: 'The Ultimate DOOM',
+          year: '1993',
+          icon: '👾',
+          desc: 'O pai dos jogos de tiro em primeira pessoa nos corredores de Marte (4 Episódios completos).',
+          romPath: 'MEMO/PC/DOOM.WAD',
+          core: 'prboom'
+	},
+        {
+          title: 'Warcraft II',
+          year: '1995',
+          icon: '🛡️',
+          desc: 'Estratégia em tempo real épica entre Humanos e Orcs via MS-DOS.',
+          romPath: 'MEMO/PC/Warcraft2.zip',
+          dosExecutable: 'WAR2.EXE',
+          type: 'dos'
+        },
+	{
+          title: 'Celeste Classic',
+          year: '2019',
+          icon: '🍓',
+          desc: 'Escale a montanha Celeste neste desafiador port do clássico de plataforma PICO-8 para Game Boy Advance com saltos precisos, dashes e morangos secretos.',
+          romPath: 'MEMO/PC/Celeste Classic.zip', 
+          core: 'gba'
+        }
       ],
 
 	'Gameboy Advanced': [
@@ -2979,7 +2998,7 @@
 
     };
 
-    const PLATFORMS = ['Fliperama','Metal Slugs', 'NES 8Bits', 'Mega Drive', 'GENESIS/SNES','MS DOS', 'Meus Jogos', 'Gameboy Advanced'];
+    const PLATFORMS = ['Fliperama','Metal Slugs', 'NES 8Bits', 'Mega Drive', 'GENESIS/SNES','PC', 'Meus Jogos', 'Gameboy Advanced'];
 
     let selectedPlatform = 'Fliperama';
     let selectedGame = CATALOG['Fliperama'][0];
@@ -3895,6 +3914,278 @@
     let splashFadeTimeout = null;
     let splashHideTimeout = null;
 
+function launchDosGame(gameObj) {
+      const activeBox = document.getElementById('emuActiveBox');
+      const fallbackBox = document.getElementById('emuFallbackBox');
+      const container = document.getElementById('emuGameContainer');
+      const splash = document.getElementById('emuSplashOverlay');
+
+      clearTimeout(splashFadeTimeout);
+      clearTimeout(splashHideTimeout);
+
+      fallbackBox.classList.add('hidden');
+      activeBox.classList.remove('hidden');
+
+      document.getElementById('splashIcon').textContent = gameObj.icon || '🕹️';
+      document.getElementById('splashTitle').textContent = gameObj.title.toUpperCase();
+      document.getElementById('splashDesc').textContent =
+        `Plataforma: ${selectedPlatform} (${gameObj.year}) — ${gameObj.desc}`;
+
+      splash.style.display = 'flex';
+      splash.classList.remove('fade-out-slow');
+
+      const absoluteBundleUrl = new URL(gameObj.romPath, window.location.href).href;
+      const dosExe = gameObj.dosExecutable || 'WAR2.EXE';
+      const jsDosBase = 'https://v8.js-dos.com/latest/';
+      const jsZipCdn = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+
+      const iframeHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <link rel="stylesheet" href="${jsDosBase}js-dos.css" />
+          <script src="${jsDosBase}js-dos.js"><\/script>
+          <script src="${jsZipCdn}"><\/script>
+          <style>
+            html, body, #dos {
+              margin: 0;
+              padding: 0;
+              width: 100%;
+              height: 100%;
+              background: #000;
+              overflow: hidden;
+            }
+            canvas {
+              image-rendering: pixelated;
+              image-rendering: crisp-edges;
+            }
+            #dosErrorBox {
+              display: none;
+              position: absolute;
+              inset: 0;
+              background: #040d2b;
+              color: #f8fafc;
+              font-family: sans-serif;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              padding: 20px;
+              text-align: center;
+              z-index: 99;
+            }
+          </style>
+        </head>
+        <body>
+          <div id="dos"></div>
+          <div id="dosErrorBox">
+            <p style="color:#ff7b00;font-weight:bold;margin-bottom:8px;">Erro no emulador MS-DOS (js-dos)</p>
+            <p id="dosErrorDetail" style="font-size:13px;color:#cbd5e1;max-width:560px;word-break:break-word;"></p>
+          </div>
+          <script>
+            (function () {
+              const baseUrl = ${JSON.stringify(jsDosBase)};
+              const bundleUrl = ${JSON.stringify(absoluteBundleUrl)};
+              const exeName = ${JSON.stringify(dosExe)};
+              let createdObjectUrl = null;
+
+              function showDosError(msg) {
+                const box = document.getElementById('dosErrorBox');
+                const detail = document.getElementById('dosErrorDetail');
+                if (detail) detail.textContent = msg;
+                if (box) box.style.display = 'flex';
+              }
+
+              window.addEventListener('error', function (ev) {
+                if (ev && ev.message) {
+                  showDosError(ev.message);
+                }
+              });
+
+              window.addEventListener('unhandledrejection', function (ev) {
+                const reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise rejeitada';
+                showDosError(reason);
+              });
+
+              window.addEventListener('beforeunload', function () {
+                if (createdObjectUrl) {
+                  try { URL.revokeObjectURL(createdObjectUrl); } catch (e) {}
+                }
+              });
+
+              document.addEventListener('pointerdown', function () {
+                try { window.focus(); } catch (e) {}
+              });
+
+              function buildDefaultDosboxConf(executable) {
+                return [
+                  '[sdl]',
+                  'autolock=true',
+                  'sensitivity=100',
+                  'usescancodes=true',
+                  '',
+                  '[dosbox]',
+                  'machine=svga_s3',
+                  'memsize=32',
+                  '',
+                  '[cpu]',
+                  'core=auto',
+                  'cputype=auto',
+                  'cycles=max',
+                  '',
+                  '[mixer]',
+                  'nosound=false',
+                  'rate=44100',
+                  '',
+                  '[sblaster]',
+                  'sbtype=sb16',
+                  'sbbase=220',
+                  'irq=7',
+                  'dma=1',
+                  'hdma=5',
+                  'sbmixer=true',
+                  'oplmode=auto',
+                  '',
+                  '[dos]',
+                  'xms=true',
+                  'ems=true',
+                  'umb=true',
+                  '',
+                  '[autoexec]',
+                  '@echo off',
+                  'mount c .',
+                  'c:',
+                  executable
+                ].join('\r\n');
+              }
+
+              async function prepareJsdosBundleUrl(rawUrl, executable) {
+                if (rawUrl.toLowerCase().endsWith('.jsdos')) {
+                  return rawUrl;
+                }
+                const resp = await fetch(rawUrl);
+                if (!resp.ok) {
+                  throw new Error('Não foi possível baixar o pacote DOS (' + resp.status + '): ' + rawUrl);
+                }
+                const arrayBuf = await resp.arrayBuffer();
+                if (typeof window.JSZip !== 'function') {
+                  return rawUrl;
+                }
+                const zip = await window.JSZip.loadAsync(arrayBuf);
+                const hasConf = Boolean(zip.file('.jsdos/dosbox.conf'));
+                if (!hasConf) {
+                  zip.file('.jsdos/dosbox.conf', buildDefaultDosboxConf(executable));
+                  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+                  createdObjectUrl = URL.createObjectURL(blob);
+                  return createdObjectUrl;
+                }
+                return rawUrl;
+              }
+
+              function ensureEmulatorsScript() {
+                return new Promise((resolve) => {
+                  if (window.emulators) {
+                    resolve();
+                    return;
+                  }
+                  const existing = document.querySelector('script[data-jsdos-emulators="1"]');
+                  if (existing) {
+                    existing.addEventListener('load', () => resolve(), { once: true });
+                    existing.addEventListener('error', () => resolve(), { once: true });
+                    return;
+                  }
+                  const s = document.createElement('script');
+                  s.src = baseUrl + 'emulators.js';
+                  s.async = false;
+                  s.dataset.jsdosEmulators = '1';
+                  s.onload = () => resolve();
+                  s.onerror = () => resolve();
+                  document.head.appendChild(s);
+                });
+              }
+
+              async function startDos() {
+                if (typeof window.Dos !== 'function') {
+                  showDosError('Falha ao carregar js-dos.js a partir de ' + baseUrl);
+                  return;
+                }
+
+                await ensureEmulatorsScript();
+
+                let finalBundleUrl = bundleUrl;
+                try {
+                  finalBundleUrl = await prepareJsdosBundleUrl(bundleUrl, exeName);
+                } catch (prepErr) {
+                  console.error('Erro preparando bundle js-dos:', prepErr);
+                  showDosError((prepErr && prepErr.message) ? prepErr.message : String(prepErr));
+                  return;
+                }
+
+                const dosOptions = {
+                  url: finalBundleUrl,
+                  autoStart: true,
+                  pathPrefix: baseUrl,
+                  onEvent: function (event, ci) {
+                    if (event === 'ci-ready') {
+                      try { window.focus(); } catch (e) {}
+                    }
+                  }
+                };
+
+                try {
+                  const res = window.Dos(document.getElementById('dos'), dosOptions);
+                  if (res && typeof res.catch === 'function') {
+                    res.catch(function (err) {
+                      console.error('Erro no Dos():', err);
+                      showDosError((err && err.message) ? err.message : String(err));
+                    });
+                  }
+                } catch (err) {
+                  console.error('Exceção ao iniciar Dos():', err);
+                  showDosError((err && err.message) ? err.message : String(err));
+                }
+              }
+
+              if (document.readyState === 'complete') {
+                startDos();
+              } else {
+                window.addEventListener('load', startDos, { once: true });
+              }
+            })();
+          <\/script>
+        </body>
+        </html>
+      `;
+
+      const prevIframe = document.getElementById('ejs-isolated-frame');
+      if (prevIframe) {
+        try { prevIframe.srcdoc = ''; prevIframe.src = 'about:blank'; } catch (e) {}
+        prevIframe.remove();
+      }
+      container.innerHTML = '';
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'ejs-isolated-frame';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = 'none';
+      iframe.allow = 'autoplay; fullscreen; gamepad; pointer-lock';
+      iframe.srcdoc = iframeHtml;
+      container.appendChild(iframe);
+
+      splashFadeTimeout = setTimeout(() => {
+        splash.classList.add('fade-out-slow');
+      }, 2800);
+
+      splashHideTimeout = setTimeout(() => {
+        splash.style.display = 'none';
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.focus();
+        }
+      }, 5000);
+    }
+
+
     function launchEmulatorRom(gameObj) {
       const activeBox = document.getElementById('emuActiveBox');
       const fallbackBox = document.getElementById('emuFallbackBox');
@@ -3969,7 +4260,7 @@
             window.EJS_gameUrl = ${JSON.stringify(absoluteRomUrl)};
             window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
             window.EJS_startOnLoaded = true;
-            window.EJS_browserMode = "mobile";
+            window.EJS_browserMode = ${gameObj.core === 'prboom' ? '"desktop"' : '"mobile"'};
             window.EJS_fullscreenOnLoaded = true;
             window.EJS_color = '#00c4ff';
             window.EJS_forceLegacyCores = false;
@@ -4123,7 +4414,9 @@
 
       triggerEmuControlsAlert();
 
-      if (selectedGame.romPath) {
+      if (selectedGame.type === 'dos') {
+        launchDosGame(selectedGame);
+      } else if (selectedGame.romPath) {
         launchEmulatorRom(selectedGame);
       } else {
         document.getElementById('emuActiveBox').classList.add('hidden');
