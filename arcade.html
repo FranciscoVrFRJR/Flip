@@ -279,14 +279,14 @@
       max-width: 1252px;
       margin: 2px auto 0;
       transform-origin: var(--crt-origin-x, 50%) var(--crt-origin-y, 46%);
-      transition: transform 10.00s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 10s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
       backface-visibility: hidden;
     }
 
     /* VOLTA: mais rápida */
     body.who-am-i-returning .arcade-stage {
-      transition: transform 5.00s cubic-bezier(0.25, 0.9, 0.3, 1) !important;
+      transition: transform 10s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     /* Zoom 2D puro na GPU (sem filter e sem 3D preserve-3d para não repintar a tela) */
@@ -297,12 +297,7 @@
         translateZ(0);
       z-index: 80;
     }
-
-    /* Pausa apenas a animação do grid de fundo enquanto o zoom estiver acontecendo */
-    body.who-am-i-zoom-active,
-    body.who-am-i-returning {
-      animation-play-state: paused !important;
-    }
+    /* Efeitos do MenuBar e animações permanecem ativos durante zoom in e zoom out de 10s */
 
     /* =========================================================
        ZOOM NO GABINETE / TELA CRT ("QUEM SOU EU?")
@@ -1916,6 +1911,7 @@
       cursor: pointer;
       transition: all 0.12s ease;
       white-space: normal;
+      flex-shrink: 0;
       animation: deckPlayGlowFade 3.4s ease-in-out infinite;
       will-change: box-shadow, text-shadow;
     }
@@ -4379,10 +4375,22 @@
 
     let whoAmIFadeTimeout = null;
 
+    function setShowcaseEffectsEnabled(enabled) {
+      const stageViewport = document.getElementById('arcadeViewport1280');
+      if (stageViewport) {
+        stageViewport.style.opacity = enabled ? '1' : '';
+        stageViewport.style.visibility = enabled ? 'visible' : '';
+        stageViewport.style.transition = enabled ? 'opacity 0.65s ease-in-out' : 'none';
+      }
+      if (!enabled) {
+        if (typeof stopScreensaverTimer === 'function') stopScreensaverTimer();
+        if (typeof exitScreensaverMode === 'function') exitScreensaverMode(false);
+      }
+    }
+
     function openWhoAmIZoom() {
       if (isEmulatorCurrentlyOpen()) return;
-      if (typeof stopScreensaverTimer === 'function') stopScreensaverTimer();
-      if (typeof exitScreensaverMode === 'function') exitScreensaverMode(false);
+      setShowcaseEffectsEnabled(false);
 
       clearTimeout(whoAmIFadeTimeout);
       document.body.classList.remove('who-am-i-returning');
@@ -4418,6 +4426,18 @@
       setTimeout(() => playBeep(1320, 0.14), 75);
     }
 
+    function triggerArcadeFadeInOutAfterZoomOut() {
+      const stageViewport = document.getElementById('arcadeViewport1280');
+      if (!stageViewport) return;
+      stageViewport.style.transition = 'opacity 0.55s ease-in-out';
+      stageViewport.style.opacity = '0.25';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          stageViewport.style.opacity = '1';
+        });
+      });
+    }
+
     function closeWhoAmIZoom(immediate = false) {
       clearTimeout(whoAmIFadeTimeout);
       const crtMonitor = document.getElementById('crtMonitor');
@@ -4436,6 +4456,7 @@
         }
         isWhoAmIZoomOpen = false;
         document.body.classList.remove('who-am-i-zoom-active', 'who-am-i-returning');
+        setShowcaseEffectsEnabled(true);
         if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
         return;
       }
@@ -4460,9 +4481,11 @@
           whoStage.classList.remove('active');
         }
         isWhoAmIZoomOpen = false;
-        document.body.classList.remove('who-am-i-returning');
+        document.body.classList.remove('who-am-i-zoom-active', 'who-am-i-returning');
+        setShowcaseEffectsEnabled(true);
+        triggerArcadeFadeInOutAfterZoomOut();
         if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
-      }, 2500);
+      }, 10000);
     }
 
     document.addEventListener('keydown', (e) => {
@@ -4620,7 +4643,7 @@
                   'mount c .',
                   'c:',
                   executable
-                ].join('\r\n');
+                ].join('\n');
               }
 
               async function prepareJsdosBundleUrl(rawUrl, executable) {
