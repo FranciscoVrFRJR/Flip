@@ -2719,7 +2719,7 @@
                   <div class="who-am-i-text-inner">
                     <img src="imagens/EU.jpg" alt="Foto de Francisco Fortes Jr" class="who-am-i-photo" />
                     <span>
-                      Meu nome é Francisco (Chicão) e montei este site sozinho! Confesso que não sou especialista em design ou programação web, tenho cerca de 350h focadas em tecnologias web (HTML, CSS, JavaScript, Python e SQL), mas com bastante dedicação, pesquisa, estudo, ajuda de IAs, e fóruns especializados consegui construir este espaço como portfólio e forma de ganhar experiência na prática, talvez futuramente dinheiro, já que também estou criando jogos exclusivos. Sou formado em Engenharia de Computação e tenho pós-graduação em Engenharia de Redes e Segurança de Dados. Quero agradecer de coração à Júlia, minha mulher e futura esposa, por toda a força, conselhos, afeto, e cuidado nos momentos mais difíceis, fiz tudo isso com muito carinho e empenho pensando justamente na minha fiel futura esposa. Seja muito bem-vindo e obrigado por aproveitar o site! E se puder dar aquela força contribuindo via PIX e Bitcoin, fico muito agradecido, vai que o apoio ajuda a transformar isso em algo ainda maior, abrir uma empresa no futuro e criar projetos bem legais com outros devs?
+                      Meu nome é Francisco (Chicão) e montei este site sozinho! Confesso que não sou especialista em design ou programação web, tenho cerca de 350h focadas em tecnologias web (HTML, CSS, JavaScript, Python e SQL), mas com bastante dedicação, pesquisa, estudo, ajuda de IAs, e fóruns especializados consegui construir este espaço como portfólio e forma de ganhar experiência na prática, talvez futuramente dinheiro, já que também estou criando jogos exclusivos. Sou formado em Engenharia de Computação e tenho pós-graduação em Engenharia de Redes e Segurança de Dados. Quero agradecer de coração à Júlia, minha mulher e futura esposa, por toda a força, conselhos, afeto, e cuidado nos momentos mais difíceis, fiz tudo isso com muito carinho e empenho pensando justamente na minha fiel futura esposa. Seja muito bem-vindo e obrigado por aproveitar o site! E se puder dar aquela força de compartilhar, fico muito agradecido, vai que o apoio ajuda a transformar isso em algo ainda maior, abrir uma empresa no futuro e criar projetos bem legais com outros devs?
                     </span>
                     <div class="who-am-i-tribute">
                       🤪🌷🌻❤️🤍(Baby) Júlia, My bae, EU TE AMO e sou muito careta mesmo!🤍❤️🌻🌷😜
@@ -3460,13 +3460,30 @@
           romPath: 'MEMO/PC/DOOM.WAD',
           core: 'prboom'
         },
+ 	{
+          title: 'DOOM 2',
+          year: '1994',
+          icon: '👾',
+          desc: 'O pai dos jogos de tiro em primeira pessoa nos corredores em Marta agora na Terra.',
+          romPath: 'MEMO/PC/doom2.WAD',
+          core: 'prboom'
+        },
+        {
+          title: 'Duke Nukem 3D',
+          year: '1996',
+          icon: '🕶️',
+          desc: 'Ação explosiva em Los Angeles com humor ácido e arsenal pesado via js-dos (duke3d_320.jsdos).',
+          romPath: 'MEMO/PC/duke3D.JSDOS',
+	  dosExecutable: 'DUKE3D.EXE',
+          type: 'dos'
+        },
         {
           title: 'Warcraft II',
           year: '1995',
           icon: '🛡️',
-          desc: 'Estratégia em tempo real épica entre Humanos e Orcs via MS-DOS.',
-          romPath: 'MEMO/PC/War2.zip',
-          dosExecutable: 'WAR.EXE',
+          desc: 'Estratégia em tempo reals épica entre Humanos e Orcs via MS-DOS.',
+          romPath: 'MEMO/PC/war2.jsdos',
+          dosExecutable: 'war2.exe',
           type: 'dos'
         },
         {
@@ -3476,6 +3493,13 @@
           desc: 'Escale a montanha Celeste neste desafiador port do clássico de plataforma PICO-8 para Game Boy Advance com saltos precisos, dashes e morangos secretos.',
           romPath: 'MEMO/PC/Celeste Classic.zip',
           core: 'gba'
+        },
+        {
+          title: 'OpenTyrian',
+          year: '1995',
+          icon: '🚀',
+          desc: 'Clássico shoot-em-up vertical espacial direto no navegador via WebAssembly.',
+          iframeUrl: 'https://midzer.de/wasm/opentyrian/'
         }
       ],
 
@@ -4622,6 +4646,171 @@
     let splashHideTimeout = null;
 
     function launchDosGame(gameObj) {
+      if (gameObj && gameObj.romPath && gameObj.romPath.toLowerCase().endsWith('.jsdos')) {
+        return launchJsdosBundleOnly(gameObj);
+      }
+    }
+
+    function launchJsdosBundleOnly(gameObj) {
+      const activeBox = document.getElementById('emuActiveBox');
+      const fallbackBox = document.getElementById('emuFallbackBox');
+      const container = document.getElementById('emuGameContainer');
+      const splash = document.getElementById('emuSplashOverlay');
+
+      clearTimeout(splashFadeTimeout);
+      clearTimeout(splashHideTimeout);
+      clearExternalTabLaunchTimer();
+
+      fallbackBox.classList.add('hidden');
+      activeBox.classList.remove('hidden');
+
+      document.getElementById('splashIcon').textContent = gameObj.icon || '🕶️';
+      document.getElementById('splashTitle').textContent = gameObj.title.toUpperCase();
+      document.getElementById('splashDesc').textContent =
+        `Plataforma: ${selectedPlatform} (${gameObj.year}) — ${gameObj.desc}`;
+
+      splash.style.display = 'flex';
+      splash.classList.remove('fade-out-slow');
+
+      const absoluteBundleUrl = new URL(gameObj.romPath, window.location.href).href;
+      const jsDosCss = 'https://br.cdn.dos.zone/js-dos/latest/js-dos.css';
+      const jsDosScript = 'https://v8.js-dos.com/latest/js-dos.js';
+
+      const iframeHtml = `
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+          <link rel="stylesheet" href="${jsDosCss}" />
+          <script src="${jsDosScript}"><\/script>
+          <style>
+            html, body, #jsdosScreen {
+              margin: 0;
+              padding: 0;
+              width: 100%;
+              height: 100%;
+              background: #000;
+              overflow: hidden;
+            }
+            .jsdos, .wh-full, #jsdosScreen > div {
+              width: 100% !important;
+              height: 100% !important;
+            }
+            canvas {
+              image-rendering: pixelated;
+              image-rendering: crisp-edges;
+            }
+            #jsdosFallbackErr {
+              display: none;
+              position: absolute;
+              inset: 0;
+              background: #040d2b;
+              color: #f8fafc;
+              font-family: sans-serif;
+              flex-direction: column;
+              align-items: center;
+              justify-content: center;
+              padding: 20px;
+              text-align: center;
+              z-index: 99;
+            }
+          </style>
+        </head>
+        <body>
+          <div id="jsdosScreen" class="jsdos wh-full" data-lang="en" data-url="${absoluteBundleUrl}" data-config=""></div>
+          <div id="jsdosFallbackErr">
+            <p style="color:#ff7b00;font-weight:bold;margin-bottom:8px;">Falha ao carregar pacote .jsdos</p>
+            <p id="jsdosFallbackErrMsg" style="font-size:13px;color:#cbd5e1;max-width:560px;word-break:break-word;"></p>
+          </div>
+          <script>
+            (function () {
+              const bundleUrl = ${JSON.stringify(absoluteBundleUrl)};
+              const targetEl = document.getElementById('jsdosScreen');
+
+              function showErr(msg) {
+                const box = document.getElementById('jsdosFallbackErr');
+                const detail = document.getElementById('jsdosFallbackErrMsg');
+                if (detail) detail.textContent = msg;
+                if (box) box.style.display = 'flex';
+              }
+
+              window.addEventListener('error', function (ev) {
+                if (ev && ev.message) showErr(ev.message);
+              });
+
+              window.addEventListener('unhandledrejection', function (ev) {
+                const reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Erro ao iniciar js-dos';
+                showErr(reason);
+              });
+
+              document.addEventListener('pointerdown', function () {
+                try { window.focus(); } catch (e) {}
+              });
+
+              function initPlayer() {
+                if (typeof window.Dos === 'function') {
+                  try {
+                    const res = window.Dos(targetEl, {
+                      url: bundleUrl,
+                      autoStart: true,
+                      onEvent: function (event) {
+                        if (event === 'ci-ready') {
+                          try { window.focus(); } catch (e) {}
+                        }
+                      }
+                    });
+                    if (res && typeof res.catch === 'function') {
+                      res.catch(function (err) {
+                        showErr((err && err.message) ? err.message : String(err));
+                      });
+                    }
+                  } catch (err) {
+                    showErr((err && err.message) ? err.message : String(err));
+                  }
+                }
+              }
+
+              if (document.readyState === 'complete') {
+                initPlayer();
+              } else {
+                window.addEventListener('load', initPlayer, { once: true });
+              }
+            })();
+          <\/script>
+        </body>
+        </html>
+      `;
+
+      const prevIframe = document.getElementById('ejs-isolated-frame');
+      if (prevIframe) {
+        try { prevIframe.srcdoc = ''; prevIframe.src = 'about:blank'; } catch (e) {}
+        prevIframe.remove();
+      }
+      container.innerHTML = '';
+
+      const iframe = document.createElement('iframe');
+      iframe.id = 'ejs-isolated-frame';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = 'none';
+      iframe.allow = 'autoplay; fullscreen; gamepad; pointer-lock';
+      iframe.srcdoc = iframeHtml;
+      container.appendChild(iframe);
+
+      splashFadeTimeout = setTimeout(() => {
+        splash.classList.add('fade-out-slow');
+      }, 2800);
+
+      splashHideTimeout = setTimeout(() => {
+        splash.style.display = 'none';
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.focus();
+        }
+      }, 5000);
+    }
+
+    function _legacyLaunchDosGame(gameObj) {
       const activeBox = document.getElementById('emuActiveBox');
       const fallbackBox = document.getElementById('emuFallbackBox');
       const container = document.getElementById('emuGameContainer');
@@ -5097,6 +5286,79 @@
       document.body.classList.toggle('emulator-perf-mode', !active);
     }
 
+    let externalTabOpenTimeout = null;
+
+    function clearExternalTabLaunchTimer() {
+      if (externalTabOpenTimeout) {
+        clearTimeout(externalTabOpenTimeout);
+        externalTabOpenTimeout = null;
+      }
+    }
+
+    function launchIframeGame(gameObj) {
+      const activeBox = document.getElementById('emuActiveBox');
+      const fallbackBox = document.getElementById('emuFallbackBox');
+      const container = document.getElementById('emuGameContainer');
+      const splash = document.getElementById('emuSplashOverlay');
+
+      clearTimeout(splashFadeTimeout);
+      clearTimeout(splashHideTimeout);
+      clearExternalTabLaunchTimer();
+
+      fallbackBox.classList.add('hidden');
+      activeBox.classList.remove('hidden');
+
+      document.getElementById('splashIcon').textContent = gameObj.icon || '🚀';
+      document.getElementById('splashTitle').textContent = gameObj.title.toUpperCase();
+      document.getElementById('splashDesc').textContent =
+        `Plataforma: ${selectedPlatform} (${gameObj.year}) — ${gameObj.desc}`;
+
+      splash.style.display = 'flex';
+      splash.classList.remove('fade-out-slow');
+
+      const prevIframe = document.getElementById('ejs-isolated-frame');
+      if (prevIframe) {
+        try { prevIframe.srcdoc = ''; prevIframe.src = 'about:blank'; } catch (e) {}
+        prevIframe.remove();
+      }
+      container.innerHTML = '';
+
+      container.innerHTML = `
+        <div class="w-full h-full flex flex-col items-center justify-center bg-[#030a24] text-center p-6 gap-4">
+          <div class="text-5xl">${gameObj.icon || '🚀'}</div>
+          <h3 class="font-brand font-black text-xl text-white">${gameObj.title.toUpperCase()}</h3>
+          <p class="font-tech font-semibold text-lg text-cyan-200 max-w-md">
+            Carregando sessão externa do jogo... Uma nova aba será aberta em instantes.
+          </p>
+          <a
+            href="${gameObj.iframeUrl}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="crt-cta-btn inline-block no-underline"
+          >
+            ↗ ABRIR JOGO EM NOVA ABA
+          </a>
+        </div>
+      `;
+
+      splashFadeTimeout = setTimeout(() => {
+        splash.classList.add('fade-out-slow');
+      }, 2200);
+
+      splashHideTimeout = setTimeout(() => {
+        splash.style.display = 'none';
+      }, 3000);
+
+      externalTabOpenTimeout = setTimeout(() => {
+        try {
+          const openedWin = window.open(gameObj.iframeUrl, '_blank', 'noopener,noreferrer');
+          if (openedWin) {
+            try { openedWin.focus(); } catch (e) {}
+          }
+        } catch (e) {}
+      }, 3000);
+    }
+
     function openEmulatorFullscreen() {
       closeWhoAmIZoom(true);
       playBeep(520, 0.08);
@@ -5121,7 +5383,9 @@
 
       triggerEmuControlsAlert();
 
-      if (selectedGame.type === 'dos') {
+      if (selectedGame.iframeUrl) {
+        launchIframeGame(selectedGame);
+      } else if (selectedGame.type === 'dos') {
         launchDosGame(selectedGame);
       } else if (selectedGame.romPath) {
         launchEmulatorRom(selectedGame);
