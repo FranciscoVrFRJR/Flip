@@ -1582,7 +1582,7 @@
       object-fit: contain;
       opacity: 0;
       visibility: hidden;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.22s ease;
       filter:
         drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9))
         drop-shadow(0 0 22px rgba(0, 196, 255, 0.65));
@@ -1592,7 +1592,15 @@
     .screensaver-karateca-img.karateca-active {
       opacity: 1;
       visibility: visible;
-      animation: karatecaDanceBop 1.1s ease-in-out infinite;
+      animation: karatecaDanceBop var(--dance-dur, 1.1s) ease-in-out infinite;
+      animation-delay: var(--dance-delay, 0s);
+    }
+
+    .screensaver-karateca-img.karateca-sync-pulse {
+      filter:
+        drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9))
+        drop-shadow(0 0 26px rgba(0, 245, 212, 0.88))
+        drop-shadow(0 0 14px rgba(255, 123, 0, 0.55));
     }
 
     @keyframes karatecaDanceBop {
@@ -6168,11 +6176,24 @@
     });
 
     const SCREENSAVER_IDLE_MS = 45000;
-    const KARATECA_SWITCH_INTERVAL_MS = 4000;
     let screensaverIdleTimer = null;
-    let karatecaSwitchTimer = null;
+    let karatecaWaveTimer = null;
+    let karatecaSlotHideTimers = [null, null, null];
     let isScreensaverActive = false;
-    let currentKaratecaIndex = 0;
+    let lastKaratecaPatternKey = '';
+
+    // Padrões variados: solos, duplas (esq+dir, centro+esq, centro+dir) e trio sincronizado ou defasado (duração dobrada)
+    const KARATECA_DANCE_PATTERNS = [
+      { key: 'all-sync',      slots: [0, 1, 2], sync: true,  tempoSec: 1.05, minDurMs: 7200,  maxDurMs: 11200 },
+      { key: 'left-right',    slots: [0, 2],    sync: true,  tempoSec: 1.0,  minDurMs: 6400,  maxDurMs: 10400 },
+      { key: 'center-left',   slots: [1, 0],    sync: true,  tempoSec: 1.12, minDurMs: 6400,  maxDurMs: 10000 },
+      { key: 'center-right',  slots: [1, 2],    sync: true,  tempoSec: 1.12, minDurMs: 6400,  maxDurMs: 10000 },
+      { key: 'solo-center',   slots: [1],       sync: false, tempoSec: 0.92, minDurMs: 5200,  maxDurMs: 9200 },
+      { key: 'solo-left',     slots: [0],       sync: false, tempoSec: 1.25, minDurMs: 4400,  maxDurMs: 8800 },
+      { key: 'solo-right',    slots: [2],       sync: false, tempoSec: 0.88, minDurMs: 4400,  maxDurMs: 8800 },
+      { key: 'all-staggered', slots: [0, 1, 2], sync: false, tempoSec: 1.1,  minDurMs: 7600,  maxDurMs: 11600 },
+      { key: 'duo-staggered', slots: [0, 2],    sync: false, tempoSec: 1.05, minDurMs: 6000,  maxDurMs: 9600 }
+    ];
 
     function getKaratecaSlots() {
       return [
@@ -6182,43 +6203,113 @@
       ].filter(Boolean);
     }
 
+    function randomBetween(minMs, maxMs) {
+      return Math.round(minMs + Math.random() * (maxMs - minMs));
+    }
+
     function restartKaratecaGifAnimation(imgEl) {
       if (!imgEl) return;
       const baseSrc = imgEl.getAttribute('data-gif-src') || 'imagens/karateca.gif';
       imgEl.src = '';
-      imgEl.src = `${baseSrc}?ss=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      imgEl.src = `${baseSrc}?ss=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     }
 
-    function showKaratecaAtIndex(index) {
+    function clearKaratecaSlotHideTimers() {
+      for (let i = 0; i < karatecaSlotHideTimers.length; i++) {
+        if (karatecaSlotHideTimers[i]) {
+          clearTimeout(karatecaSlotHideTimers[i]);
+          karatecaSlotHideTimers[i] = null;
+        }
+      }
+    }
+
+    function hideKaratecaSlot(imgEl, slotIdx) {
+      if (karatecaSlotHideTimers[slotIdx]) {
+        clearTimeout(karatecaSlotHideTimers[slotIdx]);
+        karatecaSlotHideTimers[slotIdx] = null;
+      }
+      if (!imgEl) return;
+      imgEl.classList.remove('karateca-active', 'karateca-sync-pulse');
+      imgEl.style.removeProperty('--dance-dur');
+      imgEl.style.removeProperty('--dance-delay');
+    }
+
+    function pickNextKaratecaPattern() {
+      const candidates = KARATECA_DANCE_PATTERNS.filter(p => p.key !== lastKaratecaPatternKey);
+      const pool = candidates.length ? candidates : KARATECA_DANCE_PATTERNS;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      lastKaratecaPatternKey = chosen.key;
+      return chosen;
+    }
+
+    function runKaratecaDanceWave() {
+      if (!isScreensaverActive) return;
       const slots = getKaratecaSlots();
       if (!slots.length) return;
-      currentKaratecaIndex = ((index % slots.length) + slots.length) % slots.length;
-      slots.forEach((img, idx) => {
-        if (idx === currentKaratecaIndex) {
-          restartKaratecaGifAnimation(img);
-          img.classList.add('karateca-active');
-        } else {
-          img.classList.remove('karateca-active');
+
+      clearKaratecaSlotHideTimers();
+      slots.forEach((img, idx) => hideKaratecaSlot(img, idx));
+
+      const pattern = pickNextKaratecaPattern();
+      const waveDurationMs = randomBetween(pattern.minDurMs, pattern.maxDurMs);
+      let longestSlotMs = waveDurationMs;
+
+      pattern.slots.forEach((slotIdx, orderIdx) => {
+        const imgEl = slots[slotIdx];
+        if (!imgEl) return;
+
+        // Tempo próprio para cada karateca quando fora de sincronia, ou sincronizado na mesma batida
+        const durSec = pattern.sync
+          ? pattern.tempoSec
+          : Number((0.76 + Math.random() * 0.68).toFixed(2));
+        const delaySec = pattern.sync
+          ? 0
+          : Number((orderIdx * 0.22 + Math.random() * 0.25).toFixed(2));
+
+        // Cada karateca pode ficar em cena por um tempo diferente dentro da rodada (dobrado)
+        const individualStayMs = pattern.sync
+          ? waveDurationMs
+          : Math.max(3200, Math.min(waveDurationMs + 3200, randomBetween(3600, waveDurationMs + 2800)));
+
+        if (individualStayMs > longestSlotMs) {
+          longestSlotMs = individualStayMs;
         }
+
+        imgEl.style.setProperty('--dance-dur', `${durSec}s`);
+        imgEl.style.setProperty('--dance-delay', `${delaySec}s`);
+        restartKaratecaGifAnimation(imgEl);
+        imgEl.classList.add('karateca-active');
+        if (pattern.sync && pattern.slots.length >= 2) {
+          imgEl.classList.add('karateca-sync-pulse');
+        }
+
+        karatecaSlotHideTimers[slotIdx] = setTimeout(() => {
+          karatecaSlotHideTimers[slotIdx] = null;
+          hideKaratecaSlot(imgEl, slotIdx);
+        }, individualStayMs);
       });
+
+      const pauseBetweenWavesMs = randomBetween(450, 1200);
+      karatecaWaveTimer = setTimeout(() => {
+        if (!isScreensaverActive) return;
+        runKaratecaDanceWave();
+      }, longestSlotMs + pauseBetweenWavesMs);
     }
 
     function startKaratecaCycle() {
       stopKaratecaCycle();
-      showKaratecaAtIndex(0);
-      karatecaSwitchTimer = setInterval(() => {
-        if (!isScreensaverActive) return;
-        showKaratecaAtIndex(currentKaratecaIndex + 1);
-      }, KARATECA_SWITCH_INTERVAL_MS);
+      lastKaratecaPatternKey = '';
+      runKaratecaDanceWave();
     }
 
     function stopKaratecaCycle() {
-      if (karatecaSwitchTimer) {
-        clearInterval(karatecaSwitchTimer);
-        karatecaSwitchTimer = null;
+      if (karatecaWaveTimer) {
+        clearTimeout(karatecaWaveTimer);
+        karatecaWaveTimer = null;
       }
+      clearKaratecaSlotHideTimers();
       const slots = getKaratecaSlots();
-      slots.forEach(img => img.classList.remove('karateca-active'));
+      slots.forEach((img, idx) => hideKaratecaSlot(img, idx));
     }
 
     function enterScreensaverMode() {
