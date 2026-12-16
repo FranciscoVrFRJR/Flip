@@ -11,7 +11,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Memorizei Games - Arcade Station</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Press+Start+2P&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
@@ -481,6 +480,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
+      contain: layout paint;
     }
 
     .who-am-i-message-scroll > * {
@@ -1568,21 +1568,31 @@
       height: 100%;
       display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      gap: 8px;
       overflow: hidden;
     }
 
     .screensaver-karateca-img {
-      width: 86%;
+      width: 31.5%;
       height: 86%;
-      max-width: 92%;
-      max-height: 215px;
+      max-width: 32%;
+      max-height: 400px;
       object-fit: contain;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease;
       filter:
         drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9))
         drop-shadow(0 0 22px rgba(0, 196, 255, 0.65));
+      will-change: transform, filter, opacity;
+    }
+
+    .screensaver-karateca-img.karateca-active {
+      opacity: 1;
+      visibility: visible;
       animation: karatecaDanceBop 1.1s ease-in-out infinite;
-      will-change: transform, filter;
     }
 
     @keyframes karatecaDanceBop {
@@ -2544,6 +2554,437 @@
       }
     }
 
+
+    /* =========================================================
+       REALISMO FÍSICO DO GABINETE (SEM ALTERAR TAMANHO/ESPAÇO)
+    ========================================================= */
+    .arcade-cabinet {
+      filter: drop-shadow(0 32px 48px rgba(0, 0, 0, 0.96)) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.85));
+    }
+
+    /* Textura acetinada de pintura automotiva/MDF + chanfros físicos e T-molding 3D */
+    .cabinet-shell-top {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          rgba(0, 0, 0, 0.025) 1px,
+          rgba(0, 0, 0, 0.025) 2px
+        ),
+        radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 65%),
+        linear-gradient(180deg, #102a78 0%, #091b54 52%, #051138 100%);
+      border-top: 5px solid #38bdf8;
+      border-left: 7px solid #00a8ff;
+      border-right: 7px solid #f43f5e;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.35),
+        inset 3px 0 6px rgba(0, 196, 255, 0.45),
+        inset -3px 0 6px rgba(255, 123, 0, 0.45),
+        inset 0 -10px 18px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Moldura metálica escovada ao redor do marquee */
+    .marquee-retainer {
+      background: linear-gradient(180deg, #273349 0%, #111827 50%, #070b14 100%);
+      padding: 6px;
+      border-radius: 12px;
+      border: 2px solid #475569;
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.92),
+        inset 0 1px 1px rgba(255, 255, 255, 0.25),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    /* Acrílico retroiluminado (backlight) com difusão de lâmpada fluorescente */
+    .marquee-box {
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 1) 0%, #e0f2fe 54%, #7dd3fc 92%, #38bdf8 100%);
+      box-shadow:
+        inset 0 0 26px rgba(2, 132, 199, 0.55),
+        inset 0 2px 6px rgba(255, 255, 255, 0.95),
+        0 0 28px rgba(0, 196, 255, 0.55);
+    }
+
+    .marquee-box::after {
+      background:
+        linear-gradient(168deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 42%, transparent 43%),
+        radial-gradient(circle at 50% 50%, transparent 58%, rgba(3, 10, 36, 0.18) 100%);
+    }
+
+    /* Grade de alto-falantes perfurada real com profundidade */
+    .speaker-grille {
+      background-color: #03081a;
+      background-image: radial-gradient(#000000 2.1px, transparent 2.1px);
+      background-size: 6px 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(56, 189, 248, 0.18);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.12);
+      opacity: 0.95;
+    }
+
+    /* Caixa da tela com sombra projetada pela marquise superior */
+    .cabinet-screen-housing {
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.014) 0px,
+          rgba(255, 255, 255, 0.014) 1px,
+          rgba(0, 0, 0, 0.025) 1px,
+          rgba(0, 0, 0, 0.025) 2px
+        ),
+        linear-gradient(180deg, #040c29 0%, #071645 18%, #040d2b 100%);
+      border-left: 7px solid #0095ff;
+      border-right: 7px solid #ec4899;
+      box-shadow:
+        inset 0 16px 26px rgba(0, 0, 0, 0.96),
+        inset 3px 0 6px rgba(0, 196, 255, 0.35),
+        inset -3px 0 6px rgba(236, 72, 153, 0.35);
+    }
+
+    /* Moldura plástica texturizada do tubo CRT */
+    .crt-bezel {
+      background:
+        radial-gradient(ellipse at 50% 0%, #1e293b 0%, #0b1120 45%, #03060d 100%);
+      border: 4px solid #263244;
+      box-shadow:
+        inset 0 4px 10px rgba(255, 255, 255, 0.12),
+        inset 0 -8px 24px #000000,
+        0 10px 24px rgba(0, 0, 0, 0.95),
+        0 0 0 2px rgba(0, 196, 255, 0.22);
+    }
+
+    /* Parafusos metálicos com fenda real */
+    .bezel-screw {
+      width: 9px;
+      height: 9px;
+      background: radial-gradient(circle at 32% 30%, #e2e8f0 0%, #64748b 58%, #0f172a 100%);
+      box-shadow: 0 1px 2px #000, inset 0 1px 1px rgba(255, 255, 255, 0.6);
+    }
+    .bezel-screw::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 18%;
+      right: 18%;
+      height: 1.5px;
+      background: #0f172a;
+      transform: translateY(-50%) rotate(-35deg);
+    }
+
+    /* Tubo de imagem CRT profundo com curvatura de vidro e vinheta */
+    .crt-monitor {
+      border: 3px solid #090d16;
+      box-shadow:
+        inset 0 0 55px rgba(0, 0, 0, 1),
+        inset 0 10px 26px rgba(0, 0, 0, 0.95),
+        0 0 22px rgba(0, 196, 255, 0.18);
+    }
+
+    .crt-glass-glare {
+      background:
+        radial-gradient(ellipse at 22% 14%, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 56%),
+        linear-gradient(128deg, rgba(255, 255, 255, 0.08) 0%, transparent 38%),
+        radial-gradient(ellipse at 50% 50%, transparent 66%, rgba(0, 0, 0, 0.58) 100%);
+    }
+
+    /* Mesa de controles com volume 3D, bordas chanfradas e brilho metálico */
+    .control-deck {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          rgba(0, 0, 0, 0.02) 1px,
+          rgba(0, 0, 0, 0.02) 2px
+        ),
+        radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.25), transparent 68%),
+        linear-gradient(180deg, #15348f 0%, #091d5c 48%, #040e30 100%);
+      border-top: 3px solid #7dd3fc;
+      border-left: 7px solid #00b4ff;
+      border-right: 7px solid #ff7b00;
+      border-bottom: 7px solid #020617;
+      box-shadow:
+        0 18px 32px rgba(0, 0, 0, 0.94),
+        inset 0 2px 3px rgba(255, 255, 255, 0.35),
+        inset 0 -5px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Base do joystick e esfera acrílica com reflexo de estúdio */
+    .joystick-base {
+      background: radial-gradient(circle, #02040a 36%, #0f172a 72%, #334155 100%);
+      border: 3.5px solid #475569;
+      box-shadow:
+        inset 0 8px 14px #000,
+        0 6px 12px rgba(0, 0, 0, 0.88),
+        0 0 0 1.5px #020617;
+    }
+
+    .joystick-stick {
+      background: linear-gradient(90deg, #475569 0%, #ffffff 38%, #cbd5e1 65%, #334155 100%);
+      box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.75);
+    }
+
+    .joystick-ball {
+      background:
+        radial-gradient(circle at 28% 24%, #ffffff 0%, #bae6fd 16%, #0284c7 48%, #03256c 84%, #010b24 100%);
+      box-shadow:
+        0 10px 16px rgba(0, 0, 0, 0.88),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.7),
+        inset 0 2px 4px rgba(255, 255, 255, 0.65);
+    }
+
+    /* Botões retangulares iluminados estilo arcade acrílico */
+    .return-door-btn {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.25) 0%, transparent 65%),
+        linear-gradient(180deg, #ff4d42 0%, #dc2626 52%, #7f1d1d 100%);
+      border: 2.5px solid #f8fafc;
+    }
+
+    .deck-play-rect-btn {
+      background:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 255, 255, 0.28) 0%, transparent 65%),
+        linear-gradient(180deg, #ffa726 0%, #f97316 52%, #b91c1c 100%);
+      border: 2.5px solid #f8fafc;
+    }
+
+    /* Botões redondos côncavos com borda plástica física */
+    .arcade-btn-round {
+      border: 2.5px solid #091128;
+      box-shadow:
+        0 5px 0 #020617,
+        0 7px 10px rgba(0, 0, 0, 0.8),
+        inset 0 2px 3px rgba(255, 255, 255, 0.55),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .arcade-btn-round::after {
+      inset: 4px;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.35), rgba(0, 0, 0, 0.18) 75%);
+    }
+
+    /* Base inferior do gabinete com listras laterais neon e porta de fichas metálica */
+    .cabinet-base {
+      background:
+        linear-gradient(135deg, transparent 22px, rgba(0, 196, 255, 0.38) 22px, rgba(0, 196, 255, 0.38) 26px, transparent 26px, transparent 31px, rgba(230, 0, 126, 0.35) 31px, rgba(230, 0, 126, 0.35) 35px, transparent 35px),
+        linear-gradient(225deg, transparent 22px, rgba(0, 196, 255, 0.38) 22px, rgba(0, 196, 255, 0.38) 26px, transparent 26px, transparent 31px, rgba(230, 0, 126, 0.35) 31px, rgba(230, 0, 126, 0.35) 35px, transparent 35px),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          rgba(0, 0, 0, 0.025) 1px,
+          rgba(0, 0, 0, 0.025) 2px
+        ),
+        linear-gradient(180deg, #040b24 0%, #071645 25%, #03091f 100%);
+      border-left: 7px solid #0077ff;
+      border-right: 7px solid #e6007e;
+      border-bottom: 7px solid #020512;
+      box-shadow:
+        inset 0 14px 22px rgba(0, 0, 0, 0.92),
+        inset 3px 0 6px rgba(0, 196, 255, 0.3),
+        inset -3px 0 6px rgba(230, 0, 126, 0.3);
+    }
+
+    /* Porta de fichas em aço texturizado */
+    .coin-door-box {
+      background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 1px, transparent 1px, transparent 3px),
+        linear-gradient(180deg, #273449 0%, #111827 55%, #090d16 100%);
+      border: 2px solid #475569;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.15),
+        inset 0 -3px 8px rgba(0, 0, 0, 0.95),
+        0 4px 10px rgba(0, 0, 0, 0.75);
+    }
+
+    .coin-return-pocket {
+      background: linear-gradient(180deg, #02040a 0%, #0f172a 100%);
+      border: 2px solid #475569;
+      box-shadow: inset 0 4px 8px #000, 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .credit-display-panel {
+      background: linear-gradient(180deg, #030712 0%, #09132b 100%);
+      border: 2px solid rgba(0, 196, 255, 0.48);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95), 0 2px 8px rgba(0, 0, 0, 0.65);
+    }
+
+
+    /* Utilitários leves para substituir o Tailwind no arcade.html */
+    .hidden { display: none !important; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-3 { gap: 0.75rem; }
+    .gap-4 { gap: 1rem; }
+    .w-full { width: 100%; }
+    .h-full { height: 100%; }
+    .w-3 { width: 0.75rem; }
+    .h-3 { height: 0.75rem; }
+    .max-w-md { max-width: 28rem; }
+    .max-w-xl { max-width: 36rem; }
+    .max-w-5xl { max-width: 64rem; }
+    .w-\[1024px\] { width: 1024px; }
+    .h-\[576px\] { height: 576px; }
+    .h-\[585px\] { height: 585px; }
+    .max-w-\[490px\] { max-width: 490px; }
+    .my-auto { margin-top: auto; margin-bottom: auto; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+    .mt-0\.5 { margin-top: 0.125rem; }
+    .mt-1 { margin-top: 0.25rem; }
+    .mt-1\.5 { margin-top: 0.375rem; }
+    .mt-2 { margin-top: 0.5rem; }
+    .mt-3 { margin-top: 0.75rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+    .mb-4 { margin-bottom: 1rem; }
+    .mb-6 { margin-bottom: 1.5rem; }
+    .pb-0\.5 { padding-bottom: 0.125rem; }
+    .pb-2 { padding-bottom: 0.5rem; }
+    .pt-1 { padding-top: 0.25rem; }
+    .pt-2 { padding-top: 0.5rem; }
+    .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
+    .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; }
+    .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
+    .px-4 { padding-left: 1rem; padding-right: 1rem; }
+    .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .py-0\.5 { padding-top: 0.125rem; padding-bottom: 0.125rem; }
+    .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
+    .py-2\.5 { padding-top: 0.625rem; padding-bottom: 0.625rem; }
+    .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .p-6 { padding: 1.5rem; }
+    .rounded { border-radius: 0.25rem; }
+    .rounded-xl { border-radius: 0.75rem; }
+    .rounded-2xl { border-radius: 1rem; }
+    .rounded-full { border-radius: 9999px; }
+    .border { border-width: 1px; border-style: solid; }
+    .border-4 { border-width: 4px; border-style: solid; }
+    .border-t { border-top-width: 1px; border-top-style: solid; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
+    .border-cyan-400 { border-color: #22d3ee; }
+    .border-cyan-400\/40 { border-color: rgba(34, 211, 238, 0.4); }
+    .border-cyan-400\/50 { border-color: rgba(34, 211, 238, 0.5); }
+    .border-cyan-500\/20 { border-color: rgba(6, 182, 212, 0.2); }
+    .border-cyan-500\/25 { border-color: rgba(6, 182, 212, 0.25); }
+    .border-cyan-500\/40 { border-color: rgba(6, 182, 212, 0.4); }
+    .border-cyan-500\/50 { border-color: rgba(6, 182, 212, 0.5); }
+    .bg-black { background-color: #000000; }
+    .bg-\[\#030a24\] { background-color: #030a24; }
+    .bg-\[\#040d2b\] { background-color: #040d2b; }
+    .bg-blue-950 { background-color: #172554; }
+    .bg-blue-950\/90 { background-color: rgba(23, 37, 84, 0.9); }
+    .bg-cyan-400 { background-color: #22d3ee; }
+    .bg-cyan-500\/20 { background-color: rgba(6, 182, 212, 0.2); }
+    .bg-gradient-to-r { background-image: linear-gradient(to right, var(--tw-gradient-stops, #06b6d4, #ec4899, #f97316)); }
+    .from-cyan-500 { --tw-gradient-from: #06b6d4; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(6, 182, 212, 0)); }
+    .via-pink-600 { --tw-gradient-stops: var(--tw-gradient-from), #db2777, var(--tw-gradient-to, rgba(219, 39, 119, 0)); }
+    .from-orange-500 { --tw-gradient-from: #f97316; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(249, 115, 22, 0)); }
+    .to-pink-600 { --tw-gradient-to: #db2777; }
+    .to-orange-500 { --tw-gradient-to: #f97316; }
+    .hover\:bg-blue-900:hover { background-color: #1e3a8a; }
+    .hover\:brightness-110:hover { filter: brightness(1.1); }
+    .inline-block { display: inline-block; }
+    .no-underline { text-decoration: none; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .overflow-hidden { overflow: hidden; }
+    .overflow-visible { overflow: visible; }
+    .relative { position: relative; }
+    .text-center { text-align: center; }
+    .font-extrabold { font-weight: 800; }
+    .font-black { font-weight: 900; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .text-\[9px\] { font-size: 9px; }
+    .text-\[10px\] { font-size: 10px; }
+    .text-\[11px\] { font-size: 11px; }
+    .text-xs { font-size: 0.75rem; line-height: 1rem; }
+    .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+    .text-base { font-size: 1rem; line-height: 1.5rem; }
+    .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
+    .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
+    .text-2xl { font-size: 1.5rem; line-height: 2rem; }
+    .text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
+    .text-5xl { font-size: 3rem; line-height: 1; }
+    .text-6xl { font-size: 3.75rem; line-height: 1; }
+    .leading-snug { line-height: 1.375; }
+    .tracking-wide { letter-spacing: 0.025em; }
+    .tracking-wider { letter-spacing: 0.05em; }
+    .tracking-widest { letter-spacing: 0.1em; }
+    .tracking-\[0\.18em\] { letter-spacing: 0.18em; }
+    .tracking-\[0\.2em\] { letter-spacing: 0.2em; }
+    .uppercase { text-transform: uppercase; }
+    .cursor-pointer { cursor: pointer; }
+    .transition { transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter; transition-duration: 150ms; }
+    .shadow-md { box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.35); }
+    .shadow-\[0_0_60px_rgba\(0\,196\,255\,0\.4\)\] { box-shadow: 0 0 60px rgba(0, 196, 255, 0.4); }
+    .shadow-\[0_0_60px_rgba\(0\,196\,255\,0\.28\)\] { box-shadow: 0 0 60px rgba(0, 196, 255, 0.28); }
+    .shadow-\[0_4px_0_\#0e7490\] { box-shadow: 0 4px 0 #0e7490; }
+    .shadow-\[0_4px_0_\#1e3a8a\] { box-shadow: 0 4px 0 #1e3a8a; }
+    .shadow-\[0_4px_0_\#831843\] { box-shadow: 0 4px 0 #831843; }
+    .shadow-\[0_4px_0_\#9a3412\] { box-shadow: 0 4px 0 #9a3412; }
+    .shadow-\[0_4px_0_\#92400e\] { box-shadow: 0 4px 0 #92400e; }
+    .shadow-\[0_4px_0_\#312e81\] { box-shadow: 0 4px 0 #312e81; }
+    .text-white { color: #ffffff; }
+    .text-blue-100 { color: #dbeafe; }
+    .text-blue-200 { color: #bfdbfe; }
+    .text-blue-700 { color: #1d4ed8; }
+    .text-cyan-200 { color: #a5f3fc; }
+    .text-cyan-300 { color: #67e8f9; }
+    .text-cyan-400 { color: #22d3ee; }
+    .text-orange-400 { color: #fb923c; }
+    .text-amber-400 { color: #fbbf24; }
+
+    /* Bolinha e animações do topo e preview */
+    .top-station-header .w-3.h-3.rounded-full.bg-cyan-400 {
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background-color: #22d3ee;
+      box-shadow: 0 0 10px #22d3ee;
+    }
+
+    .animate-pulse { animation: memoPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    .animate-bounce { animation: memoBounce 1s infinite; }
+    .animate-ping { animation: memoPing 1s cubic-bezier(0, 0, 0.2, 1) infinite; }
+    @keyframes memoPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    @keyframes memoBounce {
+      0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+      50% { transform: translateY(-14%); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+    }
+    @keyframes memoPing {
+      75%, 100% { transform: scale(2); opacity: 0; }
+    }
+
+    /* Cores dos 6 botões redondos do painel de controle */
+    .arcade-btn-round.bg-cyan-400 { background: radial-gradient(circle at 35% 30%, #67e8f9, #06b6d4 65%, #0e7490 100%); }
+    .arcade-btn-round.bg-blue-500 { background: radial-gradient(circle at 35% 30%, #60a5fa, #3b82f6 65%, #1e3a8a 100%); }
+    .arcade-btn-round.bg-pink-600 { background: radial-gradient(circle at 35% 30%, #f472b6, #db2777 65%, #831843 100%); }
+    .arcade-btn-round.bg-orange-500 { background: radial-gradient(circle at 35% 30%, #fb923c, #f97316 65%, #9a3412 100%); }
+    .arcade-btn-round.bg-amber-400 { background: radial-gradient(circle at 35% 30%, #fcd34d, #fbbf24 65%, #92400e 100%); }
+    .arcade-btn-round.bg-indigo-500 { background: radial-gradient(circle at 35% 30%, #818cf8, #6366f1 65%, #312e81 100%); }
+
+    @media (min-width: 768px) {
+      .md\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
+    }
+  
+  /* Destaque visual claro quando navegado por teclado ou controle nos menus laterais */
+  .side-menubar .menu-btn:focus,
+  .side-menubar .menu-btn:focus-visible,
+  .side-menubar .menu-btn.gamepad-focus {
+    outline: 2px solid #00f5d4;
+    outline-offset: 1px;
+    border-color: #ffffff;
+    box-shadow: 0 6px 0 #030a24, 0 0 18px rgba(0, 245, 212, 0.75);
+    z-index: 2;
+  }
+
   </style>
 </head>
 <body>
@@ -2685,11 +3126,25 @@
 
                 <div class="screensaver-dance-stage">
                   <img
-                    src=""
+                    src="imagens/karateca.gif"
                     data-gif-src="imagens/karateca.gif"
-                    id="screensaverKaratecaGif"
-                    class="screensaver-karateca-img"
-                    alt="Karateca dançando"
+                    id="screensaverKaratecaGifLeft"
+                    class="screensaver-karateca-img karateca-left"
+                    alt="Karateca dançando na esquerda"
+                  />
+                  <img
+                    src="imagens/karateca.gif"
+                    data-gif-src="imagens/karateca.gif"
+                    id="screensaverKaratecaGifCenter"
+                    class="screensaver-karateca-img karateca-center"
+                    alt="Karateca dançando no meio"
+                  />
+                  <img
+                    src="imagens/karateca.gif"
+                    data-gif-src="imagens/karateca.gif"
+                    id="screensaverKaratecaGifRight"
+                    class="screensaver-karateca-img karateca-right"
+                    alt="Karateca dançando na direita"
                   />
                 </div>
 
@@ -2806,7 +3261,7 @@
             <button type="button" id="stopMusicBtn" onclick="requestParentStopMusic()" class="arcade-btn-round bg-blue-500 shadow-[0_4px_0_#1e3a8a]" title="Parar música (Stop)" aria-label="Parar música (Stop)"><span id="stopMusicIcon" class="arcade-btn-music-icon" style="display:none !important; visibility:hidden !important;">⏹️</span><svg class="arcade-drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.6" fill="currentColor"/></svg></button>
             <button type="button" id="nextMusicBtn" onclick="requestParentNextMusic()" class="arcade-btn-round bg-pink-600 shadow-[0_4px_0_#831843]" title="Próxima música" aria-label="Próxima música"><span id="nextMusicIcon" class="arcade-btn-music-icon" style="display:none !important; visibility:hidden !important;">⏭️</span><svg class="arcade-drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="4.5,6.5 12.8,12 4.5,17.5" fill="currentColor"/><polygon points="12.2,6.5 18.8,12 12.2,17.5" fill="currentColor"/><rect x="19.2" y="6.5" width="2.2" height="11" rx="0.8" fill="currentColor"/></svg></button>
             <button type="button" id="prevMusicBtn" onclick="requestParentPrevMusic()" class="arcade-btn-round bg-orange-500 shadow-[0_4px_0_#9a3412]" title="Música anterior" aria-label="Música anterior"><span id="prevMusicIcon" class="arcade-btn-music-icon" style="display:none !important; visibility:hidden !important;">⏮️</span><svg class="arcade-drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.6" y="6.5" width="2.2" height="11" rx="0.8" fill="currentColor"/><polygon points="11.8,6.5 5.2,12 11.8,17.5" fill="currentColor"/><polygon points="19.5,6.5 11.2,12 19.5,17.5" fill="currentColor"/></svg></button>
-            <button type="button" id="musicCycleBtn" onclick="requestParentToggleMusic()" class="arcade-btn-round bg-amber-400 shadow-[0_4px_0_#92400e]" title="Play / Pause na música" aria-label="Play / Pause na música"><span id="secondaryMusicIcon" class="arcade-btn-music-icon" style="display:none !important; visibility:hidden !important;">▶️</span><svg class="arcade-drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7.5,5.5 19,12 7.5,18.5" fill="currentColor"/></svg></button>
+            <button type="button" id="musicCycleBtn" onclick="requestParentRestartMusic()" class="arcade-btn-round bg-amber-400 shadow-[0_4px_0_#92400e]" title="Tocar música novamente" aria-label="Tocar música novamente"><span id="secondaryMusicIcon" class="arcade-btn-music-icon" style="display:none !important; visibility:hidden !important;">🔁</span><svg class="arcade-drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.05 4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><polygon points="4.2,4.5 9.2,5.5 5.2,9.5" fill="currentColor"/></svg></button>
             <button type="button" onclick="triggerCrtEntranceEffect()" class="arcade-btn-round bg-indigo-500 shadow-[0_4px_0_#312e81]" title="Replay Chiado TV"><span style="display:none !important; visibility:hidden !important;"></span><svg class="arcade-drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.05 4.95" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><polygon points="4.2,4.5 9.2,5.5 5.2,9.5" fill="currentColor"/></svg></button>
           </div>
         </div>
@@ -3478,12 +3933,21 @@
           type: 'dos'
         },
         {
-          title: 'Warcraft II',
+          title: 'Warcraft II ToD',
           year: '1995',
           icon: '🛡️',
           desc: 'Estratégia em tempo reals épica entre Humanos e Orcs via MS-DOS.',
           romPath: 'MEMO/PC/war2.jsdos',
           dosExecutable: 'war2.exe',
+          type: 'dos'
+        },
+	{
+          title: 'Warcraft II BDP',
+          year: '1996',
+          icon: '🛡️',
+          desc: 'Estratégia em tempo reals épica entre Humanos e Orcs via MS-DOS.',
+          romPath: 'MEMO/PC/War2Beyong.jsdos',
+          dosExecutable: 'W2.EXE',
           type: 'dos'
         },
         {
@@ -3702,6 +4166,8 @@
 
     let bgMusicPlaying = false;
     let enteredHouseOnce = false;
+    let musicPausedByEmulator = false;
+    let wasMusicPlayingBeforeEmulator = false;
 
     function stopBackgroundMusic() {
       bgMusicPlaying = false;
@@ -3737,6 +4203,111 @@
       }
 
       applyParentMusicState(false);
+    }
+
+    function stopBackgroundMusicForEmulator() {
+      wasMusicPlayingBeforeEmulator = Boolean(bgMusicPlaying);
+      musicPausedByEmulator = true;
+      bgMusicPlaying = false;
+      stopStaticSound();
+      stopStaticChatterAudio();
+
+      const targets = [window];
+      try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (e) {}
+      try { if (window.top && window.top !== window && !targets.includes(window.top)) targets.push(window.top); } catch (e) {}
+
+      targets.forEach(win => {
+        try {
+          const doc = win.document;
+          if (!doc) return;
+          doc.querySelectorAll('audio, video').forEach(media => {
+            if (media.id === 'powerOffAudio') return;
+            try {
+              media.pause();
+            } catch (err) {}
+          });
+        } catch (err) {}
+      });
+
+      const parentWin = getParentAudioController();
+      if (parentWin && typeof parentWin.stopBackgroundMusic === 'function') {
+        try { parentWin.stopBackgroundMusic(); } catch (e) {}
+      } else if (parentWin && typeof parentWin.pauseBackgroundMusic === 'function') {
+        try { parentWin.pauseBackgroundMusic(); } catch (e) {}
+      }
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'STOP_BG_MUSIC', source: 'EMULATOR_START' }, '*');
+        window.parent.postMessage({ type: 'PAUSE_BG_MUSIC', source: 'EMULATOR_START' }, '*');
+      }
+      if (window.top && window.top !== window && window.top !== window.parent) {
+        try {
+          window.top.postMessage({ type: 'STOP_BG_MUSIC', source: 'EMULATOR_START' }, '*');
+          window.top.postMessage({ type: 'PAUSE_BG_MUSIC', source: 'EMULATOR_START' }, '*');
+        } catch (e) {}
+      }
+
+      applyParentMusicState(false);
+    }
+
+    function resumeBackgroundMusicFromEmulator() {
+      if (!musicPausedByEmulator) return;
+      musicPausedByEmulator = false;
+      const shouldResume = wasMusicPlayingBeforeEmulator || enteredHouseOnce || audioEnabled;
+      wasMusicPlayingBeforeEmulator = false;
+      if (!shouldResume) return;
+
+      bgMusicPlaying = true;
+      if (audioEnabled) {
+        ensureAudioContext();
+      }
+
+      const targets = [window];
+      try { if (window.parent && window.parent !== window) targets.push(window.parent); } catch (e) {}
+      try { if (window.top && window.top !== window && !targets.includes(window.top)) targets.push(window.top); } catch (e) {}
+
+      targets.forEach(win => {
+        try {
+          const doc = win.document;
+          if (!doc) return;
+          doc.querySelectorAll('audio, video').forEach(media => {
+            if (media.id === 'streetAmbientPlayer' || media.id === 'powerOffAudio' || media.id === 'staticChatterAudio') {
+              return;
+            }
+            try {
+              if (media.paused) {
+                const p = media.play();
+                if (p && typeof p.catch === 'function') p.catch(() => {});
+              }
+            } catch (err) {}
+          });
+        } catch (err) {}
+      });
+
+      const parentWin = getParentAudioController();
+      if (parentWin && typeof parentWin.playBackgroundMusic === 'function') {
+        try { parentWin.playBackgroundMusic(); } catch (e) {}
+      } else if (parentWin && typeof parentWin.resumeBackgroundMusic === 'function') {
+        try { parentWin.resumeBackgroundMusic(); } catch (e) {}
+      } else if (parentWin && parentWin.bgAudio && parentWin.bgAudio.paused) {
+        try {
+          const p = parentWin.bgAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      }
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'PLAY_BG_MUSIC', source: 'EMULATOR_EXIT' }, '*');
+        window.parent.postMessage({ type: 'START_BG_MUSIC', source: 'EMULATOR_EXIT' }, '*');
+      }
+      if (window.top && window.top !== window && window.top !== window.parent) {
+        try {
+          window.top.postMessage({ type: 'PLAY_BG_MUSIC', source: 'EMULATOR_EXIT' }, '*');
+          window.top.postMessage({ type: 'START_BG_MUSIC', source: 'EMULATOR_EXIT' }, '*');
+        } catch (e) {}
+      }
+
+      applyParentMusicState(true);
     }
 
     function startBackgroundMusicOnEnterHouse() {
@@ -4133,7 +4704,10 @@
           setTimeout(() => {
             flashLine.classList.remove('flash');
             isStaticRunning = false;
-            cancelAnimationFrame(staticAnimFrame);
+            if (staticAnimFrame) {
+              cancelAnimationFrame(staticAnimFrame);
+              staticAnimFrame = null;
+            }
             stopStaticSound();
             const chatterEl = staticChatterAudioInstance || document.getElementById('staticChatterAudio');
             if (!chatterEl || chatterEl.paused || chatterEl.ended || chatterEl.error) {
@@ -4258,6 +4832,9 @@
           leftCatalog.querySelectorAll('.menu-btn').forEach((b) => {
             b.style.transitionDelay = '0ms';
           });
+          if (typeof window.restoreMenuBarKeyboardFocus === 'function') {
+            window.restoreMenuBarKeyboardFocus();
+          }
         }
       }, durLeft);
     }
@@ -4632,11 +5209,43 @@
       }, 10000);
     }
 
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && isWhoAmIZoomOpen) {
-        closeWhoAmIZoom();
+    function isTextInputElement(el) {
+      if (!el) return false;
+      const tag = (el.tagName || '').toUpperCase();
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable;
+    }
+
+    function handleBackNavigationKey(e) {
+      if (e.key !== 'Backspace' && e.key !== 'Escape') return;
+      if (isTextInputElement(document.activeElement)) return;
+
+      if (e.preventDefault) e.preventDefault();
+      if (e.stopPropagation) e.stopPropagation();
+
+      if (typeof isEmuControlsAlertVisible === 'function' && isEmuControlsAlertVisible()) {
+        dismissEmuControlsAlertImmediately();
+        return;
       }
-    });
+
+      if (typeof isEmulatorCurrentlyOpen === 'function' && isEmulatorCurrentlyOpen()) {
+        closeEmulatorFullscreen();
+        return;
+      }
+
+      if (isWhoAmIZoomOpen) {
+        closeWhoAmIZoom();
+        return;
+      }
+
+      if (typeof isScreensaverActive !== 'undefined' && isScreensaverActive) {
+        exitScreensaverMode(true);
+        return;
+      }
+
+      returnToDoor();
+    }
+
+    document.addEventListener('keydown', handleBackNavigationKey, true);
 
     function insertCoin() {
       openWhoAmIZoom();
@@ -4684,6 +5293,20 @@
           <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
           <link rel="stylesheet" href="${jsDosCss}" />
           <script src="${jsDosScript}"><\/script>
+          <script>
+            window.addEventListener('keydown', function(ev) {
+              if (ev.key === 'Backspace' || ev.key === 'Escape') {
+                ev.preventDefault();
+                try {
+                  window.parent.postMessage({ type: 'ARCADE_BACK_KEY', key: ev.key }, '*');
+                } catch (err) {}
+              } else if (ev.key === 'Enter' || ev.key === ' ' || ev.code === 'Space') {
+                try {
+                  window.parent.postMessage({ type: 'ARCADE_ALERT_DISMISS_KEY', key: ev.key }, '*');
+                } catch (err) {}
+              }
+            }, true);
+          <\/script>
           <style>
             html, body, #jsdosScreen {
               margin: 0;
@@ -4778,278 +5401,9 @@
               }
             })();
           <\/script>
-        </body>
-        </html>
-      `;
+        
 
-      const prevIframe = document.getElementById('ejs-isolated-frame');
-      if (prevIframe) {
-        try { prevIframe.srcdoc = ''; prevIframe.src = 'about:blank'; } catch (e) {}
-        prevIframe.remove();
-      }
-      container.innerHTML = '';
-
-      const iframe = document.createElement('iframe');
-      iframe.id = 'ejs-isolated-frame';
-      iframe.style.width = '100%';
-      iframe.style.height = '100%';
-      iframe.style.border = 'none';
-      iframe.allow = 'autoplay; fullscreen; gamepad; pointer-lock';
-      iframe.srcdoc = iframeHtml;
-      container.appendChild(iframe);
-
-      splashFadeTimeout = setTimeout(() => {
-        splash.classList.add('fade-out-slow');
-      }, 2800);
-
-      splashHideTimeout = setTimeout(() => {
-        splash.style.display = 'none';
-        if (iframe && iframe.contentWindow) {
-          iframe.contentWindow.focus();
-        }
-      }, 5000);
-    }
-
-    function _legacyLaunchDosGame(gameObj) {
-      const activeBox = document.getElementById('emuActiveBox');
-      const fallbackBox = document.getElementById('emuFallbackBox');
-      const container = document.getElementById('emuGameContainer');
-      const splash = document.getElementById('emuSplashOverlay');
-
-      clearTimeout(splashFadeTimeout);
-      clearTimeout(splashHideTimeout);
-
-      fallbackBox.classList.add('hidden');
-      activeBox.classList.remove('hidden');
-
-      document.getElementById('splashIcon').textContent = gameObj.icon || '🕹️';
-      document.getElementById('splashTitle').textContent = gameObj.title.toUpperCase();
-      document.getElementById('splashDesc').textContent =
-        `Plataforma: ${selectedPlatform} (${gameObj.year}) — ${gameObj.desc}`;
-
-      splash.style.display = 'flex';
-      splash.classList.remove('fade-out-slow');
-
-      const absoluteBundleUrl = new URL(gameObj.romPath, window.location.href).href;
-      const dosExe = gameObj.dosExecutable || 'WAR2.EXE';
-      const jsDosBase = 'https://v8.js-dos.com/latest/';
-      const jsZipCdn = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
-
-      const iframeHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="UTF-8" />
-          <link rel="stylesheet" href="${jsDosBase}js-dos.css" />
-          <script src="${jsDosBase}js-dos.js"><\/script>
-          <script src="${jsZipCdn}"><\/script>
-          <style>
-            html, body, #dos {
-              margin: 0;
-              padding: 0;
-              width: 100%;
-              height: 100%;
-              background: #000;
-              overflow: hidden;
-            }
-            canvas {
-              image-rendering: pixelated;
-              image-rendering: crisp-edges;
-            }
-            #dosErrorBox {
-              display: none;
-              position: absolute;
-              inset: 0;
-              background: #040d2b;
-              color: #f8fafc;
-              font-family: sans-serif;
-              flex-direction: column;
-              align-items: center;
-              justify-content: center;
-              padding: 20px;
-              text-align: center;
-              z-index: 99;
-            }
-          </style>
-        </head>
-        <body>
-          <div id="dos"></div>
-          <div id="dosErrorBox">
-            <p style="color:#ff7b00;font-weight:bold;margin-bottom:8px;">Erro no emulador MS-DOS (js-dos)</p>
-            <p id="dosErrorDetail" style="font-size:13px;color:#cbd5e1;max-width:560px;word-break:break-word;"></p>
-          </div>
-          <script>
-            (function () {
-              const baseUrl = ${JSON.stringify(jsDosBase)};
-              const bundleUrl = ${JSON.stringify(absoluteBundleUrl)};
-              const exeName = ${JSON.stringify(dosExe)};
-              let createdObjectUrl = null;
-
-              function showDosError(msg) {
-                const box = document.getElementById('dosErrorBox');
-                const detail = document.getElementById('dosErrorDetail');
-                if (detail) detail.textContent = msg;
-                if (box) box.style.display = 'flex';
-              }
-
-              window.addEventListener('error', function (ev) {
-                if (ev && ev.message) {
-                  showDosError(ev.message);
-                }
-              });
-
-              window.addEventListener('unhandledrejection', function (ev) {
-                const reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Promise rejeitada';
-                showDosError(reason);
-              });
-
-              window.addEventListener('beforeunload', function () {
-                if (createdObjectUrl) {
-                  try { URL.revokeObjectURL(createdObjectUrl); } catch (e) {}
-                }
-              });
-
-              document.addEventListener('pointerdown', function () {
-                try { window.focus(); } catch (e) {}
-              });
-
-              function buildDefaultDosboxConf(executable) {
-                return [
-                  '[sdl]',
-                  'autolock=true',
-                  'sensitivity=100',
-                  'usescancodes=true',
-                  '',
-                  '[dosbox]',
-                  'machine=svga_s3',
-                  'memsize=32',
-                  '',
-                  '[cpu]',
-                  'core=auto',
-                  'cputype=auto',
-                  'cycles=max',
-                  '',
-                  '[mixer]',
-                  'nosound=false',
-                  'rate=44100',
-                  '',
-                  '[sblaster]',
-                  'sbtype=sb16',
-                  'sbbase=220',
-                  'irq=7',
-                  'dma=1',
-                  'hdma=5',
-                  'sbmixer=true',
-                  'oplmode=auto',
-                  '',
-                  '[dos]',
-                  'xms=true',
-                  'ems=true',
-                  'umb=true',
-                  '',
-                  '[autoexec]',
-                  '@echo off',
-                  'mount c .',
-                  'c:',
-                  executable
-                ].join('\n');
-              }
-
-              async function prepareJsdosBundleUrl(rawUrl, executable) {
-                if (rawUrl.toLowerCase().endsWith('.jsdos')) {
-                  return rawUrl;
-                }
-                const resp = await fetch(rawUrl);
-                if (!resp.ok) {
-                  throw new Error('Não foi possível baixar o pacote DOS (' + resp.status + '): ' + rawUrl);
-                }
-                const arrayBuf = await resp.arrayBuffer();
-                if (typeof window.JSZip !== 'function') {
-                  return rawUrl;
-                }
-                const zip = await window.JSZip.loadAsync(arrayBuf);
-                const hasConf = Boolean(zip.file('.jsdos/dosbox.conf'));
-                if (!hasConf) {
-                  zip.file('.jsdos/dosbox.conf', buildDefaultDosboxConf(executable));
-                  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
-                  createdObjectUrl = URL.createObjectURL(blob);
-                  return createdObjectUrl;
-                }
-                return rawUrl;
-              }
-
-              function ensureEmulatorsScript() {
-                return new Promise((resolve) => {
-                  if (window.emulators) {
-                    resolve();
-                    return;
-                  }
-                  const existing = document.querySelector('script[data-jsdos-emulators="1"]');
-                  if (existing) {
-                    existing.addEventListener('load', () => resolve(), { once: true });
-                    existing.addEventListener('error', () => resolve(), { once: true });
-                    return;
-                  }
-                  const s = document.createElement('script');
-                  s.src = baseUrl + 'emulators.js';
-                  s.async = false;
-                  s.dataset.jsdosEmulators = '1';
-                  s.onload = () => resolve();
-                  s.onerror = () => resolve();
-                  document.head.appendChild(s);
-                });
-              }
-
-              async function startDos() {
-                if (typeof window.Dos !== 'function') {
-                  showDosError('Falha ao carregar js-dos.js a partir de ' + baseUrl);
-                  return;
-                }
-
-                await ensureEmulatorsScript();
-
-                let finalBundleUrl = bundleUrl;
-                try {
-                  finalBundleUrl = await prepareJsdosBundleUrl(bundleUrl, exeName);
-                } catch (prepErr) {
-                  console.error('Erro preparando bundle js-dos:', prepErr);
-                  showDosError((prepErr && prepErr.message) ? prepErr.message : String(prepErr));
-                  return;
-                }
-
-                const dosOptions = {
-                  url: finalBundleUrl,
-                  autoStart: true,
-                  pathPrefix: baseUrl,
-                  onEvent: function (event, ci) {
-                    if (event === 'ci-ready') {
-                      try { window.focus(); } catch (e) {}
-                    }
-                  }
-                };
-
-                try {
-                  const res = window.Dos(document.getElementById('dos'), dosOptions);
-                  if (res && typeof res.catch === 'function') {
-                    res.catch(function (err) {
-                      console.error('Erro no Dos():', err);
-                      showDosError((err && err.message) ? err.message : String(err));
-                    });
-                  }
-                } catch (err) {
-                  console.error('Exceção ao iniciar Dos():', err);
-                  showDosError((err && err.message) ? err.message : String(err));
-                }
-              }
-
-              if (document.readyState === 'complete') {
-                startDos();
-              } else {
-                window.addEventListener('load', startDos, { once: true });
-              }
-            })();
-          <\/script>
-        </body>
+</body>
         </html>
       `;
 
@@ -5108,6 +5462,20 @@
         <html>
         <head>
           <meta charset="UTF-8" />
+          <script>
+            window.addEventListener('keydown', function(ev) {
+              if (ev.key === 'Backspace' || ev.key === 'Escape') {
+                ev.preventDefault();
+                try {
+                  window.parent.postMessage({ type: 'ARCADE_BACK_KEY', key: ev.key }, '*');
+                } catch (err) {}
+              } else if (ev.key === 'Enter' || ev.key === ' ' || ev.code === 'Space') {
+                try {
+                  window.parent.postMessage({ type: 'ARCADE_ALERT_DISMISS_KEY', key: ev.key }, '*');
+                } catch (err) {}
+              }
+            }, true);
+          <\/script>
           <style>
             html, body, #game {
               margin: 0;
@@ -5162,10 +5530,8 @@
             window.EJS_threads = typeof SharedArrayBuffer !== 'undefined' && window.crossOriginIsolated === true;
             window.EJS_defaultOptions = {
               'vsync': 'disabled',
-              'webgl2': 'enabled',
               'shader': 'disabled',
-              'rewindEnabled': 'disabled',
-              'save-state-slot': '1'
+              'video_threaded': 'enabled'
             };
           <\/script>
           <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
@@ -5185,7 +5551,7 @@
       iframe.style.width = '100%';
       iframe.style.height = '100%';
       iframe.style.border = 'none';
-      iframe.allow = 'autoplay; fullscreen; gamepad';
+      iframe.allow = 'autoplay; fullscreen; gamepad; pointer-lock';
       iframe.srcdoc = iframeHtml;
       container.appendChild(iframe);
 
@@ -5201,101 +5567,16 @@
       }, 5000);
     }
 
-    let emuAlertFadeTimeout = null;
-    let emuAlertHideTimeout = null;
-
-    function dismissEmuControlsAlertImmediately(event) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      clearTimeout(emuAlertFadeTimeout);
-      clearTimeout(emuAlertHideTimeout);
-
-      const alerts = [
-        document.getElementById('emuControlsAlert'),
-        document.getElementById('emuControlsAlertFallback')
-      ];
-
-      alerts.forEach((el) => {
-        if (!el) return;
-        el.style.transition = 'none';
-        el.classList.remove('fade-out-alert');
-        el.style.opacity = '0';
-        el.style.visibility = 'hidden';
-        el.style.display = 'none';
-      });
-    }
-
-    function triggerEmuControlsAlert() {
-      clearTimeout(emuAlertFadeTimeout);
-      clearTimeout(emuAlertHideTimeout);
-
-      const alerts = [
-        document.getElementById('emuControlsAlert'),
-        document.getElementById('emuControlsAlertFallback')
-      ];
-
-      alerts.forEach((el) => {
-        if (!el) return;
-        el.style.removeProperty('transition');
-        el.style.removeProperty('opacity');
-        el.style.removeProperty('visibility');
-        el.style.display = 'flex';
-        el.classList.remove('fade-out-alert');
-        void el.offsetWidth;
-      });
-
-      emuAlertFadeTimeout = setTimeout(() => {
-        alerts.forEach((el) => {
-          if (el) el.classList.add('fade-out-alert');
-        });
-      }, 22000);
-
-      emuAlertHideTimeout = setTimeout(() => {
-        alerts.forEach((el) => {
-          if (el) el.style.display = 'none';
-        });
-      }, 24000);
-    }
-
-    function setArcadeBackgroundActive(active) {
-      const stageViewport = document.getElementById('arcadeViewport1280');
-      if (!active) {
-        isStaticRunning = false;
-        if (staticAnimFrame) {
-          cancelAnimationFrame(staticAnimFrame);
-          staticAnimFrame = null;
-        }
-        clearTimeout(splitTimeout);
-        clearInterval(countdownInterval);
-        stopStaticSound();
-        stopStaticChatterAudio();
-        const cL = document.getElementById('staticCanvasLeft');
-        const cR = document.getElementById('staticCanvasRight');
-        if (cL) { cL.width = 1; cL.height = 1; }
-        if (cR) { cR.width = 1; cR.height = 1; }
-        staticCtxLeft = null;
-        staticCtxRight = null;
-        staticImgData = null;
-        staticBuffer32 = null;
-      }
-      if (stageViewport) {
-        stageViewport.style.display = active ? 'flex' : 'none';
-      }
-      document.body.classList.toggle('emulator-perf-mode', !active);
-    }
-
-    let externalTabOpenTimeout = null;
+    let externalTabLaunchTimer = null;
 
     function clearExternalTabLaunchTimer() {
-      if (externalTabOpenTimeout) {
-        clearTimeout(externalTabOpenTimeout);
-        externalTabOpenTimeout = null;
+      if (externalTabLaunchTimer) {
+        clearTimeout(externalTabLaunchTimer);
+        externalTabLaunchTimer = null;
       }
     }
 
-    function launchIframeGame(gameObj) {
+    function launchExternalIframeGame(gameObj) {
       const activeBox = document.getElementById('emuActiveBox');
       const fallbackBox = document.getElementById('emuFallbackBox');
       const container = document.getElementById('emuGameContainer');
@@ -5323,512 +5604,1169 @@
       }
       container.innerHTML = '';
 
-      container.innerHTML = `
-        <div class="w-full h-full flex flex-col items-center justify-center bg-[#030a24] text-center p-6 gap-4">
-          <div class="text-5xl">${gameObj.icon || '🚀'}</div>
-          <h3 class="font-brand font-black text-xl text-white">${gameObj.title.toUpperCase()}</h3>
-          <p class="font-tech font-semibold text-lg text-cyan-200 max-w-md">
-            Carregando sessão externa do jogo... Uma nova aba será aberta em instantes.
-          </p>
-          <a
-            href="${gameObj.iframeUrl}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="crt-cta-btn inline-block no-underline"
-          >
-            ↗ ABRIR JOGO EM NOVA ABA
-          </a>
-        </div>
-      `;
+      const iframe = document.createElement('iframe');
+      iframe.id = 'ejs-isolated-frame';
+      iframe.style.width = '100%';
+      iframe.style.height = '100%';
+      iframe.style.border = 'none';
+      iframe.allow = 'autoplay; fullscreen; gamepad; pointer-lock';
+      iframe.src = gameObj.iframeUrl;
+      container.appendChild(iframe);
 
       splashFadeTimeout = setTimeout(() => {
         splash.classList.add('fade-out-slow');
-      }, 2200);
+      }, 1500);
 
       splashHideTimeout = setTimeout(() => {
         splash.style.display = 'none';
-      }, 3000);
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.focus();
+        }
+      }, 2500);
+    }
 
-      externalTabOpenTimeout = setTimeout(() => {
-        try {
-          const openedWin = window.open(gameObj.iframeUrl, '_blank', 'noopener,noreferrer');
-          if (openedWin) {
-            try { openedWin.focus(); } catch (e) {}
+    let emuControlsAlertTimer = null;
+    let emuControlsAlertDismissTimer = null;
+
+    
+    function isEmuControlsAlertVisible() {
+      if (!isEmulatorCurrentlyOpen()) return false;
+      const overlays = document.querySelectorAll('.emu-controls-alert-overlay');
+      for (let i = 0; i < overlays.length; i++) {
+        const el = overlays[i];
+        const parentBox = el.parentElement;
+        if (parentBox && parentBox.classList.contains('hidden')) continue;
+        if (!el.classList.contains('fade-out-alert')) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function dismissEmuControlsAlertImmediately(event) {
+      if (event) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      clearTimeout(emuControlsAlertTimer);
+      clearTimeout(emuControlsAlertDismissTimer);
+      const alertOverlays = document.querySelectorAll('.emu-controls-alert-overlay');
+      alertOverlays.forEach(el => {
+        el.classList.add('fade-out-alert');
+      });
+    }
+
+    function showEmulatorControlsAlert() {
+      const alertOverlays = document.querySelectorAll('.emu-controls-alert-overlay');
+      if (!alertOverlays.length) return;
+
+      clearTimeout(emuControlsAlertTimer);
+      clearTimeout(emuControlsAlertDismissTimer);
+
+      alertOverlays.forEach(el => {
+        el.classList.remove('fade-out-alert');
+        const parentBox = el.parentElement;
+        if (!parentBox || !parentBox.classList.contains('hidden')) {
+          const closeBtn = el.querySelector('.emu-alert-close-btn');
+          if (closeBtn) {
+            try { closeBtn.focus({ preventScroll: true }); } catch (e) {}
           }
-        } catch (e) {}
-      }, 3000);
+        }
+      });
+
+      emuControlsAlertTimer = setTimeout(() => {
+        alertOverlays.forEach(el => {
+          el.classList.add('fade-out-alert');
+        });
+      }, 8000);
+    }
+
+    function hideEmulatorControlsAlert() {
+      clearTimeout(emuControlsAlertTimer);
+      clearTimeout(emuControlsAlertDismissTimer);
+      const alertOverlays = document.querySelectorAll('.emu-controls-alert-overlay');
+      alertOverlays.forEach(el => {
+        el.classList.remove('fade-out-alert');
+      });
+    }
+
+    function setArcadeBackgroundActive(active) {
+      if (active) {
+        document.body.classList.remove('emulator-perf-mode');
+        if (typeof resetScreensaverTimer === 'function') {
+          resetScreensaverTimer();
+        }
+      } else {
+        document.body.classList.add('emulator-perf-mode');
+        if (typeof stopScreensaverTimer === 'function') {
+          stopScreensaverTimer();
+        }
+        if (typeof exitScreensaverMode === 'function') {
+          exitScreensaverMode(false);
+        }
+      }
     }
 
     function openEmulatorFullscreen() {
-      closeWhoAmIZoom(true);
-      playBeep(520, 0.08);
-      setTimeout(() => playBeep(780, 0.12), 70);
-      setTimeout(() => playBeep(1040, 0.18), 150);
-
-      if (typeof stopScreensaverTimer === 'function') {
-        stopScreensaverTimer();
+      if (isWhoAmIZoomOpen) {
+        closeWhoAmIZoom(true);
       }
-      if (typeof exitScreensaverMode === 'function') {
-        exitScreensaverMode(false);
-      }
-
+      stopBackgroundMusicForEmulator();
+      playBeep(880, 0.12);
       setArcadeBackgroundActive(false);
 
+      const modal = document.getElementById('emulatorModal');
       document.getElementById('emuPlatformBadge').textContent = selectedPlatform.toUpperCase();
       document.getElementById('emuGameTitle').textContent = selectedGame.title.toUpperCase();
 
-      fitArcadeStageToViewport();
-      const modal = document.getElementById('emulatorModal');
+      fitEmulatorViewport1280();
       modal.classList.add('engulf-active');
+      showEmulatorControlsAlert();
 
-      triggerEmuControlsAlert();
-
-      if (selectedGame.iframeUrl) {
-        launchIframeGame(selectedGame);
-      } else if (selectedGame.type === 'dos') {
+      if (selectedGame && selectedGame.iframeUrl) {
+        launchExternalIframeGame(selectedGame);
+      } else if (selectedGame && selectedGame.type === 'dos') {
         launchDosGame(selectedGame);
-      } else if (selectedGame.romPath) {
+      } else if (selectedGame && selectedGame.romPath) {
         launchEmulatorRom(selectedGame);
       } else {
         document.getElementById('emuActiveBox').classList.add('hidden');
         document.getElementById('emuFallbackBox').classList.remove('hidden');
         document.getElementById('emuIcon').textContent = selectedGame.icon;
-        document.getElementById('emuHeading').textContent = selectedGame.title.toUpperCase();
+        document.getElementById('emuHeading').textContent = `${selectedGame.title.toUpperCase()} (${selectedGame.year})`;
         document.getElementById('emuSubtext').textContent =
-          `Plataforma: ${selectedPlatform} (${selectedGame.year}) — ${selectedGame.desc}`;
-      }
-
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'ARCADE_EMULATOR_OPEN' }, '*');
+          `Plataforma: ${selectedPlatform} — ${selectedGame.desc}`;
       }
     }
 
     function closeEmulatorFullscreen() {
       playBeep(420, 0.1);
+      resumeBackgroundMusicFromEmulator();
       clearTimeout(splashFadeTimeout);
       clearTimeout(splashHideTimeout);
-      clearTimeout(emuAlertFadeTimeout);
-      clearTimeout(emuAlertHideTimeout);
+      clearExternalTabLaunchTimer();
+      hideEmulatorControlsAlert();
 
       const modal = document.getElementById('emulatorModal');
+      const container = document.getElementById('emuGameContainer');
+      const splash = document.getElementById('emuSplashOverlay');
+      const iframe = document.getElementById('ejs-isolated-frame');
+
       modal.classList.remove('engulf-active');
 
-      const iframe = document.getElementById('ejs-isolated-frame');
-      if (iframe) {
-        try {
-          if (iframe.contentWindow && iframe.contentWindow.EJS_emulator) {
-            const emu = iframe.contentWindow.EJS_emulator;
-            if (emu.gameManager && typeof emu.gameManager.exit === 'function') {
-              emu.gameManager.exit();
-            }
-          }
-          iframe.srcdoc = '';
-          iframe.src = 'about:blank';
-        } catch (e) {}
-        iframe.remove();
+      try { window.focus(); } catch (e) {}
+      if (typeof window.restoreMenuBarKeyboardFocus === 'function') {
+        window.restoreMenuBarKeyboardFocus();
       }
-      document.getElementById('emuGameContainer').innerHTML = '';
 
-      setArcadeBackgroundActive(true);
-      if (typeof renderPlatforms === 'function') renderPlatforms();
-      if (typeof renderGames === 'function') renderGames();
-      fitArcadeStageToViewport();
-      if (typeof resetScreensaverTimer === 'function') resetScreensaverTimer();
+      setTimeout(() => {
+        if (iframe) {
+          try {
+            iframe.srcdoc = '';
+            iframe.src = 'about:blank';
+          } catch (e) {}
+          iframe.remove();
+        }
+        container.innerHTML = '';
+        splash.classList.remove('fade-out-slow');
+        splash.style.display = 'none';
+        document.getElementById('emuActiveBox').classList.add('hidden');
+        document.getElementById('emuFallbackBox').classList.remove('hidden');
+        setArcadeBackgroundActive(true);
+        fitArcadeStageToViewport();
 
+        try { window.focus(); } catch (e) {}
+        if (typeof window.restoreMenuBarKeyboardFocus === 'function') {
+          window.restoreMenuBarKeyboardFocus();
+        }
+      }, 280);
+    }
+
+    let currentMusicIndex = 0;
+
+    function getParentAudioController() {
+      try {
+        if (window.parent && window.parent !== window) {
+          return window.parent;
+        }
+      } catch (e) {}
+      try {
+        if (window.top && window.top !== window) {
+          return window.top;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function isEmbeddedInParent() {
+      return Boolean(getParentAudioController());
+    }
+
+    function syncMusicIndexFromParent() {
+      const parentWin = getParentAudioController();
+      if (!parentWin) return;
+      try {
+        if (typeof parentWin.playlistIndex === 'number' && !isNaN(parentWin.playlistIndex)) {
+          currentMusicIndex = ((parentWin.playlistIndex % MUSIC_PLAYLIST.length) + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
+        } else if (typeof parentWin.currentTrackIndex === 'number' && !isNaN(parentWin.currentTrackIndex)) {
+          currentMusicIndex = ((parentWin.currentTrackIndex % MUSIC_PLAYLIST.length) + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
+        } else if (typeof parentWin.musicIndex === 'number' && !isNaN(parentWin.musicIndex)) {
+          currentMusicIndex = ((parentWin.musicIndex % MUSIC_PLAYLIST.length) + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
+        }
+        if (typeof parentWin.isMusicPlaying === 'boolean') {
+          bgMusicPlaying = parentWin.isMusicPlaying;
+        }
+      } catch (e) {}
+    }
+
+    function getMusicTrackLabel(idx = currentMusicIndex) {
+      const safeIdx = ((idx % MUSIC_PLAYLIST.length) + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
+      return MUSIC_PLAYLIST[safeIdx].label;
+    }
+
+    function applyParentMusicState(isPlaying) {
+      bgMusicPlaying = Boolean(isPlaying);
+      if (isPlaying) {
+        musicPausedByEmulator = false;
+      }
+      const iconEl = document.getElementById('musicIcon');
+      const toggleBtn = document.getElementById('musicToggleBtn');
+      const trackName = getMusicTrackLabel();
+      if (iconEl) {
+        iconEl.textContent = isPlaying ? '⏸️' : '▶️';
+      }
+      if (toggleBtn) {
+        const titleText = isPlaying
+          ? `Pausar música (${trackName})`
+          : `Tocar música (${trackName})`;
+        toggleBtn.setAttribute('title', titleText);
+        toggleBtn.setAttribute('aria-label', titleText);
+      }
+    }
+
+    function postToParentAudio(payload) {
+      let sent = false;
       if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'ARCADE_EMULATOR_CLOSE' }, '*');
+        try {
+          window.parent.postMessage(payload, '*');
+          sent = true;
+        } catch (e) {}
       }
       if (window.top && window.top !== window && window.top !== window.parent) {
         try {
-          window.top.postMessage({ type: 'ARCADE_EMULATOR_CLOSE' }, '*');
+          window.top.postMessage(payload, '*');
+          sent = true;
         } catch (e) {}
+      }
+      return sent;
+    }
+
+    function getLocalMusicPlayer() {
+      let player = document.getElementById('localMusicPlayer');
+      if (!player) {
+        player = document.createElement('audio');
+        player.id = 'localMusicPlayer';
+        player.preload = 'metadata';
+        document.body.appendChild(player);
+      }
+      if (player.dataset.endedBound !== '1') {
+        player.dataset.endedBound = '1';
+        player.addEventListener('ended', () => {
+          playLocalMusicTrack(currentMusicIndex + 1, true);
+        });
+      }
+      return player;
+    }
+
+    function playLocalMusicTrack(index, restartFromZero = true) {
+      const total = MUSIC_PLAYLIST.length;
+      currentMusicIndex = ((index % total) + total) % total;
+      const track = MUSIC_PLAYLIST[currentMusicIndex];
+      const player = getLocalMusicPlayer();
+      if ((player.getAttribute('src') || '') !== track.src) {
+        player.setAttribute('src', track.src);
+        player.load();
+      }
+      if (restartFromZero) {
+        try { player.currentTime = 0; } catch (e) {}
+      }
+      player.muted = false;
+      player.volume = 1.0;
+      const p = player.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => applyParentMusicState(true)).catch(() => {});
+      } else {
+        applyParentMusicState(true);
       }
     }
 
-    let joystickRafPending = false;
-    let lastMouseClientX = 0;
-    const cachedJoystickStick = document.getElementById('joystickStick');
-    const cachedControlDeck = document.getElementById('controlDeck');
-
-    document.addEventListener('mousemove', (e) => {
-      if (document.body.classList.contains('emulator-perf-mode') || !cachedJoystickStick || !cachedControlDeck) return;
-      lastMouseClientX = e.clientX;
-      if (joystickRafPending) return;
-      joystickRafPending = true;
-      requestAnimationFrame(() => {
-        joystickRafPending = false;
-        if (document.body.classList.contains('emulator-perf-mode')) return;
-        const cachedJoystickBase = document.querySelector('.joystick-base');
-        const baseRect = cachedJoystickBase ? cachedJoystickBase.getBoundingClientRect() : null;
-        const centerX = baseRect ? (baseRect.left + baseRect.width / 2) : (cachedControlDeck.getBoundingClientRect().left + 64);
-        const angleX = Math.max(-22, Math.min(22, (lastMouseClientX - centerX) / 14));
-        cachedJoystickStick.style.transform = `rotate(${angleX}deg)`;
-      });
-    }, { passive: true });
-
-    // =========================================================
-    // PROTETOR DE TELA AUTOMÁTICO (45 SEGUNDOS DE INATIVIDADE)
-    // =========================================================
-    const SCREENSAVER_IDLE_MS = 45000;
-    let screensaverIdleTimer = null;
-    let isScreensaverActive = false;
-
-    function isEmulatorCurrentlyOpen() {
-      const modal = document.getElementById('emulatorModal');
-      return Boolean(
-        document.body.classList.contains('emulator-perf-mode') ||
-        (modal && modal.classList.contains('engulf-active'))
-      );
+    function stopLocalMusic(resetTime = false) {
+      const player = document.getElementById('localMusicPlayer');
+      if (!player) return;
+      try {
+        player.pause();
+        if (resetTime) player.currentTime = 0;
+      } catch (e) {}
     }
 
-    function stopScreensaverTimer() {
-      clearTimeout(screensaverIdleTimer);
-      screensaverIdleTimer = null;
-    }
+    function requestParentToggleMusic() {
+      stopStaticChatterAudio();
+      syncMusicIndexFromParent();
+      const nextPlayingState = !bgMusicPlaying;
 
-    function startScreensaverGif() {
-      const gifEl = document.getElementById('screensaverKaratecaGif');
-      if (!gifEl) return;
-      const baseSrc = gifEl.dataset.gifSrc || 'imagens/karateca.gif';
-      gifEl.src = `${baseSrc}?t=${Date.now()}`;
-    }
-
-    function stopScreensaverGif() {
-      const gifEl = document.getElementById('screensaverKaratecaGif');
-      if (!gifEl) return;
-      gifEl.removeAttribute('src');
-      gifEl.src = '';
-    }
-
-    function enterScreensaverMode() {
-      if (isEmulatorCurrentlyOpen() || isWhoAmIZoomOpen) {
-        stopScreensaverTimer();
+      if (!isEmbeddedInParent()) {
+        if (nextPlayingState) {
+          playLocalMusicTrack(currentMusicIndex, false);
+        } else {
+          stopLocalMusic(false);
+          applyParentMusicState(false);
+        }
         return;
       }
 
-      const previewStage = document.getElementById('gamePreviewStage');
-      const screensaverEl = document.getElementById('arcadeScreensaver');
-      if (!previewStage || !screensaverEl) return;
+      applyParentMusicState(nextPlayingState);
 
-      if (!previewStage.classList.contains('visible')) {
-        updateGamePreview();
+      const parentWin = getParentAudioController();
+      let handledDirectly = false;
+      if (parentWin) {
+        try {
+          if (typeof parentWin.toggleBgMusic === 'function') {
+            parentWin.toggleBgMusic();
+            handledDirectly = true;
+          } else if (nextPlayingState && typeof parentWin.playCurrentAudio === 'function') {
+            parentWin.userPausedManually = false;
+            parentWin.pausedByEmulator = false;
+            parentWin.playCurrentAudio();
+            handledDirectly = true;
+          } else if (!nextPlayingState && typeof parentWin.pauseAllMusic === 'function') {
+            parentWin.userPausedManually = true;
+            parentWin.pauseAllMusic();
+            handledDirectly = true;
+          }
+        } catch (e) {}
       }
 
-      isScreensaverActive = true;
-      startScreensaverGif();
-      screensaverEl.classList.add('active');
+      if (!handledDirectly) {
+        postToParentAudio({ type: 'TOGGLE_BG_MUSIC' });
+      }
     }
 
-    function exitScreensaverMode(keepPreview = true) {
-      const screensaverEl = document.getElementById('arcadeScreensaver');
-      if (screensaverEl) {
-        screensaverEl.classList.remove('active');
+    function requestParentStopMusic() {
+      stopStaticChatterAudio();
+      syncMusicIndexFromParent();
+      applyParentMusicState(false);
+
+      if (!isEmbeddedInParent()) {
+        stopLocalMusic(true);
+        return;
       }
-      stopScreensaverGif();
+
+      const parentWin = getParentAudioController();
+      let handledDirectly = false;
+      if (parentWin) {
+        try {
+          if (typeof parentWin.stopAndResetAllMusic === 'function') {
+            parentWin.stopAndResetAllMusic();
+            handledDirectly = true;
+          } else if (typeof parentWin.pauseAllMusic === 'function') {
+            parentWin.userPausedManually = true;
+            parentWin.pauseAllMusic();
+            if (parentWin.playlistPlayer) parentWin.playlistPlayer.currentTime = 0;
+            handledDirectly = true;
+          }
+        } catch (e) {}
+      }
+
+      if (!handledDirectly) {
+        postToParentAudio({ type: 'STOP_BG_MUSIC' });
+      }
+    }
+
+    function requestParentNextMusic() {
+      stopStaticChatterAudio();
+      syncMusicIndexFromParent();
+      currentMusicIndex = (currentMusicIndex + 1) % MUSIC_PLAYLIST.length;
+      applyParentMusicState(true);
+
+      if (!isEmbeddedInParent()) {
+        playLocalMusicTrack(currentMusicIndex, true);
+        return;
+      }
+
+      const parentWin = getParentAudioController();
+      let handledDirectly = false;
+      if (parentWin) {
+        try {
+          if (typeof parentWin.nextBgMusic === 'function') {
+            parentWin.nextBgMusic();
+            syncMusicIndexFromParent();
+            applyParentMusicState(true);
+            handledDirectly = true;
+          }
+        } catch (e) {}
+      }
+
+      if (!handledDirectly) {
+        postToParentAudio({ type: 'NEXT_BG_MUSIC' });
+      }
+    }
+
+    function requestParentPrevMusic() {
+      stopStaticChatterAudio();
+      syncMusicIndexFromParent();
+      currentMusicIndex = (currentMusicIndex - 1 + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
+      applyParentMusicState(true);
+
+      if (!isEmbeddedInParent()) {
+        playLocalMusicTrack(currentMusicIndex, true);
+        return;
+      }
+
+      const parentWin = getParentAudioController();
+      let handledDirectly = false;
+      if (parentWin) {
+        try {
+          if (typeof parentWin.prevBgMusic === 'function') {
+            parentWin.prevBgMusic();
+            syncMusicIndexFromParent();
+            applyParentMusicState(true);
+            handledDirectly = true;
+          }
+        } catch (e) {}
+      }
+
+      if (!handledDirectly) {
+        postToParentAudio({ type: 'PREV_BG_MUSIC' });
+      }
+    }
+
+    function requestParentRestartMusic() {
+      stopStaticChatterAudio();
+      syncMusicIndexFromParent();
+      applyParentMusicState(true);
+
+      if (!isEmbeddedInParent()) {
+        playLocalMusicTrack(currentMusicIndex, true);
+        return;
+      }
+
+      const parentWin = getParentAudioController();
+      let handledDirectly = false;
+      if (parentWin) {
+        try {
+          if (typeof parentWin.loadPlaylistTrack === 'function') {
+            parentWin.userPausedManually = false;
+            parentWin.pausedByEmulator = false;
+            const targetIdx = typeof parentWin.playlistIndex === 'number' ? parentWin.playlistIndex : currentMusicIndex;
+            parentWin.loadPlaylistTrack(targetIdx, true, true);
+            handledDirectly = true;
+          } else if (parentWin.playlistPlayer) {
+            parentWin.userPausedManually = false;
+            parentWin.pausedByEmulator = false;
+            parentWin.playlistPlayer.currentTime = 0;
+            parentWin.playlistPlayer.play();
+            handledDirectly = true;
+          }
+        } catch (e) {}
+      }
+
+      if (!handledDirectly) {
+        postToParentAudio({ type: 'PLAY_BG_MUSIC' });
+      }
+    }
+
+    function updateMusicButtonUI() {
+      applyParentMusicState(bgMusicPlaying);
+    }
+
+    function toggleMusic() {
+      requestParentToggleMusic();
+    }
+
+    function cycleMusicTrack() {
+      requestParentRestartMusic();
+    }
+
+    window.addEventListener('message', (event) => {
+      const data = event.data;
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'ARCADE_FINISH_RETURN_DOOR') {
+        isReturningToDoor = false;
+        clearReturnToDoorTimers();
+      }
+      if (data.type === 'ARCADE_ALERT_DISMISS_KEY') {
+        if (typeof isEmuControlsAlertVisible === 'function' && isEmuControlsAlertVisible()) {
+          dismissEmuControlsAlertImmediately();
+        }
+        return;
+      }
+      if (data.type === 'ARCADE_BACK_KEY' || data.type === 'BACK_NAVIGATION') {
+        handleBackNavigationKey({ key: data.key || 'Escape', preventDefault: () => {}, stopPropagation: () => {} });
+        return;
+      }
+      if (data.type === 'BG_MUSIC_STATE' || data.type === 'ARCADE_MUSIC_STATE') {
+        if (typeof data.index === 'number' && !isNaN(data.index)) {
+          currentMusicIndex = ((data.index % MUSIC_PLAYLIST.length) + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
+        }
+        applyParentMusicState(Boolean(data.playing));
+      } else if (data.type === 'ENTER_HOUSE' || data.type === 'HOUSE_ENTERED') {
+        isReturningToDoor = false;
+        clearReturnToDoorTimers();
+        triggerCrtEntranceEffect();
+      }
+    });
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const btn = document.getElementById('audioToggleBtn');
+
+      if (!audioEnabled) {
+        stopStaticSound();
+        if (btn) {
+          btn.textContent = '🔇 SOM: OFF';
+          btn.classList.add('muted');
+        }
+      } else {
+        ensureAudioContext();
+        if (btn) {
+          btn.textContent = '🔊 SOM: ON';
+          btn.classList.remove('muted');
+        }
+        if (isStaticRunning) {
+          playStaticNoise(remainingStaticSeconds);
+        }
+        playBeep(660, 0.08);
+      }
+    }
+
+    const stick = document.getElementById('joystickStick');
+    let stickResetTimeout = null;
+
+    function moveStick(xDeg, yPx) {
+      stick.style.transform = `rotate(${xDeg}deg) translateY(${yPx}px)`;
+      clearTimeout(stickResetTimeout);
+      stickResetTimeout = setTimeout(() => {
+        stick.style.transform = 'rotate(0deg) translateY(0px)';
+      }, 220);
+    }
+
+    function isEmulatorCurrentlyOpen() {
+      const modal = document.getElementById('emulatorModal');
+      return Boolean(modal && modal.classList.contains('engulf-active'));
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (isEmulatorCurrentlyOpen()) {
+        if (e.key === 'Backspace' || e.key === 'Escape') handleBackNavigationKey(e);
+        return;
+      }
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveStick(-18, 0);
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveStick(18, 0);
+      if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') moveStick(0, -4);
+      if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') moveStick(0, 4);
+      if (e.key === 'Backspace' || e.key === 'Escape') handleBackNavigationKey(e);
+    });
+
+    const SCREENSAVER_IDLE_MS = 45000;
+    const KARATECA_SWITCH_INTERVAL_MS = 4000;
+    let screensaverIdleTimer = null;
+    let karatecaSwitchTimer = null;
+    let isScreensaverActive = false;
+    let currentKaratecaIndex = 0;
+
+    function getKaratecaSlots() {
+      return [
+        document.getElementById('screensaverKaratecaGifLeft'),
+        document.getElementById('screensaverKaratecaGifCenter'),
+        document.getElementById('screensaverKaratecaGifRight')
+      ].filter(Boolean);
+    }
+
+    function restartKaratecaGifAnimation(imgEl) {
+      if (!imgEl) return;
+      const baseSrc = imgEl.getAttribute('data-gif-src') || 'imagens/karateca.gif';
+      imgEl.src = '';
+      imgEl.src = `${baseSrc}?ss=${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    }
+
+    function showKaratecaAtIndex(index) {
+      const slots = getKaratecaSlots();
+      if (!slots.length) return;
+      currentKaratecaIndex = ((index % slots.length) + slots.length) % slots.length;
+      slots.forEach((img, idx) => {
+        if (idx === currentKaratecaIndex) {
+          restartKaratecaGifAnimation(img);
+          img.classList.add('karateca-active');
+        } else {
+          img.classList.remove('karateca-active');
+        }
+      });
+    }
+
+    function startKaratecaCycle() {
+      stopKaratecaCycle();
+      showKaratecaAtIndex(0);
+      karatecaSwitchTimer = setInterval(() => {
+        if (!isScreensaverActive) return;
+        showKaratecaAtIndex(currentKaratecaIndex + 1);
+      }, KARATECA_SWITCH_INTERVAL_MS);
+    }
+
+    function stopKaratecaCycle() {
+      if (karatecaSwitchTimer) {
+        clearInterval(karatecaSwitchTimer);
+        karatecaSwitchTimer = null;
+      }
+      const slots = getKaratecaSlots();
+      slots.forEach(img => img.classList.remove('karateca-active'));
+    }
+
+    function enterScreensaverMode() {
+      if (
+        isScreensaverActive ||
+        isEmulatorCurrentlyOpen() ||
+        isWhoAmIZoomOpen ||
+        document.body.classList.contains('who-am-i-zoom-active') ||
+        document.body.classList.contains('emulator-perf-mode')
+      ) return;
+      const layer = document.getElementById('arcadeScreensaver');
+      if (!layer) return;
+
+      document.getElementById('logoStage').style.display = 'none';
+      document.getElementById('gamePreviewStage').classList.add('visible');
+
+      isScreensaverActive = true;
+      layer.classList.add('active');
+      startKaratecaCycle();
+    }
+
+    function exitScreensaverMode(resetTimer = true) {
+      const layer = document.getElementById('arcadeScreensaver');
+      if (layer) {
+        layer.classList.remove('active');
+      }
+      stopKaratecaCycle();
+      const wasActive = isScreensaverActive;
       isScreensaverActive = false;
 
-      if (keepPreview && !isEmulatorCurrentlyOpen() && !isWhoAmIZoomOpen) {
-        const previewStage = document.getElementById('gamePreviewStage');
-        const logoStage = document.getElementById('logoStage');
-        if (previewStage && !previewStage.classList.contains('visible')) {
-          if (logoStage) logoStage.style.display = 'none';
-          previewStage.classList.add('visible');
-        }
+      if (resetTimer) {
+        resetScreensaverTimer();
+      }
+      if (wasActive) {
+        playBeep(620, 0.06);
+      }
+    }
+
+    function stopScreensaverTimer() {
+      if (screensaverIdleTimer) {
+        clearTimeout(screensaverIdleTimer);
+        screensaverIdleTimer = null;
       }
     }
 
     function resetScreensaverTimer() {
       stopScreensaverTimer();
-      if (isEmulatorCurrentlyOpen() || isWhoAmIZoomOpen) return;
-
+      if (
+        isEmulatorCurrentlyOpen() ||
+        isWhoAmIZoomOpen ||
+        document.body.classList.contains('who-am-i-zoom-active') ||
+        document.body.classList.contains('emulator-perf-mode')
+      ) return;
       screensaverIdleTimer = setTimeout(() => {
         enterScreensaverMode();
       }, SCREENSAVER_IDLE_MS);
     }
 
-    function handleUserActivityOrScreenChange(fromExitScreensaver = false) {
-      if (isEmulatorCurrentlyOpen()) {
-        stopScreensaverTimer();
-        return;
-      }
-      if (isWhoAmIZoomOpen) return;
-      if (isScreensaverActive && !fromExitScreensaver) {
-        exitScreensaverMode(true);
-      }
-      resetScreensaverTimer();
-    }
-
-    function bindScreensaverListeners() {
-      const screensaverEl = document.getElementById('arcadeScreensaver');
-      const crtMonitor = document.getElementById('crtMonitor');
-      const sideMenubars = document.querySelectorAll('.side-menubar');
-      const arcadeButtons = document.querySelectorAll(
-        '.arcade-btn-round, .deck-play-rect-btn, .crt-cta-btn, .coin-slot, .return-door-btn, .joystick-base'
-      );
-
-      if (screensaverEl && screensaverEl.dataset.ssBound !== '1') {
-        screensaverEl.dataset.ssBound = '1';
-        screensaverEl.addEventListener('click', (e) => {
+    function initScreensaverSystem() {
+      const layer = document.getElementById('arcadeScreensaver');
+      if (layer) {
+        layer.addEventListener('click', (e) => {
           e.stopPropagation();
           exitScreensaverMode(true);
-          resetScreensaverTimer();
         });
       }
 
-      if (crtMonitor && crtMonitor.dataset.ssCrtBound !== '1') {
-        crtMonitor.dataset.ssCrtBound = '1';
-        crtMonitor.addEventListener('click', () => {
-          handleUserActivityOrScreenChange(false);
-        });
-      }
-
-      sideMenubars.forEach((menu) => {
-        if (menu.dataset.ssMenuBound !== '1') {
-          menu.dataset.ssMenuBound = '1';
-          menu.addEventListener('click', () => {
-            handleUserActivityOrScreenChange(false);
-          });
-        }
-      });
-
-      arcadeButtons.forEach((btn) => {
-        if (btn.dataset.ssBtnBound !== '1') {
-          btn.dataset.ssBtnBound = '1';
-          btn.addEventListener('click', () => {
-            handleUserActivityOrScreenChange(false);
-          }, { capture: true });
-        }
+      ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach(evtName => {
+        window.addEventListener(evtName, () => {
+          if (isScreensaverActive && evtName !== 'pointermove') {
+            exitScreensaverMode(true);
+          } else if (!isScreensaverActive) {
+            resetScreensaverTimer();
+          }
+        }, { passive: true });
       });
 
       resetScreensaverTimer();
-    }
-
-    function primeInitialStaticOnLoad() {
-      const splitContainer = document.getElementById('staticSplitContainer');
-      const flashLine = document.getElementById('splitFlashLine');
-      const staticHud = document.getElementById('staticHud');
-      const timerText = document.getElementById('staticTimerText');
-
-      if (splitContainer) splitContainer.classList.remove('split-open');
-      if (flashLine) flashLine.classList.remove('flash');
-      if (staticHud) staticHud.style.opacity = '1';
-      if (timerText) timerText.textContent = (STATIC_DURATION_MS / 1000).toFixed(1) + 's';
-
-      drawStaticFrame();
-      if (!isStaticRunning) {
-        isStaticRunning = true;
-        remainingStaticSeconds = STATIC_DURATION_MS / 1000;
-        if (staticAnimFrame) cancelAnimationFrame(staticAnimFrame);
-        staticAnimFrame = requestAnimationFrame(drawStaticFrame);
-      }
-      playStaticNoise(STATIC_DURATION_MS / 1000);
-      playStaticChatterAudio();
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      renderPlatforms();
-      renderGames();
-      const isEmbeddedInParent = window.parent && window.parent !== window;
-      if (!isEmbeddedInParent) {
-        restartCrtAnimation();
-      } else {
-        primeInitialStaticOnLoad();
-      }
-      initFloatingLogoInteractions();
-      playSideMenusSlideIn();
-      bindEnterHouseButtons();
-      fitArcadeStageToViewport();
-      setTimeout(fitArcadeStageToViewport, 150);
-      bindScreensaverListeners();
-    });
-
-    window.addEventListener('message', (event) => {
-      const data = event.data;
-      if (!data || typeof data !== 'object') return;
-      if (data.type === 'ARCADE_MUSIC_STATE') {
-        bgMusicPlaying = Boolean(data.playing);
-        applyParentMusicState(Boolean(data.playing), data.trackLabel || '');
-      } else if (
-        data.type === 'ENTRAR_NA_CASA' ||
-        data.type === 'ENTER_HOUSE' ||
-        data.type === 'PLAY_ARCADE_ENTRANCE_CRT'
-      ) {
-        restartCrtAnimation();
-        requestAnimationFrame(() => {
-          playSideMenusSlideIn();
-        });
-      } else if (data.type === 'STOP_BG_MUSIC' || data.type === 'PAUSE_BG_MUSIC') {
-        bgMusicPlaying = false;
-        applyParentMusicState(false, data.trackLabel || '');
-      } else if (data.type === 'ARCADE_UNLOAD_OR_PAUSE') {
-        hardCutAndResetAllMusic();
-      }
-    });
-
-    function syncArcadeMobileLandscape() {
-      const isInsideIframe = window.self !== window.top;
-      if (isInsideIframe) {
-        document.documentElement.classList.remove('force-landscape-mobile');
-        return;
-      }
-
-      const isMobileDevice =
-        window.matchMedia('(max-width: 900px)').matches ||
-        ('ontouchstart' in window) ||
-        navigator.maxTouchPoints > 0;
-      const isPortrait = window.innerHeight > window.innerWidth;
-
-      document.documentElement.classList.toggle('force-landscape-mobile', isMobileDevice && isPortrait);
-    }
-
-    window.addEventListener('resize', syncArcadeMobileLandscape);
-    window.addEventListener('orientationchange', syncArcadeMobileLandscape);
-    syncArcadeMobileLandscape();
-
-    function triggerLocalAudioFallback(action) {
-      const candidates = [];
-      try { if (window.parent && window.parent !== window) candidates.push(window.parent); } catch (e) {}
-      try { if (window.top && window.top !== window && !candidates.includes(window.top)) candidates.push(window.top); } catch (e) {}
-      candidates.push(window);
-
-      candidates.forEach((win) => {
-        try {
-          const doc = win.document;
-          if (!doc) return;
-          const audios = Array.from(doc.querySelectorAll('audio')).filter(
-            (a) => a.id !== 'powerOffAudio' && a.id !== 'staticChatterAudio' && a.id !== 'streetAmbientPlayer'
-          );
-          if (!audios.length) return;
-          const target = audios.find((a) => !a.paused) || audios[0];
-          if (action === 'toggle') {
-            if (target.paused) {
-              const p = target.play();
-              if (p && typeof p.catch === 'function') p.catch(() => {});
-            } else {
-              target.pause();
-            }
-          } else if (action === 'stop') {
-            target.pause();
-            target.currentTime = 0;
-          }
-        } catch (err) {}
-      });
-    }
-
-    function requestParentToggleMusic() {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'TOGGLE_BG_MUSIC' }, '*');
-      }
-      if (window.top && window.top !== window && window.top !== window.parent) {
-        try { window.top.postMessage({ type: 'TOGGLE_BG_MUSIC' }, '*'); } catch (e) {}
-      }
-      triggerLocalAudioFallback('toggle');
-    }
-
-    function requestParentStopMusic() {
-      bgMusicPlaying = false;
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'STOP_BG_MUSIC' }, '*');
-        window.parent.postMessage({ type: 'PAUSE_BG_MUSIC' }, '*');
-      }
-      if (window.top && window.top !== window && window.top !== window.parent) {
-        try {
-          window.top.postMessage({ type: 'STOP_BG_MUSIC' }, '*');
-          window.top.postMessage({ type: 'PAUSE_BG_MUSIC' }, '*');
-        } catch (e) {}
-      }
-      triggerLocalAudioFallback('stop');
-      applyParentMusicState(false);
-    }
-
-    function requestParentPrevMusic() {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'PREV_BG_MUSIC' }, '*');
-      }
-      if (window.top && window.top !== window && window.top !== window.parent) {
-        try { window.top.postMessage({ type: 'PREV_BG_MUSIC' }, '*'); } catch (e) {}
-      }
-    }
-
-    function requestParentNextMusic() {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'NEXT_BG_MUSIC' }, '*');
-      }
-      if (window.top && window.top !== window && window.top !== window.parent) {
-        try { window.top.postMessage({ type: 'NEXT_BG_MUSIC' }, '*'); } catch (e) {}
-      }
-    }
-
-    function applyParentMusicState(playing, trackLabel) {
-      const icon = document.getElementById('musicIcon');
-      const secondaryIcon = document.getElementById('secondaryMusicIcon');
-      const stopIcon = document.getElementById('stopMusicIcon');
-      const prevIcon = document.getElementById('prevMusicIcon');
-      const nextIcon = document.getElementById('nextMusicIcon');
-      const label = document.getElementById('musicLabel');
-      const btn = document.getElementById('musicToggleBtn');
-
-      const playStateIcon = playing ? '⏸️' : '▶️';
-      if (icon) icon.textContent = playStateIcon;
-      if (secondaryIcon) secondaryIcon.textContent = playStateIcon;
-      if (stopIcon) stopIcon.textContent = '⏹️';
-      if (prevIcon) prevIcon.textContent = '⏮️';
-      if (nextIcon) nextIcon.textContent = '⏭️';
-
-      const pauseSvg = '<svg class="arcade-drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5.5" width="4.2" height="13" rx="1.2" fill="currentColor"/><rect x="13.8" y="5.5" width="4.2" height="13" rx="1.2" fill="currentColor"/></svg>';
-      const playSvg = '<svg class="arcade-drawn-icon" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7.5,5.5 19,12 7.5,18.5" fill="currentColor"/></svg>';
-      const activePlayPauseSvg = playing ? pauseSvg : playSvg;
-      [btn, document.getElementById('musicCycleBtn')].forEach((b) => {
-        if (!b) return;
-        const existingSvg = b.querySelector('.arcade-drawn-icon');
-        if (existingSvg) {
-          existingSvg.outerHTML = activePlayPauseSvg;
-        }
-      });
-
-      if (label) {
-        label.textContent = playing
-          ? (trackLabel ? `PAUSE • ${trackLabel}` : 'PAUSE')
-          : (trackLabel ? `PLAY • ${trackLabel}` : 'PLAY');
-      }
-      if (btn) {
-        btn.classList.toggle('animate-pulse', Boolean(playing));
-      }
     }
 
     function fitArcadeStageToViewport() {
-      const vw = document.documentElement.clientWidth || window.innerWidth;
-      const vh = document.documentElement.clientHeight || window.innerHeight;
+      const stage = document.getElementById('arcadeViewport1280');
+      if (!stage) return;
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+      const scale = Math.min(vw / 1280, vh / 720);
+      stage.style.transform = `scale(${scale})`;
+    }
 
-      const scaleX = vw / 1280;
-      const scaleY = vh / 720;
-      const scale = Math.min(scaleX, scaleY);
+    function fitEmulatorViewport1280() {
+      const emuStage = document.getElementById('emulatorViewport1280');
+      if (!emuStage) return;
+      const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 720;
+      const scale = Math.min(vw / 1280, vh / 720);
+      emuStage.style.transform = `scale(${scale})`;
+    }
 
-      const viewport = document.getElementById('arcadeViewport1280');
-      if (viewport) {
-        viewport.style.transform = `scale(${scale})`;
+    window.addEventListener('resize', () => {
+      fitArcadeStageToViewport();
+      fitEmulatorViewport1280();
+      if (isWhoAmIZoomOpen) {
+        applyExactCrtZoomOrigin();
       }
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        fitArcadeStageToViewport();
+        fitEmulatorViewport1280();
+        if (isWhoAmIZoomOpen) {
+          applyExactCrtZoomOrigin();
+        }
+      }, 120);
+    });
 
-      const emuViewport = document.getElementById('emulatorViewport1280');
-      if (emuViewport) {
-        emuViewport.style.transform = `scale(${scale})`;
+    fitArcadeStageToViewport();
+    fitEmulatorViewport1280();
+    renderPlatforms();
+    renderGames();
+    updateGamePreview();
+    updateMusicButtonUI();
+    initFloatingLogoInteractions();
+    bindEnterHouseButtons();
+    initScreensaverSystem();
+    playSideMenusSlideIn();
+    restartCrtAnimation();
+  </script>
+
+
+  <script>
+  (function () {
+    const MENU_SELECTORS = [
+      '.side-menubar-left .menu-btn',
+      '.side-menubar-right .menu-btn'
+    ];
+
+    let activeMenuIndex = 0;
+    let menuItemIndices = [0, 0];
+    let lastGamepadButtons = [];
+    let lastAxisMoveTime = 0;
+    let lastGamepadConnectLog = 0;
+
+    function getMenuButtons(menuIdx) {
+      const sel = MENU_SELECTORS[menuIdx];
+      if (!sel) return [];
+      return Array.from(document.querySelectorAll(sel)).filter((btn) => {
+        if (btn.disabled) return false;
+        const style = window.getComputedStyle(btn);
+        return style.display !== 'none' && style.visibility !== 'hidden';
+      });
+    }
+
+    function clearAllFocusHighlights() {
+      document.querySelectorAll('.side-menubar .menu-btn.gamepad-focus').forEach((el) => {
+        el.classList.remove('gamepad-focus');
+      });
+    }
+
+    function applyFocusHighlight(menuIdx, itemIdx, shouldScroll = true) {
+      clearAllFocusHighlights();
+      const buttons = getMenuButtons(menuIdx);
+      if (!buttons.length) return null;
+
+      const wrappedIdx = ((itemIdx % buttons.length) + buttons.length) % buttons.length;
+      menuItemIndices[menuIdx] = wrappedIdx;
+      const target = buttons[wrappedIdx];
+      target.classList.add('gamepad-focus');
+
+      try {
+        target.focus({ preventScroll: true });
+      } catch (_) {}
+
+      if (shouldScroll) {
+        try {
+          target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+        } catch (_) {
+          try { target.scrollIntoView(false); } catch (__) {}
+        }
+      }
+      return target;
+    }
+
+    function switchMenuColumn(newMenuIdx) {
+      const buttons = getMenuButtons(newMenuIdx);
+      if (!buttons.length) return;
+      activeMenuIndex = newMenuIdx;
+      const currentItem = menuItemIndices[newMenuIdx] || 0;
+      applyFocusHighlight(newMenuIdx, currentItem, true);
+    }
+
+    function stepMenuItem(delta) {
+      let buttons = getMenuButtons(activeMenuIndex);
+      if (!buttons.length) {
+        const otherIdx = activeMenuIndex === 0 ? 1 : 0;
+        const otherButtons = getMenuButtons(otherIdx);
+        if (otherButtons.length) {
+          activeMenuIndex = otherIdx;
+          buttons = otherButtons;
+        } else {
+          return;
+        }
+      }
+      const currentIdx = menuItemIndices[activeMenuIndex] || 0;
+      applyFocusHighlight(activeMenuIndex, currentIdx + delta, true);
+    }
+
+    function activateFocusedButton(allowFallbackFirst = true) {
+      let buttons = getMenuButtons(activeMenuIndex);
+      if (!buttons.length && allowFallbackFirst) {
+        for (let m = 0; m < MENU_SELECTORS.length; m++) {
+          const b = getMenuButtons(m);
+          if (b.length) {
+            activeMenuIndex = m;
+            buttons = b;
+            break;
+          }
+        }
+      }
+      if (!buttons.length) return false;
+
+      const idx = Math.min(menuItemIndices[activeMenuIndex] || 0, buttons.length - 1);
+      const target = buttons[idx] || buttons[0];
+      if (!target) return false;
+
+      applyFocusHighlight(activeMenuIndex, idx, false);
+      target.click();
+      return true;
+    }
+
+    function triggerPlayNowButton() {
+      if (typeof openEmulatorFullscreen === 'function') {
+        openEmulatorFullscreen();
+        return true;
+      }
+      const playSelectors = [
+        '.deck-play-rect-btn',
+        '#gamePreviewStage .crt-cta-btn',
+        '#logoStage .crt-cta-btn',
+        '.crt-cta-btn'
+      ];
+      for (const sel of playSelectors) {
+        const btn = document.querySelector(sel);
+        if (btn && btn.offsetParent !== null) {
+          btn.click();
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function triggerBackButton() {
+      handleBackNavigationKey({ key: 'Escape', preventDefault: () => {}, stopPropagation: () => {} });
+    }
+
+    function isAnyOverlayBlockingNavigation() {
+      const emuModal = document.getElementById('emulatorModal');
+      if (emuModal && emuModal.classList.contains('engulf-active')) return true;
+
+      const sideOverlay = document.getElementById('sideCloseOverlay');
+      if (sideOverlay && sideOverlay.classList.contains('active')) return true;
+
+      const doorOverlay = document.getElementById('doorExitOverlay');
+      if (doorOverlay && doorOverlay.classList.contains('closing')) return true;
+
+      return false;
+    }
+
+    function syncFocusedIndexWithDomClick(e) {
+      const btn = e.target && e.target.closest ? e.target.closest('.side-menubar .menu-btn') : null;
+      if (!btn) return;
+      for (let m = 0; m < MENU_SELECTORS.length; m++) {
+        const list = getMenuButtons(m);
+        const foundIdx = list.indexOf(btn);
+        if (foundIdx !== -1) {
+          activeMenuIndex = m;
+          menuItemIndices[m] = foundIdx;
+          applyFocusHighlight(m, foundIdx, false);
+          break;
+        }
       }
     }
 
-    window.addEventListener('resize', fitArcadeStageToViewport);
-    window.addEventListener('orientationchange', fitArcadeStageToViewport);
-    fitArcadeStageToViewport();
+    document.addEventListener('click', syncFocusedIndexWithDomClick, true);
 
-    document.addEventListener('click', (e) => {
-      const btn = e.target && e.target.closest ? e.target.closest('button, a, [role="button"]') : null;
-      if (!btn) return;
-      const txt = (btn.textContent || '').trim().toLowerCase();
-      if (btn.classList.contains('return-door-btn') || txt.includes('voltar para a rua') || txt.includes('voltar para a porta')) {
-        if (!isReturningToDoor) {
-          returnToDoor();
+    document.addEventListener('keydown', function (e) {
+      if (typeof isEmuControlsAlertVisible === 'function' && isEmuControlsAlertVisible()) {
+        if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+          e.preventDefault();
+          e.stopPropagation();
+          dismissEmuControlsAlertImmediately();
+          return;
         }
       }
-    }, true);
+
+      if (e.key === 'Backspace' || e.key === 'Escape') {
+        return;
+      }
+
+      if (isAnyOverlayBlockingNavigation()) {
+        return;
+      }
+
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || (e.target && e.target.isContentEditable)) {
+        return;
+      }
+
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        stepMenuItem(-1);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        stepMenuItem(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        switchMenuColumn(0);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        switchMenuColumn(1);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const buttons = getMenuButtons(activeMenuIndex);
+        const hasFocusedMenuBtn = buttons.some(
+          (b) => b.classList.contains('gamepad-focus') || b === document.activeElement
+        );
+        if (hasFocusedMenuBtn) {
+          activateFocusedButton(true);
+        } else {
+          triggerPlayNowButton();
+        }
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        activateFocusedButton(true);
+      }
+    });
+
+    function pollGamepads() {
+      const nav = navigator;
+      const getGamepads = nav.getGamepads || nav.webkitGetGamepads || nav.mozGetGamepads;
+      if (!getGamepads) return;
+
+      const gamepads = getGamepads.call(nav) || [];
+      const activePads = [];
+      for (let i = 0; i < gamepads.length; i++) {
+        if (gamepads[i] && gamepads[i].connected) {
+          activePads.push(gamepads[i]);
+        }
+      }
+
+      if (!activePads.length) {
+        lastGamepadButtons = [];
+        return;
+      }
+
+      const now = performance.now();
+      if (now - lastGamepadConnectLog > 5000) {
+        lastGamepadConnectLog = now;
+      }
+
+      const maxBtnLen = activePads.reduce((m, p) => Math.max(m, (p.buttons || []).length), 0);
+      const currentButtons = new Array(maxBtnLen).fill(false);
+      for (let p = 0; p < activePads.length; p++) {
+        const btns = activePads[p].buttons || [];
+        for (let b = 0; b < btns.length; b++) {
+          if (btns[b] && btns[b].pressed) {
+            currentButtons[b] = true;
+          }
+        }
+      }
+
+      const btnPressed = (idx) => Boolean(currentButtons[idx]);
+      const justPressed = (idx) => btnPressed(idx) && !lastGamepadButtons[idx];
+
+      // 1. Se o aviso "ATENÇÃO!" (botão X) estiver aberto no emulador:
+      // Qualquer botão principal no controle (A, B, X, Y, Start, Select) fecha o X imediatamente
+      if (typeof isEmuControlsAlertVisible === 'function' && isEmuControlsAlertVisible()) {
+        if (
+          justPressed(0) || justPressed(1) || justPressed(2) || justPressed(3) ||
+          justPressed(8) || justPressed(9) || justPressed(16)
+        ) {
+          dismissEmuControlsAlertImmediately();
+        }
+        lastGamepadButtons = currentButtons;
+        return;
+      }
+
+      // 2. Se o emulador estiver aberto (e o aviso já fechado):
+      // Select/Back (8), Guide/Home (16) ou Start+Select juntos voltam ao fliperama (sem interferir nos botões do jogo)
+      if (isAnyOverlayBlockingNavigation()) {
+        const startAndSelectCombo = btnPressed(8) && btnPressed(9) && (!lastGamepadButtons[8] || !lastGamepadButtons[9]);
+        if (justPressed(8) || justPressed(16) || startAndSelectCombo) {
+          triggerBackButton();
+        }
+        lastGamepadButtons = currentButtons;
+        return;
+      }
+
+      // 3. Se a tela "Quem sou eu?" ou o protetor de tela estiver ativo:
+      if (typeof isWhoAmIZoomOpen !== 'undefined' && isWhoAmIZoomOpen) {
+        const whoScroll = document.querySelector('#whoAmIStage .who-am-i-message-scroll');
+        let axisYWho = 0;
+        for (let p = 0; p < activePads.length; p++) {
+          const ax = activePads[p].axes || [];
+          if (ax.length > 1 && Math.abs(ax[1]) > Math.abs(axisYWho)) axisYWho = ax[1];
+        }
+        if (whoScroll) {
+          if (btnPressed(12) || axisYWho < -0.45) whoScroll.scrollTop -= 8;
+          if (btnPressed(13) || axisYWho > 0.45) whoScroll.scrollTop += 8;
+        }
+        if (justPressed(0) || justPressed(1) || justPressed(8) || justPressed(9)) {
+          closeWhoAmIZoom();
+        }
+        lastGamepadButtons = currentButtons;
+        return;
+      }
+
+      if (typeof isScreensaverActive !== 'undefined' && isScreensaverActive) {
+        if (
+          justPressed(0) || justPressed(1) || justPressed(2) || justPressed(3) ||
+          justPressed(8) || justPressed(9) || justPressed(12) || justPressed(13) ||
+          justPressed(14) || justPressed(15)
+        ) {
+          exitScreensaverMode(true);
+        }
+        lastGamepadButtons = currentButtons;
+        return;
+      }
+
+      // 4. Navegação completa no Menubar (Plataformas à esquerda e Jogos à direita) + botões do gabinete
+      if (typeof resetScreensaverTimer === 'function') {
+        const anyPressed = currentButtons.some(Boolean);
+        if (anyPressed) resetScreensaverTimer();
+      }
+
+      let axisX = 0;
+      let axisY = 0;
+      for (let p = 0; p < activePads.length; p++) {
+        const ax = activePads[p].axes || [];
+        if (ax.length > 0 && Math.abs(ax[0]) > Math.abs(axisX)) axisX = ax[0];
+        if (ax.length > 1 && Math.abs(ax[1]) > Math.abs(axisY)) axisY = ax[1];
+      }
+
+      const deadzone = 0.52;
+      const axisRepeatDelay = 185;
+
+      const dpadUp = justPressed(12);
+      const dpadDown = justPressed(13);
+      const dpadLeft = justPressed(14);
+      const dpadRight = justPressed(15);
+
+      if (dpadUp) {
+        stepMenuItem(-1);
+        if (typeof moveStick === 'function') moveStick(0, -4);
+        lastAxisMoveTime = now;
+      } else if (dpadDown) {
+        stepMenuItem(1);
+        if (typeof moveStick === 'function') moveStick(0, 4);
+        lastAxisMoveTime = now;
+      } else if (dpadLeft) {
+        switchMenuColumn(0);
+        if (typeof moveStick === 'function') moveStick(-18, 0);
+        lastAxisMoveTime = now;
+      } else if (dpadRight) {
+        switchMenuColumn(1);
+        if (typeof moveStick === 'function') moveStick(18, 0);
+        lastAxisMoveTime = now;
+      } else if (now - lastAxisMoveTime > axisRepeatDelay) {
+        if (axisY < -deadzone) {
+          stepMenuItem(-1);
+          if (typeof moveStick === 'function') moveStick(0, -4);
+          lastAxisMoveTime = now;
+        } else if (axisY > deadzone) {
+          stepMenuItem(1);
+          if (typeof moveStick === 'function') moveStick(0, 4);
+          lastAxisMoveTime = now;
+        } else if (axisX < -deadzone) {
+          switchMenuColumn(0);
+          if (typeof moveStick === 'function') moveStick(-18, 0);
+          lastAxisMoveTime = now;
+        } else if (axisX > deadzone) {
+          switchMenuColumn(1);
+          if (typeof moveStick === 'function') moveStick(18, 0);
+          lastAxisMoveTime = now;
+        }
+      }
+
+      // A / Cruz (0): seleciona plataforma ou jogo focado no Menubar
+      if (justPressed(0)) {
+        activateFocusedButton(true);
+      }
+
+      // X (2), Y (3), R2 (7) ou Start (9): inicia o jogo ("JOGAR AGORA")
+      if (justPressed(2) || justPressed(3) || justPressed(7) || justPressed(9)) {
+        triggerPlayNowButton();
+      }
+
+      // B / Círculo (1) ou Select / Back (8): voltar (fecha zoom / volta para a porta)
+      if (justPressed(1) || justPressed(8)) {
+        triggerBackButton();
+      }
+
+      // L1 (4) / R1 (5): alterna entre Menubar Esquerdo (Plataformas) e Direito (Jogos)
+      if (justPressed(4)) {
+        switchMenuColumn(0);
+      } else if (justPressed(5)) {
+        switchMenuColumn(1);
+      }
+
+      // L2 (6): abre "Quem sou eu?"
+      if (justPressed(6) && typeof openWhoAmIZoom === 'function') {
+        openWhoAmIZoom();
+      }
+
+      lastGamepadButtons = currentButtons;
+    }
+
+    window.restoreMenuBarKeyboardFocus = function () {
+      try { window.focus(); } catch (_) {}
+      if (document.activeElement && document.activeElement !== document.body && typeof document.activeElement.blur === 'function') {
+        try { document.activeElement.blur(); } catch (_) {}
+      }
+      const target = applyFocusHighlight(activeMenuIndex, menuItemIndices[activeMenuIndex] || 0, false);
+      if (!target) {
+        const fallbackIdx = activeMenuIndex === 0 ? 1 : 0;
+        applyFocusHighlight(fallbackIdx, menuItemIndices[fallbackIdx] || 0, false);
+      }
+    };
+
+    window.addEventListener('gamepadconnected', function () {
+      applyFocusHighlight(activeMenuIndex, menuItemIndices[activeMenuIndex] || 0, false);
+    });
+
+    function startGamepadLoop() {
+      pollGamepads();
+      requestAnimationFrame(startGamepadLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () {
+        applyFocusHighlight(0, 0, false);
+        requestAnimationFrame(startGamepadLoop);
+      });
+    } else {
+      applyFocusHighlight(0, 0, false);
+      requestAnimationFrame(startGamepadLoop);
+    }
+  })();
   </script>
+
 </body>
 </html>
