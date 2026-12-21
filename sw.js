@@ -1,6 +1,8 @@
-const CACHE_NAME = 'memorizei-games-v3';
+const CACHE_NAME = 'memorizei-games-v4';
+const MEDIA_CACHE_NAME = 'memorizei-media-v1';
 const KARATECA_CACHE_NAME = 'memorizei-karateca-v1';
 const KARATECA_PATH = '/imagens/karateca.webp';
+const MAX_MEDIA_ENTRIES = 60;
 
 const CORE_PAGES = [
   '/',
@@ -17,6 +19,27 @@ const STATIC_ASSETS = [
   '/imagens/qrcode-ln.jpg'
 ];
 
+const HEAVY_ROM_EXTS = [
+  '.zip', '.jsdos', '.wad', '.iwad', '.pwad',
+  '.iso', '.cue', '.bin', '.chd', '.img', '.7z'
+];
+
+function isHeavyRomRequest(url) {
+  const path = url.pathname.toLowerCase();
+  if (path.includes('/roms/') || path.includes('/jsdos/')) return true;
+  return HEAVY_ROM_EXTS.some((ext) => path.endsWith(ext));
+}
+
+async function trimCacheFIFO(cacheName, maxEntries) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  if (keys.length <= maxEntries) return;
+  const excess = keys.length - maxEntries;
+  for (let i = 0; i < excess; i++) {
+    await cache.delete(keys[i]);
+  }
+}
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     Promise.all([
@@ -30,7 +53,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const VALID_CACHES = new Set([CACHE_NAME, KARATECA_CACHE_NAME]);
+  const VALID_CACHES = new Set([CACHE_NAME, MEDIA_CACHE_NAME, KARATECA_CACHE_NAME]);
   event.waitUntil(
     caches.keys()
       .then((keys) =>
@@ -50,8 +73,11 @@ self.addEventListener('fetch', (event) => {
   // Ignora requisições externas (EmulatorJS CDN, Google Fonts, Tailwind CDN, etc.)
   if (url.origin !== self.location.origin) return;
 
-  // Não faz cache pesado de ROMs .zip para não lotar o armazenamento do dispositivo
-  if (url.pathname.endsWith('.zip')) return;
+  // Não faz cache pesado de ROMs / pacotes js-dos para não lotar o armazenamento do dispositivo
+  if (isHeavyRomRequest(url)) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
 
   // Cache First com chave fixa (ignora ?ss=... e qualquer query string) para evitar duplicatas
   if (url.pathname.toLowerCase() === KARATECA_PATH.toLowerCase()) {
@@ -92,7 +118,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache First com atualização em segundo plano para imagens e outros estáticos leves
+  // Cache First com teto FIFO para imagens fora do núcleo; estáticos base ficam no CACHE_NAME
   event.respondWith(
     caches.match(event.request).then((cachedResponse) => {
       if (cachedResponse) return cachedResponse;
@@ -100,9 +126,14 @@ self.addEventListener('fetch', (event) => {
         if (!networkResponse || networkResponse.status !== 200 || networkResponse.type !== 'basic') {
           return networkResponse;
         }
+        const isImage = url.pathname.startsWith('/imagens/');
+        const targetCache = isImage ? MEDIA_CACHE_NAME : CACHE_NAME;
         const responseToCache = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(event.request, responseToCache);
+        caches.open(targetCache).then(async (cache) => {
+          await cache.put(event.request, responseToCache);
+          if (isImage) {
+            await trimCacheFIFO(MEDIA_CACHE_NAME, MAX_MEDIA_ENTRIES);
+          }
         });
         return networkResponse;
       });
