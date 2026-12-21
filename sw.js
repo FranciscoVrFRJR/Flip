@@ -1,4 +1,7 @@
-const CACHE_NAME = 'memorizei-games-v2';
+const CACHE_NAME = 'memorizei-games-v3';
+const KARATECA_CACHE_NAME = 'memorizei-karateca-v1';
+const KARATECA_PATH = '/imagens/karateca.webp';
+
 const CORE_PAGES = [
   '/',
   '/index.html',
@@ -16,17 +19,23 @@ const STATIC_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll([...CORE_PAGES, ...STATIC_ASSETS]))
+    Promise.all([
+      caches.open(CACHE_NAME).then((cache) => cache.addAll([...CORE_PAGES, ...STATIC_ASSETS])),
+      caches.open(KARATECA_CACHE_NAME).then((cache) =>
+        cache.add(KARATECA_PATH).catch(() => {})
+      )
+    ])
   );
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
+  const VALID_CACHES = new Set([CACHE_NAME, KARATECA_CACHE_NAME]);
   event.waitUntil(
     caches.keys()
       .then((keys) =>
         Promise.all(
-          keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
+          keys.filter((key) => !VALID_CACHES.has(key)).map((key) => caches.delete(key))
         )
       )
       .then(() => self.clients.claim())
@@ -43,6 +52,22 @@ self.addEventListener('fetch', (event) => {
 
   // Não faz cache pesado de ROMs .zip para não lotar o armazenamento do dispositivo
   if (url.pathname.endsWith('.zip')) return;
+
+  // Cache First com chave fixa (ignora ?ss=... e qualquer query string) para evitar duplicatas
+  if (url.pathname.toLowerCase() === KARATECA_PATH.toLowerCase()) {
+    event.respondWith((async () => {
+      const cache = await caches.open(KARATECA_CACHE_NAME);
+      const cached = await cache.match(KARATECA_PATH, { ignoreSearch: true });
+      if (cached) return cached;
+
+      const networkResponse = await fetch(new Request(KARATECA_PATH, { cache: 'no-store' }));
+      if (networkResponse && networkResponse.ok) {
+        await cache.put(KARATECA_PATH, networkResponse.clone());
+      }
+      return networkResponse;
+    })());
+    return;
+  }
 
   const isHtmlOrManifest =
     event.request.mode === 'navigate' ||

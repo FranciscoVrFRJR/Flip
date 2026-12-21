@@ -3134,22 +3134,22 @@
 
                 <div class="screensaver-dance-stage">
                   <img
-                    src="imagens/karateca.gif"
-                    data-gif-src="imagens/karateca.gif"
+                    src="imagens/karateca.webp"
+                    data-gif-src="imagens/karateca.webp"
                     id="screensaverKaratecaGifLeft"
                     class="screensaver-karateca-img karateca-left"
                     alt="Karateca dançando na esquerda"
                   />
                   <img
-                    src="imagens/karateca.gif"
-                    data-gif-src="imagens/karateca.gif"
+                    src="imagens/karateca.webp"
+                    data-gif-src="imagens/karateca.webp"
                     id="screensaverKaratecaGifCenter"
                     class="screensaver-karateca-img karateca-center"
                     alt="Karateca dançando no meio"
                   />
                   <img
-                    src="imagens/karateca.gif"
-                    data-gif-src="imagens/karateca.gif"
+                    src="imagens/karateca.webp"
+                    data-gif-src="imagens/karateca.webp"
                     id="screensaverKaratecaGifRight"
                     class="screensaver-karateca-img karateca-right"
                     alt="Karateca dançando na direita"
@@ -6209,9 +6209,9 @@
 
     function restartKaratecaGifAnimation(imgEl) {
       if (!imgEl) return;
-      const baseSrc = imgEl.getAttribute('data-gif-src') || 'imagens/karateca.gif';
+      const baseSrc = imgEl.getAttribute('data-gif-src') || 'imagens/karateca.webp';
       imgEl.src = '';
-      imgEl.src = `${baseSrc}?ss=${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      imgEl.src = baseSrc;
     }
 
     function clearKaratecaSlotHideTimers() {
