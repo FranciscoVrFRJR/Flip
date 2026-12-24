@@ -173,7 +173,6 @@
     }
 
     body.emulator-perf-mode #emuActiveBox {
-	bottom:160px;
       box-shadow: none !important;
     }
 
@@ -2979,6 +2978,16 @@
     .arcade-btn-round.bg-amber-400 { background: radial-gradient(circle at 35% 30%, #fcd34d, #fbbf24 65%, #92400e 100%); }
     .arcade-btn-round.bg-indigo-500 { background: radial-gradient(circle at 35% 30%, #818cf8, #6366f1 65%, #312e81 100%); }
 
+
+    /* Esconde a seta do mouse sobre containers/canvases dos jogos e iframes */
+    #emuGameContainer,
+    #emuGameContainer canvas,
+    #ejs-isolated-frame,
+    #emuActiveBox canvas,
+    #emuFallbackBox canvas {
+      cursor: none !important;
+    }
+
     @media (min-width: 768px) {
       .md\:text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
     }
@@ -2996,16 +3005,14 @@
 
   
     /* === Wargus / Arcade Touch Controls Layer (ported from index.html) === */
-  #wargusTouchLayer {
-    padding-bottom: 5px;
-    height: 410px;
+    #wargusTouchLayer {
     --wargus-matrix-btn-w: 76px;
     --wargus-matrix-btn-h: 52px;
     position: absolute;
-    left: 33px;
-    top: 8px;
-    bottom: 0px;
-    width: 80px;
+    left: 5px;
+    top: 34px;
+    bottom: 36px;
+    width: 157px;
     background: radial-gradient(circle at 50% 72%, rgba(127, 29, 29, 0.25) 0%, rgba(15, 23, 42, 0.90) 82%);
     border: 1px solid rgba(0, 255, 255, 0.45);
     border-radius: 12px;
@@ -3013,7 +3020,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    padding: 0px px 0px;
+    padding: 8px 8px 14px;
     gap: 8px;
     touch-action: none;
     opacity: 0.94;
@@ -3039,31 +3046,18 @@
     .wargus-pad-btn:active, .wargus-pad-btn.is-pressed { opacity: 0.98; transform: scale(0.95); }
     .wargus-btn-green { background: rgba(74, 222, 128, 0.52); border-color: rgba(187, 247, 208, 0.78); color: #052e16; }
     .wargus-btn-orange { background: rgba(249, 115, 22, 0.58); border-color: rgba(254, 215, 170, 0.78); color: #fff7ed; }
-    
-#wargusAnalogBase {
-    z-index: 1020;
-    top: 410px;
-    right: 560px;
-    position: relative;
-    width: 152px;
-    height: 152px;
-    border-radius: 50%;
-    background: radial-gradient(circle at center, rgba(185, 28, 28, 0.22) 0%, rgba(127, 29, 29, 0.36) 66%, rgba(69, 10, 10, 0.48) 100%);
-    border: 2px solid rgba(248, 113, 113, 0.42);
-    flex-shrink: 0;
-}
+    #wargusAnalogBase { position: relative; width: 152px; height: 152px; border-radius: 50%; background: radial-gradient(circle at center, rgba(185, 28, 28, 0.22) 0%, rgba(127, 29, 29, 0.36) 66%, rgba(69, 10, 10, 0.48) 100%); border: 2px solid rgba(248, 113, 113, 0.42); flex-shrink: 0; }
     #wargusAnalogKnob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin-left: -28px; margin-top: -28px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, rgba(248, 113, 113, 0.65) 0%, rgba(185, 28, 28, 0.58) 62%, rgba(127, 29, 29, 0.7) 100%); border: 2px solid rgba(254, 202, 202, 0.6); pointer-events: none; transform: translate3d(0px, 0px, 0px); transition: transform 0.08s ease-out; }
     #wargusTouchLayer.is-active #wargusAnalogKnob { transition: none; }
     #wargusTouchLayer.is-lilac-mode #wargusAnalogBase { background: radial-gradient(circle at center, rgba(192, 132, 252, 0.30) 0%, rgba(126, 34, 206, 0.48) 66%, rgba(59, 7, 100, 0.62) 100%); border-color: rgba(233, 213, 255, 0.85); }
     #wargusTouchLayer.is-lilac-mode #wargusAnalogKnob { background: radial-gradient(circle at 35% 32%, rgba(233, 213, 255, 0.9) 0%, rgba(168, 85, 247, 0.8) 62%, rgba(107, 33, 168, 0.9) 100%); border-color: #f3e8ff; }
 
-  #wargusRightTouchLayer {
-    height: 450px;
+    #wargusRightTouchLayer {
     position: absolute;
-    right: 20px;
-    top: 8px;
+    right: 12px;
+    top: 35px;
     bottom: 38px;
-    width: 90px;
+    width: 112px;
     background: radial-gradient(circle at 50% 35%, rgba(127, 29, 29, 0.25) 0%, rgba(15, 23, 42, 0.90) 82%);
     border: 2px solid rgba(0, 255, 255, 0.45);
     border-radius: 12px;
@@ -3116,38 +3110,10 @@
     row-gap: 8px;
     column-gap: 8px;
 }
-   #wargusTouchToggle {
-    position: relative;
-    bottom: 130px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(251, 191, 36, 0.85);
-    background: rgba(15, 23, 42, 0.82);
-    color: #fde047;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    touch-action: manipulation;
-}
-
-    #wargusFullscreenBtn {
-    position: relative;
-    bottom: 130px;
-    width: 34px;
-    height: 30px;
-    border-radius: 8px;
-    border: 1.5px solid rgba(186, 230, 253, 0.88);
-    background: rgba(14, 165, 233, 0.65);
-    color: #f0f9ff;
-    font-size: 15px;
-    font-weight: 800;
-    cursor: pointer;
-    touch-action: manipulation;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
+    #wargusTouchToggle { padding: 6px 12px; border-radius: 8px; border: 1.5px solid rgba(251, 191, 36, 0.9); background: rgba(15, 23, 42, 0.88); color: #fde047; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 800; cursor: pointer; touch-action: manipulation; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
+    #wargusTouchToggle.is-touch-on { background: rgba(14, 165, 233, 0.28); border-color: #38bdf8; color: #e0f2fe; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
+    #wargusTouchToggle.is-touch-off { background: rgba(15, 23, 42, 0.9); border-color: rgba(251, 191, 36, 0.88); color: #fde047; }
+    #wargusFullscreenBtn { width: 34px; height: 30px; border-radius: 8px; border: 1.5px solid rgba(186, 230, 253, 0.88); background: rgba(14, 165, 233, 0.65); color: #f0f9ff; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center; }
 </style>
 </head>
 <body>
@@ -3492,7 +3458,6 @@
     </div>
 
     <div class="emulator-viewport">
-<div id="wargusAnalogBase"><div id="wargusAnalogKnob" aria-hidden="true"></div></div>
       <div id="wargusTouchLayer" class="is-disabled" aria-label="Analógico Touch Wargus">
         <div id="wargusPadsCluster">
           <div class="wargus-pad-top-row">
@@ -3506,7 +3471,7 @@
             </div>
           </div>
         </div>
-        
+        <div id="wargusAnalogBase"><div id="wargusAnalogKnob" aria-hidden="true"></div></div>
       </div>
 
       <div id="wargusRightTouchLayer" class="is-disabled" aria-label="Atalhos Touch Wargus Direito">
@@ -5541,6 +5506,9 @@
               width: 100% !important;
               height: 100% !important;
             }
+            html, body, #jsdosScreen, canvas {
+              cursor: none !important;
+            }
             canvas {
               image-rendering: pixelated;
               image-rendering: crisp-edges;
@@ -5731,6 +5699,9 @@
               height: 100%;
               background: #000;
               overflow: hidden;
+            }
+            html, body, #game, canvas {
+              cursor: none !important;
             }
             canvas {
               image-rendering: pixelated;
@@ -5970,6 +5941,7 @@
       modal.classList.add('engulf-active');
       showEmulatorControlsAlert();
 
+      window.dispatchEvent(new CustomEvent('arcade:syncTouchMode'));
       if (selectedGame && selectedGame.iframeUrl) {
         launchExternalIframeGame(selectedGame);
       } else if (selectedGame && selectedGame.type === 'dos') {
@@ -7113,10 +7085,17 @@
     const viewport = document.querySelector('.emulator-viewport');
     if (!layer || !rightLayer || !analogBase || !knob || !toggleBtn || !viewport) return;
 
-    const isTouchDefault =
-      window.matchMedia('(pointer: coarse)').matches ||
-      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    function isMobileDevice() {
+      const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      const mobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent);
+      const touchPoints = (navigator.maxTouchPoints && navigator.maxTouchPoints > 1) && mobileUA;
+      const smallViewport = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 900 && coarsePointer;
+      return Boolean(mobileUA || touchPoints || smallViewport);
+    }
+
+    const isTouchDefault = isMobileDevice();
     let enabled = Boolean(isTouchDefault);
+    let manualOverride = false;
     let shiftLatched = false;
     let rightClickMode = false;
     let activeKeys = new Set();
@@ -7266,19 +7245,87 @@
       }, 35);
     }
 
+    function notifyIframeTouchMode(nextEnabled) {
+      const iframe = document.getElementById('ejs-isolated-frame');
+      if (iframe && iframe.contentWindow) {
+        try {
+          iframe.contentWindow.postMessage({
+            type: 'ArcadeTouchModeChanged',
+            touchEnabled: Boolean(nextEnabled),
+            inputMode: nextEnabled ? 'mobile-touch' : 'keyboard'
+          }, '*');
+        } catch (_) {}
+      }
+    }
+
+    function syncTouchToggleVisibility() {
+      const mobile = isMobileDevice();
+      toggleBtn.classList.remove('is-disabled');
+      toggleBtn.hidden = false;
+      toggleBtn.setAttribute('aria-hidden', 'false');
+      toggleBtn.tabIndex = 0;
+      toggleBtn.setAttribute('aria-pressed', String(enabled));
+      toggleBtn.classList.toggle('is-touch-on', enabled);
+      toggleBtn.classList.toggle('is-touch-off', !enabled);
+      toggleBtn.textContent = enabled ? 'Toque: ON (Mobile)' : 'Toque: OFF (Teclado)';
+      toggleBtn.title = mobile
+        ? 'Alternar entre Toque: ON (Mobile) e Toque: OFF (Teclado)'
+        : 'Alternar entre Toque: OFF (Teclado) e Toque: ON (Mobile)';
+    }
+
+    function releaseAllTouchControls() {
+      clearDirKeys();
+      resetKnob();
+      primaryTouch = null;
+      twoFingerDown = false;
+      twoFingerMoved = false;
+      rightClickFired = false;
+      rightClickMode = false;
+      layer.classList.remove('is-lilac-mode', 'is-active');
+      if (shiftLatched) {
+        setShiftLatched(false);
+      } else {
+        dispatchRawKey(CONTROL_KEYS.ShiftLeft, false, { shiftKey: false });
+      }
+      dispatchRawKey(CONTROL_KEYS.AltLeft, false, { altKey: false });
+      document.querySelectorAll('.wargus-pad-btn.is-pressed, .wargus-btn-pink.is-pressed, .wargus-attack-btn.is-pressed, .wargus-altc-btn.is-pressed').forEach((btn) => {
+        btn.classList.remove('is-pressed');
+      });
+    }
+
     function setTouchEnabled(nextState) {
       enabled = Boolean(nextState);
       layer.classList.toggle('is-disabled', !enabled);
       rightLayer.classList.toggle('is-disabled', !enabled);
-      toggleBtn.textContent = enabled ? 'Toque: ON (Mobile)' : 'Toque: OFF (Teclado)';
+      syncTouchToggleVisibility();
       if (!enabled) {
-        clearDirKeys(); resetKnob(); rightClickMode = false;
-        layer.classList.remove('is-lilac-mode');
-        setShiftLatched(false);
+        releaseAllTouchControls();
       }
+      notifyIframeTouchMode(enabled);
     }
 
-    toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setTouchEnabled(!enabled); });
+    function handleViewportChange() {
+      const mobile = isMobileDevice();
+      if (!manualOverride) {
+        enabled = mobile;
+        layer.classList.toggle('is-disabled', !enabled);
+        rightLayer.classList.toggle('is-disabled', !enabled);
+        if (!enabled) {
+          releaseAllTouchControls();
+        }
+        notifyIframeTouchMode(enabled);
+      }
+      syncTouchToggleVisibility();
+    }
+
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('orientationchange', () => setTimeout(handleViewportChange, 120));
+
+    toggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      manualOverride = true;
+      setTouchEnabled(!enabled);
+    });
 
     if (fsBtn) {
       fsBtn.addEventListener('click', (e) => {
@@ -7441,6 +7488,10 @@
       resetKnob();
     });
 
+    window.addEventListener('arcade:syncTouchMode', () => {
+      syncTouchToggleVisibility();
+      notifyIframeTouchMode(enabled);
+    });
     setTouchEnabled(enabled);
   })();
   </script>
