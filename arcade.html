@@ -3049,8 +3049,8 @@
     #wargusAnalogBase { position: relative; width: 152px; height: 152px; border-radius: 50%; background: radial-gradient(circle at center, rgba(185, 28, 28, 0.22) 0%, rgba(127, 29, 29, 0.36) 66%, rgba(69, 10, 10, 0.48) 100%); border: 2px solid rgba(248, 113, 113, 0.42); flex-shrink: 0; }
     #wargusAnalogKnob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin-left: -28px; margin-top: -28px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, rgba(248, 113, 113, 0.65) 0%, rgba(185, 28, 28, 0.58) 62%, rgba(127, 29, 29, 0.7) 100%); border: 2px solid rgba(254, 202, 202, 0.6); pointer-events: none; transform: translate3d(0px, 0px, 0px); transition: transform 0.08s ease-out; }
     #wargusTouchLayer.is-active #wargusAnalogKnob { transition: none; }
-    #wargusTouchLayer.is-lilac-mode #wargusAnalogBase { background: radial-gradient(circle at center, rgba(192, 132, 252, 0.30) 0%, rgba(126, 34, 206, 0.48) 66%, rgba(59, 7, 100, 0.62) 100%); border-color: rgba(233, 213, 255, 0.85); }
-    #wargusTouchLayer.is-lilac-mode #wargusAnalogKnob { background: radial-gradient(circle at 35% 32%, rgba(233, 213, 255, 0.9) 0%, rgba(168, 85, 247, 0.8) 62%, rgba(107, 33, 168, 0.9) 100%); border-color: #f3e8ff; }
+    #wargusTouchLayer.is-lilac-mode #wargusAnalogBase { background: radial-gradient(circle at center, rgba(216, 180, 254, 0.42) 0%, rgba(147, 51, 234, 0.64) 66%, rgba(76, 29, 149, 0.78) 100%); border-color: #f3e8ff; box-shadow: 0 0 18px rgba(192, 132, 252, 0.92), inset 0 0 14px rgba(233, 213, 255, 0.55); }
+    #wargusTouchLayer.is-lilac-mode #wargusAnalogKnob { background: radial-gradient(circle at 35% 32%, #faf5ff 0%, #c084fc 58%, #6b21a8 100%); border-color: #ffffff; box-shadow: 0 0 14px rgba(216, 180, 254, 0.95); }
 
     #wargusRightTouchLayer {
     position: absolute;
@@ -5477,6 +5477,23 @@
                     c.dispatchEvent(new MouseEvent('contextmenu', { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window }));
                   }, 35);
                 }
+              } else if (d.type === 'ArcadeTouchRightMouseHold') {
+                var cHold = document.querySelector('#jsdosScreen canvas') || document.getElementById('jsdosScreen');
+                var rHold = cHold ? cHold.getBoundingClientRect() : null;
+                var cxH = rHold ? (rHold.left + rHold.width * 0.5) : 0;
+                var cyH = rHold ? (rHold.top + rHold.height * 0.5) : 0;
+                var holdInit = { clientX: cxH, clientY: cyH, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, view: window };
+                if (d.held) {
+                  if (cHold) cHold.dispatchEvent(new MouseEvent('mousedown', holdInit));
+                  window.dispatchEvent(new MouseEvent('mousedown', holdInit));
+                } else {
+                  var relInit = { clientX: cxH, clientY: cyH, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window };
+                  if (cHold) {
+                    cHold.dispatchEvent(new MouseEvent('mouseup', relInit));
+                    cHold.dispatchEvent(new MouseEvent('contextmenu', relInit));
+                  }
+                  window.dispatchEvent(new MouseEvent('mouseup', relInit));
+                }
               }
             });
 
@@ -7273,6 +7290,55 @@
         : 'Alternar entre Toque: OFF (Teclado) e Toque: ON (Mobile)';
     }
 
+    function setRightMouseHold(nextHeld, clientX, clientY) {
+      const held = Boolean(nextHeld);
+      if (rightClickMode === held && layer.classList.contains('is-lilac-mode') === held) {
+        return;
+      }
+      rightClickMode = held;
+      layer.classList.toggle('is-lilac-mode', held);
+      analogBase.setAttribute('aria-pressed', String(held));
+
+      const iframe = document.getElementById('ejs-isolated-frame');
+      if (iframe && iframe.contentWindow) {
+        try {
+          iframe.contentWindow.postMessage({
+            type: 'ArcadeTouchRightMouseHold',
+            held,
+            clientX: clientX !== undefined ? clientX : 0,
+            clientY: clientY !== undefined ? clientY : 0
+          }, '*');
+        } catch (_) {}
+      }
+
+      const canvas = document.querySelector('#emuGameContainer canvas');
+      const target = canvas || document.getElementById('emuGameContainer');
+      const rect = target ? target.getBoundingClientRect() : analogBase.getBoundingClientRect();
+      const cx = clientX !== undefined ? clientX : (rect.left + rect.width * 0.5);
+      const cy = clientY !== undefined ? clientY : (rect.top + rect.height * 0.5);
+      const init = {
+        clientX: cx,
+        clientY: cy,
+        button: 2,
+        buttons: held ? 2 : 0,
+        which: 3,
+        shiftKey: shiftLatched,
+        bubbles: true,
+        cancelable: true,
+        view: window
+      };
+      if (held) {
+        if (target) target.dispatchEvent(new MouseEvent('mousedown', init));
+        window.dispatchEvent(new MouseEvent('mousedown', init));
+      } else {
+        if (target) {
+          target.dispatchEvent(new MouseEvent('mouseup', init));
+          target.dispatchEvent(new MouseEvent('contextmenu', init));
+        }
+        window.dispatchEvent(new MouseEvent('mouseup', init));
+      }
+    }
+
     function releaseAllTouchControls() {
       clearDirKeys();
       resetKnob();
@@ -7280,7 +7346,7 @@
       twoFingerDown = false;
       twoFingerMoved = false;
       rightClickFired = false;
-      rightClickMode = false;
+      setRightMouseHold(false);
       layer.classList.remove('is-lilac-mode', 'is-active');
       if (shiftLatched) {
         setShiftLatched(false);
@@ -7438,8 +7504,7 @@
         if (isDouble) {
           if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
           lastLayerTapTime = 0;
-          rightClickMode = !rightClickMode;
-          layer.classList.toggle('is-lilac-mode', rightClickMode);
+          setRightMouseHold(!rightClickMode, x, y);
         } else {
           lastLayerTapTime = now; lastLayerTapX = x; lastLayerTapY = y;
           if (tapTimer) clearTimeout(tapTimer);
@@ -7453,13 +7518,24 @@
 
     // Fallback de mouse para testar wargusAnalogBase no desktop sem quebrar touch
     let mouseDragging = false;
+    let mouseDownPos = null;
+    let lastMouseClickTime = 0;
+    let lastMouseClickX = 0;
+    let lastMouseClickY = 0;
+    analogBase.addEventListener('contextmenu', (e) => {
+      if (enabled) e.preventDefault();
+    });
     analogBase.addEventListener('mousedown', (e) => {
       if (!enabled || e.button !== 0) return;
       mouseDragging = true;
+      mouseDownPos = { x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
       const rect = analogBase.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
       layer.classList.add('is-active');
+      if (mouseDownPos && Math.hypot(e.clientX - mouseDownPos.x, e.clientY - mouseDownPos.y) > TAP_MAX_DIST) {
+        mouseDownPos.moved = true;
+      }
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
       setKnobOffset(dx, dy);
@@ -7481,11 +7557,26 @@
       sendDirKey('ArrowUp', dy < -DEADZONE);
       sendDirKey('ArrowDown', dy > DEADZONE);
     });
-    window.addEventListener('mouseup', () => {
+    window.addEventListener('mouseup', (e) => {
       if (!mouseDragging) return;
+      const info = mouseDownPos;
       mouseDragging = false;
+      mouseDownPos = null;
       clearDirKeys();
       resetKnob();
+      if (info && !info.moved && (performance.now() - info.t) <= TAP_MAX_MS) {
+        const now = performance.now();
+        const isDouble = lastMouseClickTime > 0 && (now - lastMouseClickTime) <= 360 &&
+          Math.hypot(e.clientX - lastMouseClickX, e.clientY - lastMouseClickY) <= DOUBLE_TAP_MAX_DIST;
+        if (isDouble) {
+          lastMouseClickTime = 0;
+          setRightMouseHold(!rightClickMode, e.clientX, e.clientY);
+        } else {
+          lastMouseClickTime = now;
+          lastMouseClickX = e.clientX;
+          lastMouseClickY = e.clientY;
+        }
+      }
     });
 
     window.addEventListener('arcade:syncTouchMode', () => {
