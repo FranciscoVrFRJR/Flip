@@ -581,7 +581,7 @@
     <canvas id="windDebrisCanvas" aria-hidden="true"></canvas>
 
     <div id="arcadeFrameWrapper">
-      <iframe id="arcadeIframe" data-src="arcade.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad"></iframe>
+      <iframe id="arcadeIframe" data-src="arcade.html" title="Memorizei Games - Arcade Station" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
     </div>
   </div>
 
@@ -969,8 +969,54 @@
       window.__doorCloseTimers = [];
     }
 
+
+    function requestArcadeFullscreenOnEnter() {
+      const target =
+        document.getElementById('arcadeFrameWrapper') ||
+        document.getElementById('arcadeIframe') ||
+        document.documentElement;
+      if (!target) return;
+
+      const fsElement =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement;
+      if (fsElement) return;
+
+      const req =
+        target.requestFullscreen ||
+        target.webkitRequestFullscreen ||
+        target.mozRequestFullScreen ||
+        target.msRequestFullscreen;
+
+      if (typeof req === 'function') {
+        try {
+          const res = req.call(target);
+          if (res && typeof res.catch === 'function') {
+            res.catch(() => {
+              const root = document.documentElement;
+              const rootReq =
+                root &&
+                (root.requestFullscreen ||
+                  root.webkitRequestFullscreen ||
+                  root.mozRequestFullScreen ||
+                  root.msRequestFullscreen);
+              if (typeof rootReq === 'function') {
+                try {
+                  const r2 = rootReq.call(root);
+                  if (r2 && typeof r2.catch === 'function') r2.catch(() => {});
+                } catch (e2) {}
+              }
+            });
+          }
+        } catch (e) {}
+      }
+    }
+
     function enterArcadeHouse() {
       if (hasEntered || isDoorClosing) return;
+      requestArcadeFullscreenOnEnter();
       clearDoorCloseTimers();
       isDoorClosing = false;
       hasEntered = true;

@@ -2993,7 +2993,116 @@
     z-index: 2;
   }
 
-  </style>
+  
+    /* === Wargus / Arcade Touch Controls Layer (ported from index.html) === */
+    #wargusTouchLayer {
+    --wargus-matrix-btn-w: 76px;
+    --wargus-matrix-btn-h: 52px;
+    position: absolute;
+    left: 5px;
+    top: 34px;
+    bottom: 36px;
+    width: 157px;
+    background: radial-gradient(circle at 50% 72%, rgba(127, 29, 29, 0.25) 0%, rgba(15, 23, 42, 0.90) 82%);
+    border: 1px solid rgba(0, 255, 255, 0.45);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 8px 8px 14px;
+    gap: 8px;
+    touch-action: none;
+    opacity: 0.94;
+    z-index: 10070;
+    pointer-events: auto;
+}
+
+
+    #wargusTouchLayer.is-active { opacity: 1; border-color: rgba(252, 165, 165, 0.78); }
+    #wargusTouchLayer.is-disabled { display: none !important; }
+    #wargusPadsCluster {
+    position: relative;
+    width: 70px;
+    flex: 1 1 auto;
+    min-height: 400px;
+    max-height: 340px;
+    display: flex;
+    flex-direction: column;
+}
+    .wargus-pad-top-row { display: grid; grid-template-columns: 1fr; height: 100%; }
+    .wargus-pad-matrix { display: grid; gap: 5px; height: 100%; }
+    .wargus-pad-btn { border-radius: 7px; border: 1.5px solid rgba(255, 255, 255, 0.35); color: #ffffff; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 11px; cursor: pointer; touch-action: manipulation; display: flex; align-items: center; justify-content: center; padding: 0; opacity: 0.72; transition: opacity 0.12s ease, transform 0.08s ease; }
+    .wargus-pad-btn:active, .wargus-pad-btn.is-pressed { opacity: 0.98; transform: scale(0.95); }
+    .wargus-btn-green { background: rgba(74, 222, 128, 0.52); border-color: rgba(187, 247, 208, 0.78); color: #052e16; }
+    .wargus-btn-orange { background: rgba(249, 115, 22, 0.58); border-color: rgba(254, 215, 170, 0.78); color: #fff7ed; }
+    #wargusAnalogBase { position: relative; width: 152px; height: 152px; border-radius: 50%; background: radial-gradient(circle at center, rgba(185, 28, 28, 0.22) 0%, rgba(127, 29, 29, 0.36) 66%, rgba(69, 10, 10, 0.48) 100%); border: 2px solid rgba(248, 113, 113, 0.42); flex-shrink: 0; }
+    #wargusAnalogKnob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin-left: -28px; margin-top: -28px; border-radius: 50%; background: radial-gradient(circle at 35% 32%, rgba(248, 113, 113, 0.65) 0%, rgba(185, 28, 28, 0.58) 62%, rgba(127, 29, 29, 0.7) 100%); border: 2px solid rgba(254, 202, 202, 0.6); pointer-events: none; transform: translate3d(0px, 0px, 0px); transition: transform 0.08s ease-out; }
+    #wargusTouchLayer.is-active #wargusAnalogKnob { transition: none; }
+    #wargusTouchLayer.is-lilac-mode #wargusAnalogBase { background: radial-gradient(circle at center, rgba(192, 132, 252, 0.30) 0%, rgba(126, 34, 206, 0.48) 66%, rgba(59, 7, 100, 0.62) 100%); border-color: rgba(233, 213, 255, 0.85); }
+    #wargusTouchLayer.is-lilac-mode #wargusAnalogKnob { background: radial-gradient(circle at 35% 32%, rgba(233, 213, 255, 0.9) 0%, rgba(168, 85, 247, 0.8) 62%, rgba(107, 33, 168, 0.9) 100%); border-color: #f3e8ff; }
+
+    #wargusRightTouchLayer {
+    position: absolute;
+    right: 12px;
+    top: 35px;
+    bottom: 38px;
+    width: 112px;
+    background: radial-gradient(circle at 50% 35%, rgba(127, 29, 29, 0.25) 0%, rgba(15, 23, 42, 0.90) 82%);
+    border: 2px solid rgba(0, 255, 255, 0.45);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    touch-action: none;
+    opacity: 0.94;
+    z-index: 10070;
+    pointer-events: auto;
+}
+
+    #wargusRightTouchLayer.is-disabled { display: none !important; }
+    .wargus-right-matrix {
+    display: grid;
+    grid-template-columns: repeat(1, var(--wargus-matrix-btn-w, 76px));
+    grid-template-rows: repeat(5, var(--wargus-matrix-btn-h, 85px));
+    align-content: start;
+    justify-content: center;
+}
+    .wargus-btn-pink, .wargus-attack-btn, .wargus-altc-btn, .wargus-shift-btn {
+    width: var(--wargus-matrix-btn-w, 76px);
+    height: var(--wargus-matrix-btn-h, 76px);
+    border-radius: 7px;
+    cursor: pointer;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: opacity 0.14s ease, transform 0.08s ease, box-shadow 0.14s ease;
+}
+
+    .wargus-btn-pink { border: 1.5px solid rgba(251, 207, 232, 0.78); background: rgba(236, 72, 153, 0.56); color: #fdf2f8; font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 900; }
+    .wargus-attack-btn { border: 2px solid rgba(254, 240, 138, 0.85); background: rgba(250, 204, 21, 0.58); color: #1e293b; font-size: 20px; }
+    .wargus-altc-btn { border: 2px solid rgba(233, 213, 255, 0.9); background: rgba(168, 85, 247, 0.68); color: #faf5ff; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 12px; }
+    .wargus-shift-btn { border: 2px solid rgba(254, 215, 170, 0.92); background: #f97316; color: #fff7ed; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 11px; opacity: 0.65; }
+    .wargus-shift-btn.is-latched { opacity: 1 !important; background: #ea580c; border-color: #fef08a; box-shadow: 0 0 14px rgba(251, 146, 60, 0.85); }
+    .wargus-btn-pink:active, .wargus-btn-pink.is-pressed, .wargus-attack-btn:active, .wargus-attack-btn.is-pressed, .wargus-altc-btn:active, .wargus-altc-btn.is-pressed { transform: scale(0.95); }
+
+    .wargus-bottom-bar {
+    position: absolute;
+    bottom: 3px;
+    left: 12px;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    row-gap: 8px;
+    column-gap: 8px;
+}
+    #wargusTouchToggle { padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.85); background: rgba(15, 23, 42, 0.82); color: #fde047; font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+    #wargusFullscreenBtn { width: 34px; height: 30px; border-radius: 8px; border: 1.5px solid rgba(186, 230, 253, 0.88); background: rgba(14, 165, 233, 0.65); color: #f0f9ff; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center; }
+</style>
 </head>
 <body>
   
@@ -3337,6 +3446,37 @@
     </div>
 
     <div class="emulator-viewport">
+      <div id="wargusTouchLayer" class="is-disabled" aria-label="Analógico Touch Wargus">
+        <div id="wargusPadsCluster">
+          <div class="wargus-pad-top-row">
+            <div class="wargus-pad-matrix">
+              <button type="button" class="wargus-pad-btn wargus-btn-green" data-shift-fkey="F2" aria-label="Shift+F2">S+2</button>
+              <button type="button" class="wargus-pad-btn wargus-btn-green" data-shift-fkey="F3" aria-label="Shift+F3">S+3</button>
+              <button type="button" class="wargus-pad-btn wargus-btn-green" data-shift-fkey="F4" aria-label="Shift+F4">S+4</button>
+              <button type="button" class="wargus-pad-btn wargus-btn-orange" data-fkey="F2" aria-label="Tecla F2">F2</button>
+              <button type="button" class="wargus-pad-btn wargus-btn-orange" data-fkey="F3" aria-label="Tecla F3">F3</button>
+              <button type="button" class="wargus-pad-btn wargus-btn-orange" data-fkey="F4" aria-label="Tecla F4">F4</button>
+            </div>
+          </div>
+        </div>
+        <div id="wargusAnalogBase"><div id="wargusAnalogKnob" aria-hidden="true"></div></div>
+      </div>
+
+      <div id="wargusRightTouchLayer" class="is-disabled" aria-label="Atalhos Touch Wargus Direito">
+        <div class="wargus-right-matrix">
+          <button type="button" class="wargus-btn-pink" data-zoom-key="plus" aria-label="Zoom Mais">+</button>
+          <button type="button" class="wargus-btn-pink" data-zoom-key="minus" aria-label="Zoom Menos">-</button>
+          <button type="button" id="wargusShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
+          <button type="button" id="wargusAltCBtn" class="wargus-altc-btn" aria-label="Atalho Alt+C">Alt+C</button>
+          <button type="button" id="wargusAttackBtn" class="wargus-attack-btn" aria-label="Atacar (Tecla A)">⚔️</button>
+        </div>
+      </div>
+
+      <div class="wargus-bottom-bar">
+        <button type="button" id="wargusTouchToggle">Toque: OFF (Teclado)</button>
+        <button type="button" id="wargusFullscreenBtn" aria-pressed="false" aria-label="Tela cheia" title="Tela cheia">⛶</button>
+      </div>
+
       <div id="emuActiveBox" class="hidden w-full max-w-5xl h-[585px] bg-black border-4 border-cyan-400 rounded-2xl shadow-[0_0_60px_rgba(0,196,255,0.4)] overflow-visible relative">
         <div id="emuGameContainer" class="w-full h-full"></div>
 
@@ -5302,6 +5442,32 @@
           <link rel="stylesheet" href="${jsDosCss}" />
           <script src="${jsDosScript}"><\/script>
           <script>
+            
+            window.addEventListener('message', function(ev) {
+              var d = ev && ev.data;
+              if (!d || typeof d !== 'object') return;
+              if (d.type === 'ArcadeTouchKey' && d.init) {
+                var target = document.querySelector('#jsdosScreen canvas') || document.getElementById('jsdosScreen') || document;
+                try {
+                  target.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
+                  window.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
+                } catch (err) {}
+              } else if (d.type === 'ArcadeTouchRightClick') {
+                var c = document.querySelector('#jsdosScreen canvas') || document.getElementById('jsdosScreen');
+                if (c) {
+                  var r = c.getBoundingClientRect();
+                  var cx = r.left + r.width * 0.5;
+                  var cy = r.top + r.height * 0.5;
+                  var init = { clientX: cx, clientY: cy, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, view: window };
+                  c.dispatchEvent(new MouseEvent('mousedown', init));
+                  setTimeout(function() {
+                    c.dispatchEvent(new MouseEvent('mouseup', { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window }));
+                    c.dispatchEvent(new MouseEvent('contextmenu', { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window }));
+                  }, 35);
+                }
+              }
+            });
+
             window.addEventListener('keydown', function(ev) {
               if (ev.key === 'Backspace' || ev.key === 'Escape') {
                 ev.preventDefault();
@@ -5471,6 +5637,32 @@
         <head>
           <meta charset="UTF-8" />
           <script>
+            
+            window.addEventListener('message', function(ev) {
+              var d = ev && ev.data;
+              if (!d || typeof d !== 'object') return;
+              if (d.type === 'ArcadeTouchKey' && d.init) {
+                var target = document.querySelector('#game canvas') || document.getElementById('game') || document;
+                try {
+                  target.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
+                  window.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
+                } catch (err) {}
+              } else if (d.type === 'ArcadeTouchRightClick') {
+                var c = document.querySelector('#game canvas') || document.getElementById('game');
+                if (c) {
+                  var r = c.getBoundingClientRect();
+                  var cx = r.left + r.width * 0.5;
+                  var cy = r.top + r.height * 0.5;
+                  var init = { clientX: cx, clientY: cy, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, view: window };
+                  c.dispatchEvent(new MouseEvent('mousedown', init));
+                  setTimeout(function() {
+                    c.dispatchEvent(new MouseEvent('mouseup', { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window }));
+                    c.dispatchEvent(new MouseEvent('contextmenu', { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window }));
+                  }, 35);
+                }
+              }
+            });
+
             window.addEventListener('keydown', function(ev) {
               if (ev.key === 'Backspace' || ev.key === 'Escape') {
                 ev.preventDefault();
@@ -6856,6 +7048,353 @@
       applyFocusHighlight(0, 0, false);
       requestAnimationFrame(startGamepadLoop);
     }
+  })();
+  </script>
+
+
+  <script>
+  (function () {
+    const layer = document.getElementById('wargusTouchLayer');
+    const rightLayer = document.getElementById('wargusRightTouchLayer');
+    const analogBase = document.getElementById('wargusAnalogBase');
+    const knob = document.getElementById('wargusAnalogKnob');
+    const toggleBtn = document.getElementById('wargusTouchToggle');
+    const fsBtn = document.getElementById('wargusFullscreenBtn');
+    const shiftBtn = document.getElementById('wargusShiftBtn');
+    const altCBtn = document.getElementById('wargusAltCBtn');
+    const attackBtn = document.getElementById('wargusAttackBtn');
+    const viewport = document.querySelector('.emulator-viewport');
+    if (!layer || !rightLayer || !analogBase || !knob || !toggleBtn || !viewport) return;
+
+    const isTouchDefault =
+      window.matchMedia('(pointer: coarse)').matches ||
+      /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+    let enabled = Boolean(isTouchDefault);
+    let shiftLatched = false;
+    let rightClickMode = false;
+    let activeKeys = new Set();
+    let primaryTouch = null;
+    let twoFingerDown = false;
+    let twoFingerStartTime = 0;
+    let twoFingerMoved = false;
+    let rightClickFired = false;
+    let lastLayerTapTime = 0;
+    let lastLayerTapX = 0;
+    let lastLayerTapY = 0;
+    let tapTimer = null;
+
+    const MAX_KNOB_OFFSET = 46;
+    const DEADZONE = 14;
+    const TAP_MAX_DIST = 12;
+    const TAP_MAX_MS = 240;
+    const DOUBLE_TAP_MAX_DIST = 42;
+
+    const KEY_MAP = {
+      ArrowUp:    { key: 'ArrowUp',    code: 'ArrowUp',    keyCode: 38 },
+      ArrowDown:  { key: 'ArrowDown',  code: 'ArrowDown',  keyCode: 40 },
+      ArrowLeft:  { key: 'ArrowLeft',  code: 'ArrowLeft',  keyCode: 37 },
+      ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 }
+    };
+
+    const CONTROL_KEYS = {
+      ShiftLeft: { key: 'Shift',   code: 'ShiftLeft',   keyCode: 16, location: 1 },
+      AltLeft:   { key: 'Alt',     code: 'AltLeft',     keyCode: 18, location: 1 },
+      F2:        { key: 'F2',      code: 'F2',          keyCode: 113 },
+      F3:        { key: 'F3',      code: 'F3',          keyCode: 114 },
+      F4:        { key: 'F4',      code: 'F4',          keyCode: 115 },
+      KeyA:      { key: 'a',       code: 'KeyA',        keyCode: 65 },
+      KeyC:      { key: 'c',       code: 'KeyC',        keyCode: 67 },
+      Equal:     { key: '+',       code: 'Equal',       keyCode: 187 },
+      Minus:     { key: '-',       code: 'Minus',       keyCode: 189 }
+    };
+
+    function dispatchKeyEventToTargets(type, init) {
+      const iframe = document.getElementById('ejs-isolated-frame');
+      if (iframe && iframe.contentWindow) {
+        try { iframe.contentWindow.postMessage({ type: 'ArcadeTouchKey', phase: type, init }, '*'); } catch (_) {}
+      }
+      const canvas = document.querySelector('#emuGameContainer canvas');
+      [canvas, document, window].forEach((t) => {
+        try {
+          if (t && typeof t.dispatchEvent === 'function') {
+            t.dispatchEvent(new KeyboardEvent(type, init));
+          }
+        } catch (_) {}
+      });
+    }
+
+    function dispatchRawKey(spec, isDown, extra) {
+      if (!spec) return;
+      const ex = extra || {};
+      const shiftState = ex.shiftKey !== undefined ? Boolean(ex.shiftKey) : shiftLatched;
+      const init = {
+        key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode,
+        location: spec.location || 0, shiftKey: shiftState, altKey: Boolean(ex.altKey),
+        bubbles: true, cancelable: true
+      };
+      dispatchKeyEventToTargets(isDown ? 'keydown' : 'keyup', init);
+    }
+
+    function setShiftLatched(nextState) {
+      shiftLatched = Boolean(nextState);
+      dispatchRawKey(CONTROL_KEYS.ShiftLeft, shiftLatched, { shiftKey: shiftLatched });
+      if (shiftBtn) {
+        shiftBtn.classList.toggle('is-latched', shiftLatched);
+        shiftBtn.setAttribute('aria-pressed', String(shiftLatched));
+        shiftBtn.textContent = shiftLatched ? 'Shift: ON' : 'Shift: OFF';
+      }
+    }
+
+    function triggerShiftFKey(fkeyName) {
+      const fSpec = CONTROL_KEYS[fkeyName];
+      if (!fSpec) return;
+      dispatchRawKey(CONTROL_KEYS.ShiftLeft, true, { shiftKey: true });
+      setTimeout(() => dispatchRawKey(fSpec, true, { shiftKey: true }), 20);
+      setTimeout(() => {
+        dispatchRawKey(fSpec, false, { shiftKey: shiftLatched });
+        if (!shiftLatched) dispatchRawKey(CONTROL_KEYS.ShiftLeft, false, { shiftKey: false });
+      }, 110);
+    }
+
+    function triggerAltC() {
+      dispatchRawKey(CONTROL_KEYS.AltLeft, true, { altKey: true });
+      setTimeout(() => dispatchRawKey(CONTROL_KEYS.KeyC, true, { altKey: true }), 20);
+      setTimeout(() => {
+        dispatchRawKey(CONTROL_KEYS.KeyC, false, { altKey: false });
+        dispatchRawKey(CONTROL_KEYS.AltLeft, false, { altKey: false });
+      }, 110);
+    }
+
+    function triggerSingleKey(codeName) {
+      const spec = CONTROL_KEYS[codeName];
+      if (!spec) return;
+      dispatchRawKey(spec, true);
+      setTimeout(() => dispatchRawKey(spec, false), 75);
+    }
+
+    function sendDirKey(name, isDown) {
+      const spec = KEY_MAP[name];
+      if (!spec || (isDown && activeKeys.has(name)) || (!isDown && !activeKeys.has(name))) return;
+      if (isDown) activeKeys.add(name); else activeKeys.delete(name);
+      dispatchKeyEventToTargets(isDown ? 'keydown' : 'keyup', {
+        key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode,
+        shiftKey: shiftLatched, bubbles: true, cancelable: true
+      });
+    }
+
+    function clearDirKeys() {
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].forEach((k) => sendDirKey(k, false));
+    }
+
+    function setKnobOffset(dx, dy) {
+      const dist = Math.hypot(dx, dy);
+      if (dist > MAX_KNOB_OFFSET && dist > 0) {
+        dx *= MAX_KNOB_OFFSET / dist;
+        dy *= MAX_KNOB_OFFSET / dist;
+      }
+      knob.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0px)';
+    }
+
+    function resetKnob() {
+      layer.classList.remove('is-active');
+      knob.style.transform = 'translate3d(0, 0, 0)';
+    }
+
+    function sendRightClick(clientX, clientY) {
+      const iframe = document.getElementById('ejs-isolated-frame');
+      if (iframe && iframe.contentWindow) {
+        try { iframe.contentWindow.postMessage({ type: 'ArcadeTouchRightClick', clientX, clientY }, '*'); } catch (_) {}
+      }
+      const canvas = document.querySelector('#emuGameContainer canvas');
+      const target = canvas || document.getElementById('emuGameContainer');
+      if (!target) return;
+      const init = {
+        clientX, clientY, button: 2, buttons: 2, which: 3,
+        shiftKey: shiftLatched, bubbles: true, cancelable: true, view: window
+      };
+      target.dispatchEvent(new MouseEvent('mousedown', init));
+      setTimeout(() => {
+        target.dispatchEvent(new MouseEvent('mouseup', { ...init, buttons: 0 }));
+        target.dispatchEvent(new MouseEvent('contextmenu', { ...init, buttons: 0 }));
+      }, 35);
+    }
+
+    function setTouchEnabled(nextState) {
+      enabled = Boolean(nextState);
+      layer.classList.toggle('is-disabled', !enabled);
+      rightLayer.classList.toggle('is-disabled', !enabled);
+      toggleBtn.textContent = enabled ? 'Toque: ON (Mobile)' : 'Toque: OFF (Teclado)';
+      if (!enabled) {
+        clearDirKeys(); resetKnob(); rightClickMode = false;
+        layer.classList.remove('is-lilac-mode');
+        setShiftLatched(false);
+      }
+    }
+
+    toggleBtn.addEventListener('click', (e) => { e.stopPropagation(); setTouchEnabled(!enabled); });
+
+    if (fsBtn) {
+      fsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const modal = viewport.closest('.emulator-fullscreen-modal') || document.documentElement;
+        if (!document.fullscreenElement && modal.requestFullscreen) {
+          modal.requestFullscreen().catch(() => {});
+          fsBtn.setAttribute('aria-pressed', 'true'); fsBtn.textContent = '🗗';
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+          fsBtn.setAttribute('aria-pressed', 'false'); fsBtn.textContent = '⛶';
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-shift-fkey]').forEach((btn) => {
+      const fkey = btn.getAttribute('data-shift-fkey');
+      const press = (e) => { e.preventDefault(); e.stopPropagation(); btn.classList.add('is-pressed'); triggerShiftFKey(fkey); setTimeout(() => btn.classList.remove('is-pressed'), 120); };
+      btn.addEventListener('touchstart', press, { passive: false }); btn.addEventListener('click', press);
+    });
+
+    document.querySelectorAll('[data-fkey]').forEach((btn) => {
+      const fkey = btn.getAttribute('data-fkey');
+      const press = (e) => { e.preventDefault(); e.stopPropagation(); btn.classList.add('is-pressed'); triggerSingleKey(fkey); setTimeout(() => btn.classList.remove('is-pressed'), 120); };
+      btn.addEventListener('touchstart', press, { passive: false }); btn.addEventListener('click', press);
+    });
+
+    document.querySelectorAll('[data-zoom-key]').forEach((btn) => {
+      const codeName = btn.getAttribute('data-zoom-key') === 'plus' ? 'Equal' : 'Minus';
+      const press = (e) => { e.preventDefault(); e.stopPropagation(); btn.classList.add('is-pressed'); triggerSingleKey(codeName); setTimeout(() => btn.classList.remove('is-pressed'), 120); };
+      btn.addEventListener('touchstart', press, { passive: false }); btn.addEventListener('click', press);
+    });
+
+    if (shiftBtn) {
+      const toggleShift = (e) => { e.preventDefault(); e.stopPropagation(); setShiftLatched(!shiftLatched); };
+      shiftBtn.addEventListener('touchstart', toggleShift, { passive: false }); shiftBtn.addEventListener('click', toggleShift);
+    }
+
+    if (altCBtn) {
+      const pressAltC = (e) => { e.preventDefault(); e.stopPropagation(); altCBtn.classList.add('is-pressed'); triggerAltC(); setTimeout(() => altCBtn.classList.remove('is-pressed'), 120); };
+      altCBtn.addEventListener('touchstart', pressAltC, { passive: false }); altCBtn.addEventListener('click', pressAltC);
+    }
+
+    if (attackBtn) {
+      const pressAttack = (e) => { e.preventDefault(); e.stopPropagation(); attackBtn.classList.add('is-pressed'); triggerSingleKey('KeyA'); setTimeout(() => attackBtn.classList.remove('is-pressed'), 120); };
+      attackBtn.addEventListener('touchstart', pressAttack, { passive: false }); attackBtn.addEventListener('click', pressAttack);
+    }
+
+    layer.addEventListener('touchstart', (e) => {
+      if (!enabled) return;
+      const cluster = document.getElementById('wargusPadsCluster');
+      if (cluster && cluster.contains(e.target)) return;
+      e.preventDefault();
+      if (e.touches.length >= 2) {
+        clearDirKeys(); resetKnob(); primaryTouch = null;
+        twoFingerDown = true; twoFingerStartTime = performance.now(); twoFingerMoved = false; rightClickFired = false;
+        return;
+      }
+      const rect = analogBase.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const t = e.changedTouches[0];
+      layer.classList.add('is-active');
+      primaryTouch = { id: t.identifier, startX: t.clientX, startY: t.clientY, centerX, centerY, startTime: performance.now(), moved: false };
+      setKnobOffset(t.clientX - centerX, t.clientY - centerY);
+    }, { passive: false });
+
+    layer.addEventListener('touchmove', (e) => {
+      if (!enabled) return;
+      e.preventDefault();
+      if (twoFingerDown && e.touches.length >= 2) { twoFingerMoved = true; return; }
+      if (!primaryTouch) return;
+      const t = Array.from(e.touches).find((x) => x.identifier === primaryTouch.id);
+      if (!t) return;
+      if (Math.hypot(t.clientX - primaryTouch.startX, t.clientY - primaryTouch.startY) > TAP_MAX_DIST) primaryTouch.moved = true;
+      const dx = t.clientX - primaryTouch.centerX;
+      const dy = t.clientY - primaryTouch.centerY;
+      setKnobOffset(dx, dy);
+      sendDirKey('ArrowLeft', dx < -DEADZONE);
+      sendDirKey('ArrowRight', dx > DEADZONE);
+      sendDirKey('ArrowUp', dy < -DEADZONE);
+      sendDirKey('ArrowDown', dy > DEADZONE);
+    }, { passive: false });
+
+    function onLayerEnd(e) {
+      if (!enabled) return;
+      const cluster = document.getElementById('wargusPadsCluster');
+      if (cluster && cluster.contains(e.target)) return;
+      e.preventDefault();
+      if (twoFingerDown) {
+        if (e.touches.length === 0) {
+          if (!rightClickFired && (!twoFingerMoved || (performance.now() - twoFingerStartTime) < 350)) {
+            const t = e.changedTouches[0];
+            if (t) sendRightClick(t.clientX, t.clientY);
+            rightClickFired = true;
+          }
+          twoFingerDown = false; resetKnob();
+        }
+        return;
+      }
+      if (!primaryTouch) return;
+      const ended = Array.from(e.changedTouches).find((x) => x.identifier === primaryTouch.id);
+      if (!ended) return;
+      const wasTap = !primaryTouch.moved && (performance.now() - primaryTouch.startTime) <= TAP_MAX_MS;
+      const x = ended.clientX, y = ended.clientY;
+      clearDirKeys(); resetKnob(); primaryTouch = null;
+      if (wasTap) {
+        const now = performance.now();
+        const isDouble = lastLayerTapTime > 0 && (now - lastLayerTapTime) <= 360 && Math.hypot(x - lastLayerTapX, y - lastLayerTapY) <= DOUBLE_TAP_MAX_DIST;
+        if (isDouble) {
+          if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
+          lastLayerTapTime = 0;
+          rightClickMode = !rightClickMode;
+          layer.classList.toggle('is-lilac-mode', rightClickMode);
+        } else {
+          lastLayerTapTime = now; lastLayerTapX = x; lastLayerTapY = y;
+          if (tapTimer) clearTimeout(tapTimer);
+          tapTimer = setTimeout(() => { tapTimer = null; lastLayerTapTime = 0; }, 370);
+        }
+      }
+    }
+
+    layer.addEventListener('touchend', onLayerEnd, { passive: false });
+    layer.addEventListener('touchcancel', onLayerEnd, { passive: false });
+
+    // Fallback de mouse para testar wargusAnalogBase no desktop sem quebrar touch
+    let mouseDragging = false;
+    analogBase.addEventListener('mousedown', (e) => {
+      if (!enabled || e.button !== 0) return;
+      mouseDragging = true;
+      const rect = analogBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      layer.classList.add('is-active');
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      setKnobOffset(dx, dy);
+      sendDirKey('ArrowLeft', dx < -DEADZONE);
+      sendDirKey('ArrowRight', dx > DEADZONE);
+      sendDirKey('ArrowUp', dy < -DEADZONE);
+      sendDirKey('ArrowDown', dy > DEADZONE);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!mouseDragging || !enabled) return;
+      const rect = analogBase.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      setKnobOffset(dx, dy);
+      sendDirKey('ArrowLeft', dx < -DEADZONE);
+      sendDirKey('ArrowRight', dx > DEADZONE);
+      sendDirKey('ArrowUp', dy < -DEADZONE);
+      sendDirKey('ArrowDown', dy > DEADZONE);
+    });
+    window.addEventListener('mouseup', () => {
+      if (!mouseDragging) return;
+      mouseDragging = false;
+      clearDirKeys();
+      resetKnob();
+    });
+
+    setTouchEnabled(enabled);
   })();
   </script>
 
