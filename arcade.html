@@ -5465,7 +5465,7 @@
                   window.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
                 } catch (err) {}
               } else if (d.type === 'ArcadeTouchRightClick') {
-                var c = document.querySelector('#jsdosScreen canvas') || document.getElementById('jsdosScreen');
+                var c = document.querySelector('#jsdosScreen canvas') || document.getElementById('jsdosScreen') || document.body;
                 if (c) {
                   var r = c.getBoundingClientRect();
                   var cx = r.left + r.width * 0.5;
@@ -5663,7 +5663,7 @@
                   window.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
                 } catch (err) {}
               } else if (d.type === 'ArcadeTouchRightClick') {
-                var c = document.querySelector('#game canvas') || document.getElementById('game');
+                var c = document.querySelector('#game canvas') || document.getElementById('game') || document.body;
                 if (c) {
                   var r = c.getBoundingClientRect();
                   var cx = r.left + r.width * 0.5;
@@ -7226,22 +7226,30 @@
       knob.style.transform = 'translate3d(0, 0, 0)';
     }
 
+    function setRightClickMode(nextState) {
+      rightClickMode = Boolean(nextState);
+      layer.classList.toggle('is-lilac-mode', rightClickMode);
+      layer.setAttribute('data-right-click-mode', String(rightClickMode));
+    }
+
     function sendRightClick(clientX, clientY) {
       const iframe = document.getElementById('ejs-isolated-frame');
       if (iframe && iframe.contentWindow) {
-        try { iframe.contentWindow.postMessage({ type: 'ArcadeTouchRightClick', clientX, clientY }, '*'); } catch (_) {}
+        try { iframe.contentWindow.postMessage({ type: 'ArcadeTouchRightClick', clientX, clientY, shiftKey: shiftLatched }, '*'); } catch (_) {}
       }
       const canvas = document.querySelector('#emuGameContainer canvas');
-      const target = canvas || document.getElementById('emuGameContainer');
-      if (!target) return;
+      const target = canvas || document.getElementById('emuGameContainer') || document;
+      const r = target.getBoundingClientRect ? target.getBoundingClientRect() : null;
+      const cx = (typeof clientX === 'number' && !isNaN(clientX)) ? clientX : (r ? r.left + r.width * 0.5 : 0);
+      const cy = (typeof clientY === 'number' && !isNaN(clientY)) ? clientY : (r ? r.top + r.height * 0.5 : 0);
       const init = {
-        clientX, clientY, button: 2, buttons: 2, which: 3,
+        clientX: cx, clientY: cy, button: 2, buttons: 2, which: 3,
         shiftKey: shiftLatched, bubbles: true, cancelable: true, view: window
       };
-      target.dispatchEvent(new MouseEvent('mousedown', init));
+      try { target.dispatchEvent(new MouseEvent('mousedown', init)); } catch (_) {}
       setTimeout(() => {
-        target.dispatchEvent(new MouseEvent('mouseup', { ...init, buttons: 0 }));
-        target.dispatchEvent(new MouseEvent('contextmenu', { ...init, buttons: 0 }));
+        try { target.dispatchEvent(new MouseEvent('mouseup', { ...init, buttons: 0 })); } catch (_) {}
+        try { target.dispatchEvent(new MouseEvent('contextmenu', { ...init, buttons: 0 })); } catch (_) {}
       }, 35);
     }
 
@@ -7280,8 +7288,8 @@
       twoFingerDown = false;
       twoFingerMoved = false;
       rightClickFired = false;
-      rightClickMode = false;
-      layer.classList.remove('is-lilac-mode', 'is-active');
+      setRightClickMode(false);
+      layer.classList.remove('is-active');
       if (shiftLatched) {
         setShiftLatched(false);
       } else {
@@ -7438,9 +7446,11 @@
         if (isDouble) {
           if (tapTimer) { clearTimeout(tapTimer); tapTimer = null; }
           lastLayerTapTime = 0;
-          rightClickMode = !rightClickMode;
-          layer.classList.toggle('is-lilac-mode', rightClickMode);
+          setRightClickMode(!rightClickMode);
         } else {
+          if (rightClickMode) {
+            sendRightClick(x, y);
+          }
           lastLayerTapTime = now; lastLayerTapX = x; lastLayerTapY = y;
           if (tapTimer) clearTimeout(tapTimer);
           tapTimer = setTimeout(() => { tapTimer = null; lastLayerTapTime = 0; }, 370);
@@ -7454,7 +7464,14 @@
     // Fallback de mouse para testar wargusAnalogBase no desktop sem quebrar touch
     let mouseDragging = false;
     analogBase.addEventListener('mousedown', (e) => {
-      if (!enabled || e.button !== 0) return;
+      if (!enabled) return;
+      if (e.button === 2) {
+        e.preventDefault();
+        e.stopPropagation();
+        sendRightClick(e.clientX, e.clientY);
+        return;
+      }
+      if (e.button !== 0) return;
       mouseDragging = true;
       const rect = analogBase.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
@@ -7492,6 +7509,24 @@
       syncTouchToggleVisibility();
       notifyIframeTouchMode(enabled);
     });
+    layer.addEventListener('dblclick', (e) => {
+      if (!enabled) return;
+      const cluster = document.getElementById('wargusPadsCluster');
+      if (cluster && cluster.contains(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setRightClickMode(!rightClickMode);
+    });
+
+    function onContextMenuRightClick(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      sendRightClick(e.clientX, e.clientY);
+    }
+    analogBase.addEventListener('contextmenu', onContextMenuRightClick);
+    layer.addEventListener('contextmenu', onContextMenuRightClick);
+
+    setRightClickMode(false);
     setTouchEnabled(enabled);
   })();
   </script>
