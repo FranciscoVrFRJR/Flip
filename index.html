@@ -970,19 +970,32 @@
     }
 
 
+    function isMobileDeviceForFullscreen() {
+      const coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      const smallViewport = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 900;
+      const touchPoints = (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window);
+      const mobileUa = /Android|iPhone|iPad|iPod|Mobile|Opera Mini|IEMobile/i.test(navigator.userAgent || '');
+      return Boolean(mobileUa || (touchPoints && (coarsePointer || smallViewport)));
+    }
+
+    function isAlreadyFullscreen() {
+      return Boolean(
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement
+      );
+    }
+
     function requestArcadeFullscreenOnEnter() {
+      // No celular/mobile, o fullscreen é totalmente desabilitado para evitar bugs de tela travada
+      if (isMobileDeviceForFullscreen()) return;
+
       const target =
         document.getElementById('arcadeFrameWrapper') ||
         document.getElementById('arcadeIframe') ||
         document.documentElement;
-      if (!target) return;
-
-      const fsElement =
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement ||
-        document.msFullscreenElement;
-      if (fsElement) return;
+      if (!target || isAlreadyFullscreen()) return;
 
       const req =
         target.requestFullscreen ||
@@ -1016,7 +1029,7 @@
 
     function enterArcadeHouse() {
       if (hasEntered || isDoorClosing) return;
-      requestArcadeFullscreenOnEnter();
+      clearDoorCloseTimers();
       clearDoorCloseTimers();
       isDoorClosing = false;
       hasEntered = true;
@@ -1063,16 +1076,25 @@
       if (window.__enterArcadeTimers) {
         window.__enterArcadeTimers.forEach(id => clearTimeout(id));
       }
+      const isMobile = isMobileDeviceForFullscreen();
       window.__enterArcadeTimers = [
         setTimeout(() => {
           if (!hasEntered) return;
           enableArcadeIframe(true, true);
           facade.classList.add('entering-arcade');
         }, 1300),
+        // No PC, dispara o fullscreen logo após o zoom in começar a cobrir/concluir a transição
+        setTimeout(() => {
+          if (!hasEntered || isMobile) return;
+          requestArcadeFullscreenOnEnter();
+        }, 2650),
         setTimeout(() => {
           if (!hasEntered) return;
           facade.style.display = 'none';
           if (door) door.classList.remove('door-busy');
+          if (!isMobile && !isAlreadyFullscreen()) {
+            requestArcadeFullscreenOnEnter();
+          }
         }, 2950)
       ];
     }

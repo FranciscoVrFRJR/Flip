@@ -3051,6 +3051,26 @@
     #wargusTouchLayer.is-active #wargusAnalogKnob { transition: none; }
     #wargusTouchLayer.is-lilac-mode #wargusAnalogBase { background: radial-gradient(circle at center, rgba(216, 180, 254, 0.42) 0%, rgba(147, 51, 234, 0.64) 66%, rgba(76, 29, 149, 0.78) 100%); border-color: #f3e8ff; box-shadow: 0 0 18px rgba(192, 132, 252, 0.92), inset 0 0 14px rgba(233, 213, 255, 0.55); }
     #wargusTouchLayer.is-lilac-mode #wargusAnalogKnob { background: radial-gradient(circle at 35% 32%, #faf5ff 0%, #c084fc 58%, #6b21a8 100%); border-color: #ffffff; box-shadow: 0 0 14px rgba(216, 180, 254, 0.95); }
+    #wargusRightClickOverlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 10055;
+      background: rgba(168, 85, 247, 0.10);
+      border: 2px solid rgba(216, 180, 254, 0.85);
+      border-radius: 12px;
+      touch-action: none;
+      cursor: crosshair;
+      pointer-events: none;
+      box-shadow: inset 0 0 28px rgba(192, 132, 252, 0.32);
+    }
+    body.wargus-lilac-rightclick-active #wargusRightClickOverlay {
+      display: block;
+      pointer-events: auto;
+    }
+    body.wargus-lilac-rightclick-active.wargus-lilac-capturing #wargusRightClickOverlay {
+      pointer-events: auto;
+    }
 
     #wargusRightTouchLayer {
     position: absolute;
@@ -3114,6 +3134,16 @@
     #wargusTouchToggle.is-touch-on { background: rgba(14, 165, 233, 0.28); border-color: #38bdf8; color: #e0f2fe; box-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
     #wargusTouchToggle.is-touch-off { background: rgba(15, 23, 42, 0.9); border-color: rgba(251, 191, 36, 0.88); color: #fde047; }
     #wargusFullscreenBtn { width: 34px; height: 30px; border-radius: 8px; border: 1.5px solid rgba(186, 230, 253, 0.88); background: rgba(14, 165, 233, 0.65); color: #f0f9ff; font-size: 15px; font-weight: 800; cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center; }
+
+
+    #wargusTouchLayer.is-lilac-mode #wargusAnalogBase {
+      background: radial-gradient(circle at center, rgba(192, 132, 252, 0.28) 0%, rgba(126, 34, 206, 0.45) 66%, rgba(59, 7, 100, 0.58) 100%);
+      border-color: rgba(233, 213, 255, 0.82);
+    }
+    #wargusTouchLayer.is-lilac-mode #wargusAnalogKnob {
+      background: radial-gradient(circle at 35% 32%, rgba(233, 213, 255, 0.88) 0%, rgba(168, 85, 247, 0.78) 62%, rgba(107, 33, 168, 0.88) 100%);
+      border-color: rgba(243, 232, 255, 0.96);
+    }
 </style>
 </head>
 <body>
@@ -5464,35 +5494,81 @@
                   target.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
                   window.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
                 } catch (err) {}
+
+              function resolveCanvasCoords(canvasEl, d, fallbackEl) {
+                var ref = canvasEl || fallbackEl;
+                var rect = ref && ref.getBoundingClientRect ? ref.getBoundingClientRect() : null;
+                if (rect && rect.width > 0 && rect.height > 0) {
+                  if (typeof d.nx === 'number' && isFinite(d.nx) && typeof d.ny === 'number' && isFinite(d.ny)) {
+                    var clampedX = Math.max(0, Math.min(1, d.nx));
+                    var clampedY = Math.max(0, Math.min(1, d.ny));
+                    return { x: rect.left + clampedX * rect.width, y: rect.top + clampedY * rect.height };
+                  }
+                  if (typeof d.clientX === 'number' && d.clientX > 0 && typeof d.clientY === 'number' && d.clientY > 0) {
+                    return { x: d.clientX, y: d.clientY };
+                  }
+                  return { x: rect.left + rect.width * 0.5, y: rect.top + rect.height * 0.5 };
+                }
+                return { x: d.clientX || 0, y: d.clientY || 0 };
+              }
+              } else if (d.type === 'ArcadeTouchRightMouseMove') {
+                var cMove = document.querySelector('#jsdosScreen canvas') || document.querySelector('canvas') || document.getElementById('jsdosScreen');
+                var ptM = resolveCanvasCoords(cMove, d, document.getElementById('jsdosScreen'));
+                var cxM = ptM.x;
+                var cyM = ptM.y;
+                var moveInit = { clientX: cxM, clientY: cyM, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, composed: true, view: window };
+                if (cMove) {
+                  try { cMove.dispatchEvent(new PointerEvent('pointermove', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, moveInit))); } catch (e) {}
+                  try { cMove.dispatchEvent(new MouseEvent('mousemove', moveInit)); } catch (e) {}
+                }
+                try { window.dispatchEvent(new MouseEvent('mousemove', moveInit)); } catch (e) {}
+
+              } else if (d.type === 'ArcadeTouchRightMouseHold') {
+                var cHold = document.querySelector('#jsdosScreen canvas') || document.querySelector('canvas') || document.getElementById('jsdosScreen');
+                var rHold = cHold ? cHold.getBoundingClientRect() : null;
+                var cxH = (typeof d.clientX === 'number' && d.clientX > 0) ? d.clientX : (rHold ? (rHold.left + rHold.width * 0.5) : 0);
+                var cyH = (typeof d.clientY === 'number' && d.clientY > 0) ? d.clientY : (rHold ? (rHold.top + rHold.height * 0.5) : 0);
+                var holdInit = { clientX: cxH, clientY: cyH, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, composed: true, view: window };
+                if (d.held) {
+                  if (cHold) {
+                    try { cHold.dispatchEvent(new PointerEvent('pointermove', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, holdInit))); } catch (e) {}
+                    try { cHold.dispatchEvent(new MouseEvent('mousemove', Object.assign({}, holdInit, { buttons: 0 }))); } catch (e) {}
+                    try { cHold.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, holdInit))); } catch (e) {}
+                    try { cHold.dispatchEvent(new MouseEvent('mousedown', holdInit)); } catch (e) {}
+                  }
+                  try { window.dispatchEvent(new MouseEvent('mousedown', holdInit)); } catch (e) {}
+                } else {
+                  var relInit = { clientX: cxH, clientY: cyH, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, composed: true, view: window };
+                  if (cHold) {
+                    try { cHold.dispatchEvent(new PointerEvent('pointerup', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, relInit))); } catch (e) {}
+                    try { cHold.dispatchEvent(new MouseEvent('mouseup', relInit)); } catch (e) {}
+                    try { cHold.dispatchEvent(new MouseEvent('contextmenu', relInit)); } catch (e) {}
+                  }
+                  try { window.dispatchEvent(new MouseEvent('mouseup', relInit)); } catch (e) {}
+                }
               } else if (d.type === 'ArcadeTouchRightClick') {
-                var c = document.querySelector('#jsdosScreen canvas') || document.getElementById('jsdosScreen');
+                var c = document.querySelector('#jsdosScreen canvas') || document.querySelector('canvas') || document.getElementById('jsdosScreen');
                 if (c) {
                   var r = c.getBoundingClientRect();
-                  var cx = r.left + r.width * 0.5;
-                  var cy = r.top + r.height * 0.5;
-                  var init = { clientX: cx, clientY: cy, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, view: window };
+                  // Calibragem do X: posicao real do ponteiro, comprimida em torno do centro
+                  // pela relacao entre a imagem do jogo (ex.: 4:3) e a largura da tela.
+                  var telaW = window.innerWidth || r.width;
+                  var telaH = window.innerHeight || r.height;
+                  var aspecto = (c.width > 0 && c.height > 0) ? (c.width / c.height) : (4 / 3);
+                  var fatorX = Math.min(1, aspecto * telaH / telaW) * (Number(d.ajusteX) || 1);
+                  var px = Math.max(0, Math.min(1, Number(d.nx) || 0)) * telaW;
+                  var cx = Math.max(0, Math.min(telaW - 1, telaW / 2 + (px - telaW / 2) * fatorX));
+                  var cy = r.top + Math.max(0, Math.min(1, Number(d.ny) || 0)) * r.height;
+                  var init = { clientX: cx, clientY: cy, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, composed: true, view: window };
+                  c.dispatchEvent(new MouseEvent('mousemove', { clientX: cx, clientY: cy, button: 0, buttons: 0, bubbles: true, view: window }));
+                  try { c.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, init))); } catch (e) {}
                   c.dispatchEvent(new MouseEvent('mousedown', init));
                   setTimeout(function() {
-                    c.dispatchEvent(new MouseEvent('mouseup', { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window }));
-                    c.dispatchEvent(new MouseEvent('contextmenu', { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window }));
+                    var rel = { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, composed: true, view: window };
+                    try { c.dispatchEvent(new PointerEvent('pointerup', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, rel))); } catch (e) {}
+                    c.dispatchEvent(new MouseEvent('mouseup', rel));
+                    c.dispatchEvent(new MouseEvent('contextmenu', rel));
                   }, 35);
-                }
-              } else if (d.type === 'ArcadeTouchRightMouseHold') {
-                var cHold = document.querySelector('#jsdosScreen canvas') || document.getElementById('jsdosScreen');
-                var rHold = cHold ? cHold.getBoundingClientRect() : null;
-                var cxH = rHold ? (rHold.left + rHold.width * 0.5) : 0;
-                var cyH = rHold ? (rHold.top + rHold.height * 0.5) : 0;
-                var holdInit = { clientX: cxH, clientY: cyH, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, view: window };
-                if (d.held) {
-                  if (cHold) cHold.dispatchEvent(new MouseEvent('mousedown', holdInit));
-                  window.dispatchEvent(new MouseEvent('mousedown', holdInit));
-                } else {
-                  var relInit = { clientX: cxH, clientY: cyH, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window };
-                  if (cHold) {
-                    cHold.dispatchEvent(new MouseEvent('mouseup', relInit));
-                    cHold.dispatchEvent(new MouseEvent('contextmenu', relInit));
-                  }
-                  window.dispatchEvent(new MouseEvent('mouseup', relInit));
                 }
               }
             });
@@ -5679,13 +5755,37 @@
                   target.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
                   window.dispatchEvent(new KeyboardEvent(d.phase || 'keydown', d.init));
                 } catch (err) {}
+              } else if (d.type === 'ArcadeTouchRightMouseHold') {
+                var cHold = document.querySelector('#game canvas') || document.getElementById('game');
+                var rHold = cHold ? cHold.getBoundingClientRect() : null;
+                var cxH = (typeof d.clientX === 'number' && d.clientX > 0) ? d.clientX : (rHold ? (rHold.left + rHold.width * 0.5) : 0);
+                var cyH = (typeof d.clientY === 'number' && d.clientY > 0) ? d.clientY : (rHold ? (rHold.top + rHold.height * 0.5) : 0);
+                var holdInit = { clientX: cxH, clientY: cyH, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, view: window };
+                if (d.held) {
+                  if (cHold) {
+                    try { cHold.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, holdInit))); } catch (e) {}
+                    cHold.dispatchEvent(new MouseEvent('mousedown', holdInit));
+                  }
+                  window.dispatchEvent(new MouseEvent('mousedown', holdInit));
+                } else {
+                  var relInit = { clientX: cxH, clientY: cyH, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window };
+                  if (cHold) {
+                    try { cHold.dispatchEvent(new PointerEvent('pointerup', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, relInit))); } catch (e) {}
+                    cHold.dispatchEvent(new MouseEvent('mouseup', relInit));
+                    cHold.dispatchEvent(new MouseEvent('contextmenu', relInit));
+                  }
+                  window.dispatchEvent(new MouseEvent('mouseup', relInit));
+                }
               } else if (d.type === 'ArcadeTouchRightClick') {
                 var c = document.querySelector('#game canvas') || document.getElementById('game');
                 if (c) {
                   var r = c.getBoundingClientRect();
-                  var cx = r.left + r.width * 0.5;
-                  var cy = r.top + r.height * 0.5;
+                  var px = r.left + Math.max(0, Math.min(1, Number(d.nx) || 0)) * r.width;
+                  var meio = r.left + r.width / 2;
+                  var cx = Math.max(r.left, Math.min(r.right - 1, meio + (px - meio) * (Number(d.ajusteX) || 1)));
+                  var cy = r.top + Math.max(0, Math.min(1, Number(d.ny) || 0)) * r.height;
                   var init = { clientX: cx, clientY: cy, button: 2, buttons: 2, which: 3, bubbles: true, cancelable: true, view: window };
+                  c.dispatchEvent(new MouseEvent('mousemove', { clientX: cx, clientY: cy, button: 0, buttons: 0, bubbles: true, view: window }));
                   c.dispatchEvent(new MouseEvent('mousedown', init));
                   setTimeout(function() {
                     c.dispatchEvent(new MouseEvent('mouseup', { clientX: cx, clientY: cy, button: 2, buttons: 0, which: 3, bubbles: true, cancelable: true, view: window }));
@@ -5725,7 +5825,18 @@
               image-rendering: crisp-edges;
               transform: translateZ(0);
             }
-          </style>
+          
+    #wargusTouchLayer.is-lilac-mode #wargusAnalogBase {
+      background: radial-gradient(circle at center, rgba(192, 132, 252, 0.34) 0%, rgba(126, 34, 206, 0.56) 66%, rgba(59, 7, 100, 0.72) 100%) !important;
+      border-color: rgba(233, 213, 255, 0.92) !important;
+      box-shadow: 0 0 18px rgba(192, 132, 252, 0.85), inset 0 0 12px rgba(233, 213, 255, 0.45) !important;
+    }
+    #wargusTouchLayer.is-lilac-mode #wargusAnalogKnob {
+      background: radial-gradient(circle at 35% 32%, rgba(243, 232, 255, 0.95) 0%, rgba(168, 85, 247, 0.86) 62%, rgba(107, 33, 168, 0.95) 100%) !important;
+      border-color: #ffffff !important;
+      box-shadow: 0 0 14px rgba(216, 180, 254, 0.95) !important;
+    }
+</style>
         </head>
         <body>
           <div id="game"></div>
@@ -7251,16 +7362,67 @@
       const canvas = document.querySelector('#emuGameContainer canvas');
       const target = canvas || document.getElementById('emuGameContainer');
       if (!target) return;
+      const rect = target.getBoundingClientRect ? target.getBoundingClientRect() : null;
+      const x = rect ? Math.max(rect.left + 1, Math.min(rect.right - 1, clientX)) : clientX;
+      const y = rect ? Math.max(rect.top + 1, Math.min(rect.bottom - 1, clientY)) : clientY;
       const init = {
-        clientX, clientY, button: 2, buttons: 2, which: 3,
-        shiftKey: shiftLatched, bubbles: true, cancelable: true, view: window
+        clientX: x, clientY: y, button: 2, buttons: 2, which: 3,
+        shiftKey: shiftLatched, bubbles: true, cancelable: true, composed: true, view: window
       };
+      target.dispatchEvent(new MouseEvent('mousemove', { ...init, buttons: 0 }));
       target.dispatchEvent(new MouseEvent('mousedown', init));
       setTimeout(() => {
         target.dispatchEvent(new MouseEvent('mouseup', { ...init, buttons: 0 }));
         target.dispatchEvent(new MouseEvent('contextmenu', { ...init, buttons: 0 }));
       }, 35);
     }
+
+    // Em lilás, cada clique/toque real no jogo vira um clique direito
+    // no mesmo ponto do Canvas. Eventos sintéticos enviados por sendRightClick
+    // não são interceptados novamente.
+    let lastTouchRightClickAt = 0;
+    function installLilacCanvasClickMapping() {
+      const viewportEl = document.querySelector('.emulator-viewport');
+      if (!viewportEl) return;
+
+      viewportEl.addEventListener('mousedown', (e) => {
+        if (!enabled || !rightClickMode || e.button !== 0 || !e.isTrusted) return;
+        const canvas = document.querySelector('#emuGameContainer canvas');
+        if (!canvas || !(e.target === canvas || canvas.contains(e.target))) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        sendRightClick(e.clientX, e.clientY);
+      }, true);
+
+      viewportEl.addEventListener('touchend', (e) => {
+        if (!enabled || !rightClickMode || !e.isTrusted) return;
+        const touch = e.changedTouches && e.changedTouches[0];
+        if (!touch) return;
+        const canvas = document.querySelector('#emuGameContainer canvas');
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        if (touch.clientX < rect.left || touch.clientX > rect.right ||
+            touch.clientY < rect.top || touch.clientY > rect.bottom) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        lastTouchRightClickAt = performance.now();
+        sendRightClick(touch.clientX, touch.clientY);
+      }, { capture: true, passive: false });
+
+      // Bloqueia o click esquerdo sintético que o navegador gera após touch.
+      viewportEl.addEventListener('click', (e) => {
+        if (!enabled || !rightClickMode || !e.isTrusted) return;
+        const canvas = document.querySelector('#emuGameContainer canvas');
+        if (canvas && (e.target === canvas || canvas.contains(e.target))) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.stopImmediatePropagation();
+        }
+      }, true);
+    }
+    installLilacCanvasClickMapping();
 
     function notifyIframeTouchMode(nextEnabled) {
       const iframe = document.getElementById('ejs-isolated-frame');
@@ -7290,14 +7452,167 @@
         : 'Alternar entre Toque: OFF (Teclado) e Toque: ON (Mobile)';
     }
 
+    let iframeRightButtonPressed = false;
+
+    function getOrCreateIframeRightClickOverlay() {
+      const emuBox = document.getElementById('emuActiveBox');
+      if (!emuBox) return null;
+      let ov = document.getElementById('wargusRightClickOverlay');
+      if (!ov) {
+        ov = document.createElement('div');
+        ov.id = 'wargusRightClickOverlay';
+        ov.setAttribute('aria-label', 'Clique com botão direito ao tocar no jogo');
+        ov.addEventListener('contextmenu', (ev) => ev.preventDefault());
+        // No modo lilas, bloqueia o clique esquerdo nativo no jogo.
+        ['click', 'dblclick', 'auxclick'].forEach((type) => {
+          ov.addEventListener(type, (ev) => {
+            if (!enabled || !rightClickMode) return;
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+          }, true);
+        });
+        let lilacOverlayTap = null;
+        ov.addEventListener('touchstart', (ev) => {
+          if (!enabled || !rightClickMode) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (ev.touches.length !== 1) {
+            lilacOverlayTap = null;
+            return;
+          }
+          const t = ev.touches[0];
+          lilacOverlayTap = {
+            id: t.identifier,
+            startX: t.clientX,
+            startY: t.clientY,
+            startTime: performance.now(),
+            moved: false
+          };
+        }, { passive: false });
+        ov.addEventListener('touchmove', (ev) => {
+          if (!enabled || !rightClickMode || !lilacOverlayTap) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          const t = Array.from(ev.touches).find((x) => x.identifier === lilacOverlayTap.id);
+          if (!t) return;
+          if (Math.hypot(t.clientX - lilacOverlayTap.startX, t.clientY - lilacOverlayTap.startY) > 14) {
+            lilacOverlayTap.moved = true;
+          }
+          if (iframeRightButtonPressed) {
+            dispatchIframeRightButtonMove(t.clientX, t.clientY);
+          }
+        }, { passive: false });
+        const releaseTouch = (ev) => {
+          if (!enabled || !rightClickMode) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (!lilacOverlayTap) return;
+          const cand = lilacOverlayTap;
+          lilacOverlayTap = null;
+          const t = Array.from(ev.changedTouches || []).find((x) => x.identifier === cand.id) || (ev.changedTouches && ev.changedTouches[0]);
+          const cx = t ? t.clientX : cand.startX;
+          const cy = t ? t.clientY : cand.startY;
+          if (iframeRightButtonPressed) {
+            dispatchIframeRightButton(false, cx, cy);
+          }
+          // O clique é enviado só pelo 'pointerup' (no fim do arquivo), para não duplicar.
+        };
+        ov.addEventListener('touchend', releaseTouch, { passive: false });
+        ov.addEventListener('touchcancel', () => { lilacOverlayTap = null; }, { passive: false });
+        ov.addEventListener('mousedown', (ev) => {
+          if (!enabled || !rightClickMode) return;
+          ev.preventDefault();
+          ev.stopPropagation();
+        });
+        emuBox.appendChild(ov);
+      }
+      return ov;
+    }
+
+    function dispatchIframeRightButton(pressed, clientX, clientY) {
+      iframeRightButtonPressed = Boolean(pressed);
+      const iframe = document.getElementById('ejs-isolated-frame');
+      if (iframe && iframe.contentWindow) {
+        try {
+          iframe.contentWindow.postMessage({
+            type: 'ArcadeTouchRightMouseHold',
+            held: iframeRightButtonPressed,
+            clientX: clientX !== undefined ? clientX : 0,
+            clientY: clientY !== undefined ? clientY : 0
+          }, '*');
+        } catch (_) {}
+      }
+      const canvas = document.querySelector('#emuGameContainer canvas');
+      const target = canvas || document.getElementById('emuGameContainer');
+      const rect = target ? target.getBoundingClientRect() : analogBase.getBoundingClientRect();
+      const cx = (typeof clientX === 'number' && clientX > 0) ? clientX : (rect.left + rect.width * 0.5);
+      const cy = (typeof clientY === 'number' && clientY > 0) ? clientY : (rect.top + rect.height * 0.5);
+      const init = {
+        clientX: cx,
+        clientY: cy,
+        button: 2,
+        buttons: iframeRightButtonPressed ? 2 : 0,
+        which: 3,
+        shiftKey: shiftLatched,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        view: window
+      };
+      if (target && target.dispatchEvent) {
+        try { target.dispatchEvent(new MouseEvent('mousemove', { ...init, buttons: 0 })); } catch (_) {}
+        if (typeof PointerEvent === 'function') {
+          try {
+            target.dispatchEvent(new PointerEvent(iframeRightButtonPressed ? 'pointerdown' : 'pointerup', {
+              ...init,
+              pointerId: 1,
+              pointerType: 'mouse',
+              isPrimary: true
+            }));
+          } catch (_) {}
+        }
+        try { target.dispatchEvent(new MouseEvent(iframeRightButtonPressed ? 'mousedown' : 'mouseup', init)); } catch (_) {}
+        if (!iframeRightButtonPressed) {
+          try { target.dispatchEvent(new MouseEvent('contextmenu', { ...init, buttons: 0 })); } catch (_) {}
+        }
+      }
+      if (iframeRightButtonPressed) {
+        if (target) target.dispatchEvent(new MouseEvent('mousedown', init));
+        window.dispatchEvent(new MouseEvent('mousedown', init));
+      } else {
+        if (target) {
+          target.dispatchEvent(new MouseEvent('mouseup', init));
+          target.dispatchEvent(new MouseEvent('contextmenu', init));
+        }
+        window.dispatchEvent(new MouseEvent('mouseup', init));
+      }
+    }
+
+    function dispatchIframeRightButtonMove(clientX, clientY) {
+      const iframe = document.getElementById('ejs-isolated-frame');
+      if (iframe && iframe.contentWindow) {
+        try {
+          iframe.contentWindow.postMessage({
+            type: 'ArcadeTouchRightMouseMove',
+            clientX,
+            clientY
+          }, '*');
+        } catch (_) {}
+      }
+    }
+
     function setRightMouseHold(nextHeld, clientX, clientY) {
       const held = Boolean(nextHeld);
-      if (rightClickMode === held && layer.classList.contains('is-lilac-mode') === held) {
-        return;
-      }
       rightClickMode = held;
       layer.classList.toggle('is-lilac-mode', held);
+      document.body.classList.toggle('wargus-lilac-rightclick-active', held && enabled);
       analogBase.setAttribute('aria-pressed', String(held));
+      if (knob) knob.setAttribute('aria-pressed', String(held));
+      if (held && enabled) {
+        getOrCreateIframeRightClickOverlay();
+      } else if (!held && iframeRightButtonPressed) {
+        dispatchIframeRightButton(false, clientX, clientY);
+      }
 
       const iframe = document.getElementById('ejs-isolated-frame');
       if (iframe && iframe.contentWindow) {
@@ -7309,33 +7624,6 @@
             clientY: clientY !== undefined ? clientY : 0
           }, '*');
         } catch (_) {}
-      }
-
-      const canvas = document.querySelector('#emuGameContainer canvas');
-      const target = canvas || document.getElementById('emuGameContainer');
-      const rect = target ? target.getBoundingClientRect() : analogBase.getBoundingClientRect();
-      const cx = clientX !== undefined ? clientX : (rect.left + rect.width * 0.5);
-      const cy = clientY !== undefined ? clientY : (rect.top + rect.height * 0.5);
-      const init = {
-        clientX: cx,
-        clientY: cy,
-        button: 2,
-        buttons: held ? 2 : 0,
-        which: 3,
-        shiftKey: shiftLatched,
-        bubbles: true,
-        cancelable: true,
-        view: window
-      };
-      if (held) {
-        if (target) target.dispatchEvent(new MouseEvent('mousedown', init));
-        window.dispatchEvent(new MouseEvent('mousedown', init));
-      } else {
-        if (target) {
-          target.dispatchEvent(new MouseEvent('mouseup', init));
-          target.dispatchEvent(new MouseEvent('contextmenu', init));
-        }
-        window.dispatchEvent(new MouseEvent('mouseup', init));
       }
     }
 
@@ -7364,6 +7652,7 @@
       layer.classList.toggle('is-disabled', !enabled);
       rightLayer.classList.toggle('is-disabled', !enabled);
       syncTouchToggleVisibility();
+      document.body.classList.toggle('wargus-lilac-rightclick-active', enabled && rightClickMode);
       if (!enabled) {
         releaseAllTouchControls();
       }
@@ -7585,7 +7874,251 @@
     });
     setTouchEnabled(enabled);
   })();
-  </script>
+  
+    let lastHoldSignature = '';
+    let lastHoldTime = 0;
+    window.addEventListener('message', (ev) => {
+      const msg = ev && ev.data;
+      if (!msg || msg.type !== 'ArcadeTouchRightMouseHold') return;
+      const now = performance.now();
+      const sig = `${Boolean(msg.held)}:${Math.round((msg.nx ?? 0) * 1000)}:${Math.round((msg.ny ?? 0) * 1000)}`;
+      if (msg.held && sig === lastHoldSignature && (now - lastHoldTime) < 25) return;
+      lastHoldSignature = sig;
+      lastHoldTime = now;
 
+      const canvas = document.querySelector('#emuGameContainer canvas');
+      const frame = document.getElementById('ejs-isolated-frame');
+      const target = canvas || frame;
+      if (!target || !target.dispatchEvent) return;
+
+      let cx = msg.clientX || 0;
+      let cy = msg.clientY || 0;
+      if (canvas && typeof msg.nx === 'number' && typeof msg.ny === 'number') {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          cx = rect.left + Math.max(0, Math.min(1, msg.nx)) * rect.width;
+          cy = rect.top + Math.max(0, Math.min(1, msg.ny)) * rect.height;
+        }
+      }
+      const init = {
+        clientX: cx,
+        clientY: cy,
+        button: 2,
+        buttons: msg.held ? 2 : 0,
+        which: 3,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        view: window
+      };
+      try { target.dispatchEvent(new MouseEvent(msg.held ? 'mousedown' : 'mouseup', init)); } catch (_) {}
+      if (!msg.held) {
+        try { target.dispatchEvent(new MouseEvent('contextmenu', { ...init, buttons: 0 })); } catch (_) {}
+      }
+    });
+</script>
+
+<script>
+(function () {
+  if (window.__arcadeLilacBridgeInstalled) return;
+  window.__arcadeLilacBridgeInstalled = true;
+
+  function isLilacModeActive() {
+    const bodyActive = document.body && document.body.classList.contains('wargus-lilac-rightclick-active');
+    const layer = document.getElementById('wargusTouchLayer');
+    const layerActive = Boolean(layer && layer.classList.contains('is-lilac-mode') && !layer.classList.contains('is-disabled'));
+    return Boolean(bodyActive || layerActive);
+  }
+
+  function getTargetFrames() {
+    const frames = [];
+    const f1 = document.getElementById('ejs-isolated-frame');
+    if (f1 && f1.contentWindow) frames.push(f1.contentWindow);
+    const f2 = document.getElementById('jsdos-warcraft-frame');
+    if (f2 && f2.contentWindow) frames.push(f2.contentWindow);
+    return frames;
+  }
+
+  function getVisibleGameContainer() {
+    return document.getElementById('emuGameContainer')
+      || document.getElementById('emuActiveBox')
+      || document.getElementById('emulatorViewport1280');
+  }
+
+  function getNormalizedGameCoords(clientX, clientY) {
+    const box = document.getElementById('ejs-isolated-frame') || document.getElementById('jsdos-warcraft-frame') || document.querySelector('#emuGameContainer canvas') || getVisibleGameContainer();
+    if (!box) return { nx: 0.5, ny: 0.5, clientX, clientY };
+    const rect = box.getBoundingClientRect();
+    if (!rect.width || !rect.height) return { nx: 0.5, ny: 0.5, clientX, clientY };
+    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    return { nx, ny, clientX, clientY };
+  }
+
+  function dispatchRightClickTapEverywhere(clientX, clientY) {
+    const x = Number(clientX) || 0;
+    const y = Number(clientY) || 0;
+    const coords = getNormalizedGameCoords(x, y);
+    const payload = {
+      type: 'ArcadeTouchRightClick',
+      clientX: x,
+      clientY: y,
+      nx: coords.nx,
+      ny: coords.ny,
+      ajusteX: window.__arcadeAjusteX || 1,
+      source: 'wargus-lilac-tap'
+    };
+
+    getTargetFrames().forEach((cw) => {
+      try { cw.postMessage(payload, '*'); } catch (_) {}
+    });
+
+    const canvas = document.querySelector('#emuGameContainer canvas, #jsdosScreen canvas, canvas');
+    if (canvas && canvas.dispatchEvent) {
+      const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : null;
+      const cx = rect ? Math.min(rect.right - 2, Math.max(rect.left + 2, x || (rect.left + rect.width * 0.5))) : x;
+      const cy = rect ? Math.min(rect.bottom - 2, Math.max(rect.top + 2, y || (rect.top + rect.height * 0.5))) : y;
+      const initDown = {
+        clientX: cx, clientY: cy, button: 2, buttons: 2, which: 3,
+        bubbles: true, cancelable: true, composed: true, view: window
+      };
+      const initUp = Object.assign({}, initDown, { buttons: 0 });
+      try { canvas.dispatchEvent(new MouseEvent('mousemove', Object.assign({}, initDown, { buttons: 0 }))); } catch (_) {}
+      if (typeof PointerEvent === 'function') {
+        try { canvas.dispatchEvent(new PointerEvent('pointerdown', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, initDown))); } catch (_) {}
+      }
+      canvas.dispatchEvent(new MouseEvent('mousedown', initDown));
+      setTimeout(() => {
+        if (typeof PointerEvent === 'function') {
+          try { canvas.dispatchEvent(new PointerEvent('pointerup', Object.assign({ pointerId: 1, pointerType: 'mouse', isPrimary: true }, initUp))); } catch (_) {}
+        }
+        canvas.dispatchEvent(new MouseEvent('mouseup', initUp));
+        canvas.dispatchEvent(new MouseEvent('contextmenu', initUp));
+      }, 35);
+    }
+  }
+
+  window.__wargusDispatchRightClickTap = dispatchRightClickTapEverywhere;
+
+  let lastTapAt = 0;
+  let lastTapX = -999;
+  let lastTapY = -999;
+  let pendingTap = null;
+
+  function isIgnoredUiTarget(target) {
+    return Boolean(
+      target && target.closest &&
+      target.closest('#wargusTouchLayer, #wargusRightTouchLayer, .wargus-bottom-bar, .game-topbar, #calibraX')
+    );
+  }
+
+  function isInsideGameArea(clientX, clientY, target) {
+    if (target && target.closest && target.closest('#wargusRightClickOverlay, #emuGameContainer, #emuActiveBox, #jsdosScreen')) {
+      return true;
+    }
+    const box = getVisibleGameContainer();
+    if (!box) return false;
+    const rect = box.getBoundingClientRect();
+    return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    if (!isLilacModeActive()) return;
+    if (!e || !e.isTrusted || e.isPrimary === false) return;
+    if (isIgnoredUiTarget(e.target)) return;
+    if (!isInsideGameArea(e.clientX, e.clientY, e.target)) return;
+    pendingTap = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false };
+  }, true);
+
+  document.addEventListener('pointermove', function (e) {
+    if (!pendingTap || e.pointerId !== pendingTap.id) return;
+    if (Math.hypot(e.clientX - pendingTap.x, e.clientY - pendingTap.y) > 16) {
+      pendingTap.moved = true;
+    }
+  }, true);
+
+  function handlePointerRelease(e) {
+    if (!isLilacModeActive()) { pendingTap = null; return; }
+    if (!e || !e.isTrusted) return;
+    if (!pendingTap || e.pointerId !== pendingTap.id) return;
+    if (isIgnoredUiTarget(e.target)) { pendingTap = null; return; }
+    const tap = pendingTap;
+    pendingTap = null;
+    const x = (typeof e.clientX === 'number') ? e.clientX : (tap ? tap.x : 0);
+    const y = (typeof e.clientY === 'number') ? e.clientY : (tap ? tap.y : 0);
+    if (!isInsideGameArea(x, y, e.target)) return;
+    if (tap && tap.moved) return;
+
+    const now = performance.now();
+    if (now - lastTapAt < 65 && Math.hypot(x - lastTapX, y - lastTapY) < 18) return;
+    lastTapAt = now;
+    lastTapX = x;
+    lastTapY = y;
+
+    dispatchRightClickTapEverywhere(x, y);
+  }
+
+  document.addEventListener('pointerup', handlePointerRelease, true);
+  document.addEventListener('pointercancel', function () { pendingTap = null; }, true);
+
+  window.addEventListener('contextmenu', function (e) {
+    if (isLilacModeActive() && !isIgnoredUiTarget(e.target)) {
+      e.preventDefault();
+    }
+  }, true);
+
+  // Keep lilac active class synced if touch layer is disabled or viewport closes
+  const origSetTouch = window.__arcadeSetTouchEnabled;
+  if (typeof origSetTouch === 'function') {
+    window.__arcadeSetTouchEnabled = function (v) {
+      if (!v) {
+        document.body.classList.remove('wargus-lilac-rightclick-active');
+        const layer = document.getElementById('wargusTouchLayer');
+        if (layer) layer.classList.remove('is-lilac-mode');
+      }
+      return origSetTouch.apply(this, arguments);
+    };
+  }
+})();
+</script>
+<script>
+/* Ajuste fino do X (só aparece no modo lilás). Fica salvo no navegador. */
+(function () {
+  var host = document.getElementById('emulatorViewport1280');
+  if (!host) return;
+  var valor = 1;
+  try { valor = Number(localStorage.getItem('arcadeAjusteX')) || 1; } catch (e) {}
+  var bar = document.createElement('div');
+  bar.id = 'calibraX';
+  bar.style.cssText = 'position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:10060;display:none;gap:6px;align-items:center;font:bold 13px sans-serif;color:#fff;background:#3b0764;border:1px solid #d8b4fe;border-radius:8px;padding:4px 8px';
+  bar.innerHTML = '<button type="button" data-d="-0.02" style="padding:4px 12px;cursor:pointer">X −</button><span></span><button type="button" data-d="0.02" style="padding:4px 12px;cursor:pointer">X +</button><button type="button" data-salvar style="padding:4px 10px;cursor:pointer">💾 Salvar</button>';
+  host.appendChild(bar);
+  var label = bar.querySelector('span');
+  function aplicar(v) {
+    valor = Math.round(Math.max(0.4, Math.min(2, v)) * 100) / 100;
+    window.__arcadeAjusteX = valor;
+    label.textContent = 'Ajuste X: ' + Math.round(valor * 100) + '%';
+  }
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-salvar')) {
+      try {
+        localStorage.setItem('arcadeAjusteX', String(valor));
+        b.textContent = '✔ Salvo';
+      } catch (e) {
+        b.textContent = '✖ Não salvou';
+      }
+      setTimeout(function () { b.textContent = '💾 Salvar'; }, 1500);
+      return;
+    }
+    aplicar(valor + Number(b.getAttribute('data-d')));
+  });
+  new MutationObserver(function () {
+    bar.style.display = document.body.classList.contains('wargus-lilac-rightclick-active') ? 'flex' : 'none';
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  aplicar(valor);
+})();
+</script>
 </body>
 </html>
