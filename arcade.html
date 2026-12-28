@@ -2873,10 +2873,9 @@
     .rounded-2xl { border-radius: 1rem; }
     .rounded-full { border-radius: 9999px; }
     .border { border-width: 1px; border-style: solid; }
-    .border-4 { border-width: 4px; border-style: solid; }
+   
     .border-t { border-top-width: 1px; border-top-style: solid; }
-    .border-b { border-bottom-width: 1px; border-bottom-style: solid; }
-    .border-cyan-400 { border-color: #22d3ee; }
+    .border-b { border-bottom-width: 1px; border-bottom-style: solid; 
     .border-cyan-400\/40 { border-color: rgba(34, 211, 238, 0.4); }
     .border-cyan-400\/50 { border-color: rgba(34, 211, 238, 0.5); }
     .border-cyan-500\/20 { border-color: rgba(6, 182, 212, 0.2); }
@@ -3095,11 +3094,11 @@
     .wargus-right-matrix {
     display: grid;
     grid-template-columns: repeat(1, var(--wargus-matrix-btn-w, 76px));
-    grid-template-rows: repeat(5, var(--wargus-matrix-btn-h, 85px));
+    grid-template-rows: repeat(6, var(--wargus-matrix-btn-h, 85px));
     align-content: start;
     justify-content: center;
 }
-    .wargus-btn-pink, .wargus-attack-btn, .wargus-altc-btn, .wargus-shift-btn {
+    .wargus-btn-pink, .wargus-attack-btn, .wargus-altc-btn, .wargus-shift-btn, .wargus-cx-btn {
     width: var(--wargus-matrix-btn-w, 76px);
     height: var(--wargus-matrix-btn-h, 76px);
     border-radius: 7px;
@@ -3116,6 +3115,8 @@
     .wargus-attack-btn { border: 2px solid rgba(254, 240, 138, 0.85); background: rgba(250, 204, 21, 0.58); color: #1e293b; font-size: 20px; }
     .wargus-altc-btn { border: 2px solid rgba(233, 213, 255, 0.9); background: rgba(168, 85, 247, 0.68); color: #faf5ff; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 12px; }
     .wargus-shift-btn { border: 2px solid rgba(254, 215, 170, 0.92); background: #f97316; color: #fff7ed; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 11px; opacity: 0.65; }
+    .wargus-cx-btn { border: 2px solid rgba(165, 243, 252, 0.9); background: rgba(6, 182, 212, 0.6); color: #ecfeff; font-family: 'Montserrat', sans-serif; font-size: 20px; font-weight: 900; }
+    .wargus-cx-btn[aria-expanded="true"] { box-shadow: 0 0 16px rgba(103, 232, 249, 0.9); }
     .wargus-shift-btn.is-latched { opacity: 1 !important; background: #ea580c; border-color: #fef08a; box-shadow: 0 0 14px rgba(251, 146, 60, 0.85); }
     .wargus-btn-pink:active, .wargus-btn-pink.is-pressed, .wargus-attack-btn:active, .wargus-attack-btn.is-pressed, .wargus-altc-btn:active, .wargus-altc-btn.is-pressed { transform: scale(0.95); }
 
@@ -3181,16 +3182,16 @@
     #emulatorModal.is-game-expanded .emulator-topbar { display: none; }
     #emulatorModal.is-game-expanded .emulator-viewport { padding: 0; }
     #emulatorModal.is-game-expanded #emuActiveBox {
-      position: absolute;
-      left: 163px;
-      right: 128px;
-      top: 40px;
-      bottom: 4px;
-      width: 80%;
-      height: 90%;
-      max-width: none;
-      margin: 0;
-    }
+    position: absolute;
+    left: 163px;
+    right: 128px;
+    top: 0px;
+    bottom: 4px;
+    width: 80%;
+    height: 100%;
+    max-width: none;
+    margin: 0;
+}
     /* Tamanho normal (wargusFullscreenBtn com aria-pressed="false") */
     #emulatorModal:not(.is-game-expanded) #emuActiveBox { left: 33px; }
     /* Toque desligado: sem painéis laterais, o jogo usa toda a largura */
@@ -3570,6 +3571,7 @@
 
       <div id="wargusRightTouchLayer" class="is-disabled" aria-label="Atalhos Touch Wargus Direito">
         <div class="wargus-right-matrix">
+          <button type="button" id="wargusCxBtn" class="wargus-cx-btn" aria-expanded="false" aria-label="Calibrar X">CX</button>
           <button type="button" class="wargus-btn-pink" data-zoom-key="plus" aria-label="Zoom Mais">+</button>
           <button type="button" class="wargus-btn-pink" data-zoom-key="minus" aria-label="Zoom Menos">-</button>
           <button type="button" id="wargusShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
@@ -5658,6 +5660,42 @@
           <meta charset="UTF-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
           <link rel="stylesheet" href="${jsDosCss}" />
+          <script>
+            /* Calibragem do X para o clique NATIVO (modo vermelho) */
+            (function () {
+              var ajuste = 1;
+              window.addEventListener('message', function (ev) {
+                if (ev.data && ev.data.type === 'ArcadeAjusteNativo') ajuste = Number(ev.data.valor) || 1;
+              });
+              window.parent.postMessage({ type: 'ArcadePedirAjuste' }, '*');
+              function corrigir(e) {
+                // eventos criados pelo script (modo lilás) já vêm calibrados
+                if (!e.isTrusted || document.pointerLockElement) return;
+                var t = e.target;
+                if (!t || !t.closest || !t.closest('#jsdosScreen') || t.closest('button, input, select, textarea, a, label')) return;
+                var c = document.querySelector('#jsdosScreen canvas');
+                if (!c) return;
+                var w = window.innerWidth, h = window.innerHeight;
+                var aspecto = (c.width > 0 && c.height > 0) ? (c.width / c.height) : (4 / 3);
+                var fator = Math.min(1, aspecto * h / w) * ajuste;
+                var x = Math.max(0, Math.min(w - 1, w / 2 + (e.clientX - w / 2) * fator));
+                var novo = new PointerEvent(e.type, {
+                  bubbles: true, cancelable: true, composed: true, view: window,
+                  clientX: x, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY,
+                  movementX: e.movementX * fator, movementY: e.movementY,
+                  button: e.button, buttons: e.buttons,
+                  ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey,
+                  pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary,
+                  width: e.width, height: e.height, pressure: e.pressure
+                });
+                e.stopImmediatePropagation();
+                if (!t.dispatchEvent(novo)) e.preventDefault();
+              }
+              ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (n) {
+                window.addEventListener(n, corrigir, true);
+              });
+            })();
+          <\/script>
           <script src="${jsDosScript}"><\/script>
           <script>
             
@@ -8429,47 +8467,66 @@
 })();
 </script>
 <script>
-/* Ajuste fino do X (só aparece no modo lilás). Fica salvo no navegador. */
+/* Ajuste fino do X (um valor para o lilás e outro para o vermelho). Fica salvo no navegador. */
 (function () {
   var host = document.getElementById('emulatorViewport1280');
   if (!host) return;
-  var valor = 1;
-  try { valor = Number(localStorage.getItem('arcadeAjusteX')) || 1; } catch (e) {}
+  function ler(chave, padrao) {
+    try { return Number(localStorage.getItem(chave)) || padrao; } catch (e) { return padrao; }
+  }
+  var CHAVES = { lilas: 'arcadeAjusteX', vermelho: 'arcadeAjusteXVermelho' };
+  var valores = { lilas: ler(CHAVES.lilas, 1) };
+  // na primeira vez, o vermelho começa com o mesmo valor salvo do lilás
+  valores.vermelho = ler(CHAVES.vermelho, valores.lilas);
+  var aberto = false;
+  var botao = document.getElementById('wargusCxBtn');
+  var jogo = null; // iframe do jogo js-dos aberto
+  function modo() {
+    return document.body.classList.contains('wargus-lilac-rightclick-active') ? 'lilas' : 'vermelho';
+  }
+  function enviar() {
+    if (jogo && jogo.contentWindow) jogo.contentWindow.postMessage({ type: 'ArcadeAjusteNativo', valor: valores.vermelho }, '*');
+  }
   var bar = document.createElement('div');
   bar.id = 'calibraX';
   bar.style.cssText = 'position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:10060;display:none;gap:6px;align-items:center;font:bold 13px sans-serif;color:#fff;opacity:0.5;background:#3b0764;border:1px solid #d8b4fe;border-radius:8px;padding:4px 8px';
-  bar.innerHTML = '<button type="button" data-d="-0.02" style="padding:4px 12px;cursor:pointer">X −</button><span></span><button type="button" data-d="0.02" style="padding:4px 12px;cursor:pointer">X +</button><button type="button" data-salvar aria-label="Salvar" title="Salvar" style="padding:4px 10px;cursor:pointer">💾</button><button type="button" data-min aria-label="Minimizar" title="Minimizar" style="padding:4px 12px;cursor:pointer">−</button>';
+  bar.innerHTML = '<button type="button" data-d="-0.02" style="padding:4px 12px;cursor:pointer">X −</button><span></span><button type="button" data-d="0.02" style="padding:4px 12px;cursor:pointer">X +</button><button type="button" data-salvar aria-label="Salvar" title="Salvar" style="padding:4px 10px;cursor:pointer">💾</button>';
   host.appendChild(bar);
   var label = bar.querySelector('span');
+  function atualizar() {
+    var m = modo();
+    // se a coluna de botões sumir (touch desligado ou jogo fechado), a barra fecha
+    if (aberto && (!botao || !botao.getClientRects().length)) aberto = false;
+    if (botao) botao.setAttribute('aria-expanded', String(aberto));
+    bar.style.display = aberto ? 'flex' : 'none';
+    bar.style.background = m === 'lilas' ? '#3b0764' : '#7f1d1d';
+    bar.style.borderColor = m === 'lilas' ? '#d8b4fe' : '#fca5a5';
+    label.textContent = (m === 'lilas' ? 'Lilás X: ' : 'Vermelho X: ') + Math.round(valores[m] * 100) + '%';
+  }
   function aplicar(v) {
-    valor = Math.round(Math.max(0.4, Math.min(2, v)) * 100) / 100;
-    window.__arcadeAjusteX = valor;
-    label.textContent = 'Ajuste X: ' + Math.round(valor * 100) + '%';
+    var m = modo();
+    valores[m] = Math.round(Math.max(0.4, Math.min(2, v)) * 100) / 100;
+    window.__arcadeAjusteX = valores.lilas;
+    enviar();
+    atualizar();
   }
-  // Minimizar: esconde tudo e deixa só o botão "+" para abrir de novo
-  var minBtn = bar.querySelector('[data-min]');
-  var minimizado = false;
-  try { minimizado = localStorage.getItem('arcadeAjusteXMin') === '1'; } catch (e) {}
-  function minimizar(m) {
-    minimizado = m;
-    Array.prototype.forEach.call(bar.children, function (el) {
-      if (el !== minBtn) el.style.display = m ? 'none' : '';
-    });
-    minBtn.textContent = m ? '+' : '−';
-    minBtn.title = m ? 'Abrir ajuste X' : 'Minimizar';
-    minBtn.setAttribute('aria-label', minBtn.title);
-    try { localStorage.setItem('arcadeAjusteXMin', m ? '1' : '0'); } catch (e) {}
+  // O botão CX (coluna da direita) abre e fecha a barra
+  var cxBtn = document.getElementById('wargusCxBtn');
+  function abrir(v) {
+    aberto = v;
+    atualizar();
   }
+  if (cxBtn) cxBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    abrir(!aberto);
+  });
+  window.addEventListener('arcade:controlsProfile', function () { abrir(false); });
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    if (b === minBtn) {
-      minimizar(!minimizado);
-      return;
-    }
     if (b.hasAttribute('data-salvar')) {
       try {
-        localStorage.setItem('arcadeAjusteX', String(valor));
+        localStorage.setItem(CHAVES[modo()], String(valores[modo()]));
         b.textContent = '✔';
       } catch (e) {
         b.textContent = '✖';
@@ -8477,13 +8534,20 @@
       setTimeout(function () { b.textContent = '💾'; }, 1500);
       return;
     }
-    aplicar(valor + Number(b.getAttribute('data-d')));
+    aplicar(valores[modo()] + Number(b.getAttribute('data-d')));
   });
-  new MutationObserver(function () {
-    bar.style.display = document.body.classList.contains('wargus-lilac-rightclick-active') ? 'flex' : 'none';
-  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  aplicar(valor);
-  minimizar(minimizado);
+  window.addEventListener('message', function (ev) {
+    if (!ev.data || ev.data.type !== 'ArcadePedirAjuste') return;
+    var f = document.getElementById('ejs-isolated-frame');
+    if (!f || f.contentWindow !== ev.source) return;
+    jogo = f;
+    enviar();
+    atualizar();
+  });
+  new MutationObserver(atualizar).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  setInterval(atualizar, 1000); // fecha a barra quando os botões somem
+  window.__arcadeAjusteX = valores.lilas;
+  atualizar();
 })();
 </script>
 <script>
