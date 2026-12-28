@@ -3164,6 +3164,17 @@
     .arcade-yellow { background: rgba(234, 179, 8, 0.65); }
     .arcade-coin { background: rgba(249, 115, 22, 0.65); }
     .arcade-start { background: rgba(34, 197, 94, 0.62); font-size: 16px; }
+    /* === Perfil exclusivo: PowerSlave === */
+    .ps-left-matrix, .ps-right-matrix { display: none; }
+    #emulatorModal[data-controls="powerslave"] .wargus-pad-top-row,
+    #emulatorModal[data-controls="powerslave"] .wargus-right-matrix { display: none; }
+    #emulatorModal[data-controls="powerslave"] #wargusPadsCluster { flex: 1 1 0; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+    #emulatorModal[data-controls="powerslave"] .ps-left-matrix,
+    #emulatorModal[data-controls="powerslave"] .ps-right-matrix { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; min-height: 0; }
+    #emulatorModal[data-controls="powerslave"] .ps-left-matrix { justify-content: flex-end; }
+    #wargusTouchLayer.is-ps-weapon #wargusAnalogBase { background: radial-gradient(circle at center, rgba(216, 180, 254, 0.42) 0%, rgba(147, 51, 234, 0.64) 66%, rgba(76, 29, 149, 0.78) 100%); border-color: #e9d5ff; }
+    #wargusTouchLayer.is-ps-weapon #wargusAnalogKnob { background: radial-gradient(circle at 35% 32%, #faf5ff 0%, #c084fc 58%, #6b21a8 100%); border-color: #fff; }
+    #psDzBtn { margin-bottom: auto; }
     /* === Analógico maior e V / Enter / DZ no topo === */
     #wargusPadsCluster { min-height: 0; max-height: none; }
     #wargusAnalogBase { width: 200px; height: 200px; align-self: flex-start; margin-left: -6px; }
@@ -3564,6 +3575,12 @@
               <button type="button" class="wargus-pad-btn wargus-btn-orange" data-fkey="F4" aria-label="Tecla F4">F4</button>
             </div>
           </div>
+          <div class="ps-left-matrix">
+            <button type="button" id="psDzBtn" class="arcade-btn dz-btn" aria-expanded="false" aria-label="Ajustar Dead Zone do analógico">DZ</button>
+            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_up" aria-label="Olhar para cima">~</button>
+            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_down" aria-label="Olhar para baixo">;</button>
+            <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="ps_fire" aria-label="Atirar (Espaço)">🔥</button>
+          </div>
           <div class="arcade-left-matrix">
             <button type="button" class="arcade-btn arcade-coin" data-arcade-key="v" aria-label="Tecla V (ficha / select)">V</button>
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="enter" aria-label="Tecla Enter (start)">Enter</button>
@@ -3581,6 +3598,13 @@
           <button type="button" id="wargusShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
           <button type="button" id="wargusAltCBtn" class="wargus-altc-btn" aria-label="Atalho Alt+C">Alt+C</button>
           <button type="button" id="wargusAttackBtn" class="wargus-attack-btn" aria-label="Atacar (Tecla A)">⚔️</button>
+        </div>
+        <div class="ps-right-matrix">
+            <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_e" aria-label="Interagir (Tecla E)">E</button>
+            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_a" aria-label="Tecla A">←</button>
+            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_d" aria-label="Tecla D">→</button>
+            <button type="button" class="arcade-btn arcade-pink" data-arcade-key="ps_jump" aria-label="Pular">↑</button>
+            <button type="button" class="arcade-btn arcade-pink" data-arcade-key="ps_crouch" aria-label="Agachar">↓</button>
         </div>
         <div class="arcade-right-matrix">
           <button type="button" class="arcade-btn arcade-blue" data-arcade-key="q" aria-label="Tecla Q">Q</button>
@@ -6108,6 +6132,21 @@
               'shader': 'disabled',
               'video_threaded': 'enabled'
             };
+            // Fliperama, Metal Slugs e PrBoom usam os controles da própria página:
+            // o Virtual Gamepad do emulador fica desligado (celular e PC)
+            if (${gameObj.core === 'prboom' || selectedPlatform === 'Fliperama' || selectedPlatform === 'Metal Slugs'}) {
+              window.EJS_defaultOptions['virtual-gamepad'] = 'disabled';
+              // Aplica de novo ao iniciar: o EmulatorJS reexibe o gamepad em telas de toque
+              // e uma configuração salva no navegador pode religá-lo
+              window.EJS_onGameStart = function () {
+                var emu = window.EJS_emulator;
+                if (!emu) return;
+                emu.changeSettingOption('virtual-gamepad', 'disabled');
+                if (emu.virtualGamepad) emu.virtualGamepad.style.display = 'none';
+                var chave = document.getElementById('ejs_vp');
+                if (chave) chave.checked = false;
+              };
+            }
           <\/script>
           <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
         </body>
@@ -6285,6 +6324,7 @@
     function getControlProfile(game, platform) {
       if (platform === 'Fliperama' || platform === 'Metal Slugs' || game.core === 'prboom') return 'arcade';
       if (/^warcraft/i.test(game.title)) return 'warcraft';
+      if (/^powerslave$/i.test(game.title)) return 'powerslave';
       return 'other';
     }
 
@@ -7499,8 +7539,25 @@
       ArrowUp:    { key: 'ArrowUp',    code: 'ArrowUp',    keyCode: 38 },
       ArrowDown:  { key: 'ArrowDown',  code: 'ArrowDown',  keyCode: 40 },
       ArrowLeft:  { key: 'ArrowLeft',  code: 'ArrowLeft',  keyCode: 37 },
-      ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 }
+      ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+      KeyW:       { key: 'w',          code: 'KeyW',       keyCode: 87 },
+      KeyS:       { key: 's',          code: 'KeyS',       keyCode: 83 }
     };
+
+    const isPowerSlave = () => document.getElementById('emulatorModal').dataset.controls === 'powerslave';
+    let psWeapon = 0;
+    // Setores de 45° no sentido horário, começando pela direita
+    const PS_WEAPONS = [3, 8, 2, 7, 4, 5, 1, 6];
+
+    function firePsWeapon() {
+      const n = psWeapon;
+      psWeapon = 0;
+      if (!n) return false;
+      const spec = { key: String(n), code: 'Digit' + n, keyCode: 48 + n };
+      sendArcadeKey(spec, true);
+      setTimeout(() => sendArcadeKey(spec, false), 90);
+      return true;
+    }
 
     const CONTROL_KEYS = {
       ShiftLeft: { key: 'Shift',   code: 'ShiftLeft',   keyCode: 16, location: 1 },
@@ -7582,6 +7639,8 @@
       const spec = KEY_MAP[name];
       if (!spec || (isDown && activeKeys.has(name)) || (!isDown && !activeKeys.has(name))) return;
       if (isDown) activeKeys.add(name); else activeKeys.delete(name);
+      // PowerSlave: envia só para o jogo, sem acionar atalhos da página
+      if (isPowerSlave()) { sendArcadeKey(spec, isDown); return; }
       dispatchKeyEventToTargets(isDown ? 'keydown' : 'keyup', {
         key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode,
         shiftKey: shiftLatched, bubbles: true, cancelable: true
@@ -7589,7 +7648,7 @@
     }
 
     function clearDirKeys() {
-      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].forEach((k) => sendDirKey(k, false));
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS'].forEach((k) => sendDirKey(k, false));
     }
 
     function setKnobOffset(dx, dy) {
@@ -7610,13 +7669,21 @@
       const on = dist > (rect.width / 2) * deadzone.inner / 100;
       // Uma direção só entra se o dedo apontar o bastante para ela (evita diagonal sem querer)
       const side = dist * 0.42;
+      const ps = isPowerSlave();
+      // Modo lilás do PowerSlave: só escolhe a arma; a tecla sai ao soltar
+      if (ps && rightClickMode) {
+        const sector = Math.round(Math.atan2(dy, dx) / (Math.PI / 4));
+        psWeapon = on ? PS_WEAPONS[(sector + 8) % 8] : 0;
+        return;
+      }
       sendDirKey('ArrowLeft', on && dx < -side);
       sendDirKey('ArrowRight', on && dx > side);
-      sendDirKey('ArrowUp', on && dy < -side);
-      sendDirKey('ArrowDown', on && dy > side);
+      sendDirKey(ps ? 'KeyW' : 'ArrowUp', on && dy < -side);
+      sendDirKey(ps ? 'KeyS' : 'ArrowDown', on && dy > side);
     }
 
     function resetKnob() {
+      psWeapon = 0;
       layer.classList.remove('is-active');
       knob.style.transform = 'translate3d(0, 0, 0)';
     }
@@ -7871,6 +7938,16 @@
     function setRightMouseHold(nextHeld, clientX, clientY) {
       const held = Boolean(nextHeld);
       rightClickMode = held;
+      layer.classList.remove('is-ps-weapon');
+      // PowerSlave: o lilás troca de arma e não usa clique direito
+      if (isPowerSlave()) {
+        clearDirKeys();
+        layer.classList.remove('is-lilac-mode');
+        layer.classList.toggle('is-ps-weapon', held);
+        document.body.classList.remove('wargus-lilac-rightclick-active');
+        analogBase.setAttribute('aria-pressed', String(held));
+        return;
+      }
       layer.classList.toggle('is-lilac-mode', held);
       document.body.classList.toggle('wargus-lilac-rightclick-active', held && enabled);
       analogBase.setAttribute('aria-pressed', String(held));
@@ -7907,7 +7984,7 @@
       layer.classList.toggle('is-disabled', !enabled);
       rightLayer.classList.toggle('is-disabled', !enabled);
       syncTouchToggleVisibility();
-      document.body.classList.toggle('wargus-lilac-rightclick-active', enabled && rightClickMode);
+      document.body.classList.toggle('wargus-lilac-rightclick-active', enabled && rightClickMode && !isPowerSlave());
       if (!enabled) {
         releaseAllTouchControls();
       }
@@ -8016,18 +8093,27 @@
       z: { key: 'z', code: 'KeyZ', keyCode: 90 },
       x: { key: 'x', code: 'KeyX', keyCode: 88 },
       v: { key: 'v', code: 'KeyV', keyCode: 86 },
-      enter: { key: 'Enter', code: 'Enter', keyCode: 13 }
+      enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
+      // PowerSlave
+      ps_up: { key: '~', code: 'Quote', keyCode: 222, repeat: true },
+      ps_down: { key: ';', code: 'Slash', keyCode: 191, repeat: true },
+      ps_e: { key: 'e', code: 'KeyE', keyCode: 69 },
+      ps_fire: { key: ' ', code: 'Space', keyCode: 32 },
+      ps_a: { key: 'a', code: 'KeyA', keyCode: 65 },
+      ps_d: { key: 'd', code: 'KeyD', keyCode: 68 },
+      ps_jump: { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38 },
+      ps_crouch: { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40 }
     };
     const arcadeReleasers = [];
 
     // Envia só para o jogo, para não acionar os atalhos do menu da página
-    function sendArcadeKey(spec, isDown) {
+    function sendArcadeKey(spec, isDown, repeat) {
       const frame = document.getElementById('ejs-isolated-frame');
       if (!frame || !frame.contentWindow) return;
       frame.contentWindow.postMessage({
         type: 'ArcadeTouchKey',
         phase: isDown ? 'keydown' : 'keyup',
-        init: { key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode, bubbles: true, cancelable: true }
+        init: { key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode, repeat: Boolean(repeat), bubbles: true, cancelable: true }
       }, '*');
     }
 
@@ -8036,8 +8122,10 @@
       let pointer = null;
       let pressedAt = 0;
       let releaseTimer = null;
+      let repeatTimer = null;
 
       const keyUp = () => {
+        clearInterval(repeatTimer);
         clearTimeout(releaseTimer);
         releaseTimer = null;
         btn.classList.remove('is-pressed');
@@ -8060,6 +8148,8 @@
         try { btn.setPointerCapture(pointer); } catch (_) {}
         btn.classList.add('is-pressed');
         sendArcadeKey(spec, true);
+        clearInterval(repeatTimer);
+        if (spec.repeat) repeatTimer = setInterval(() => sendArcadeKey(spec, true, true), 50);
       });
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => btn.addEventListener(type, release));
       btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
@@ -8092,11 +8182,14 @@
     const showDz = () => ['inner', 'outer'].forEach((n) => {
       dzPanel.querySelector('[data-out="' + n + '"]').textContent = deadzone[n] + '%';
     });
+    const psDzBtn = document.getElementById('psDzBtn');
     const setDzOpen = (open) => {
+      if (psDzBtn) psDzBtn.setAttribute('aria-expanded', String(open));
       dzPanel.hidden = !open;
       if (dzBtn) dzBtn.setAttribute('aria-expanded', String(open));
     };
     showDz();
+    if (psDzBtn) psDzBtn.addEventListener('click', (e) => { e.stopPropagation(); setDzOpen(dzPanel.hidden); });
     if (dzBtn) dzBtn.addEventListener('click', (e) => { e.stopPropagation(); setDzOpen(dzPanel.hidden); });
     dzPanel.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -8125,7 +8218,7 @@
       if (cluster && cluster.contains(e.target)) return;
       e.preventDefault();
       const isArcade = document.getElementById('emulatorModal').dataset.controls === 'arcade';
-      if ((isArcade ? e.targetTouches.length : e.touches.length) >= 2) {
+      if ((isArcade || isPowerSlave() ? e.targetTouches.length : e.touches.length) >= 2) {
         clearDirKeys(); resetKnob(); primaryTouch = null;
         twoFingerDown = true; twoFingerStartTime = performance.now(); twoFingerMoved = false; rightClickFired = false;
         return;
@@ -8171,7 +8264,7 @@
         if (e.touches.length === 0) {
           if (!rightClickFired && (!twoFingerMoved || (performance.now() - twoFingerStartTime) < 350)) {
             const t = e.changedTouches[0];
-            if (t) sendRightClick(t.clientX, t.clientY);
+            if (t && !isPowerSlave()) sendRightClick(t.clientX, t.clientY);
             rightClickFired = true;
           }
           twoFingerDown = false; resetKnob();
@@ -8183,6 +8276,7 @@
       if (!ended) return;
       const wasTap = !primaryTouch.moved && (performance.now() - primaryTouch.startTime) <= TAP_MAX_MS;
       const x = ended.clientX, y = ended.clientY;
+      if (e.type === 'touchend') firePsWeapon();
       clearDirKeys(); resetKnob(); primaryTouch = null;
       if (wasTap) {
         const now = performance.now();
@@ -8240,6 +8334,7 @@
       const info = mouseDownPos;
       mouseDragging = false;
       mouseDownPos = null;
+      if (firePsWeapon() && info) info.moved = true;
       clearDirKeys();
       resetKnob();
       if (info && !info.moved && (performance.now() - info.t) <= TAP_MAX_MS) {
