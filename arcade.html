@@ -3013,8 +3013,8 @@
     top: 34px;
     bottom: 36px;
     width: 157px;
-    background: radial-gradient(circle at 50% 72%, rgba(127, 29, 29, 0.25) 0%, rgba(15, 23, 42, 0.90) 82%);
-    border: 1px solid rgba(0, 255, 255, 0.45);
+    background: transparent;
+    border: none;
     border-radius: 12px;
     display: flex;
     flex-direction: column;
@@ -3078,8 +3078,8 @@
     top: 35px;
     bottom: 38px;
     width: 90px;
-    background: radial-gradient(circle at 50% 35%, rgba(127, 29, 29, 0.25) 0%, rgba(15, 23, 42, 0.90) 82%);
-    border: 2px solid rgba(0, 255, 255, 0.45);
+    background: transparent;
+    border: none;
     border-radius: 12px;
     display: flex;
     align-items: center;
@@ -3162,6 +3162,21 @@
     .arcade-yellow { background: rgba(234, 179, 8, 0.65); }
     .arcade-coin { background: rgba(249, 115, 22, 0.65); }
     .arcade-start { background: rgba(34, 197, 94, 0.62); font-size: 16px; }
+    /* === Analógico maior e V / Enter / DZ no topo === */
+    #wargusPadsCluster { min-height: 0; max-height: none; }
+    #wargusAnalogBase { width: 200px; height: 200px; align-self: flex-start; margin-left: -6px; }
+    #wargusAnalogKnob { width: 84px; height: 84px; margin-left: -42px; margin-top: -42px; }
+    #emulatorModal[data-controls="arcade"] .arcade-left-matrix { justify-content: flex-start; }
+    .dz-btn { background: rgba(139, 92, 246, 0.68); }
+    .dz-btn[aria-expanded="true"] { opacity: 1; box-shadow: 0 0 16px rgba(196, 181, 253, 0.9); }
+    #dzPanel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 10080; width: 420px; padding: 20px; border-radius: 16px; background: rgba(15, 23, 42, 0.92); border: 2px solid #a78bfa; color: #fff; font: 700 20px 'Montserrat', sans-serif; text-align: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+    #dzPanel[hidden] { display: none; }
+    #dzPanel .dz-row { margin-top: 16px; }
+    #dzPanel small { display: block; margin-top: 4px; font-size: 13px; font-weight: 600; color: #c4b5fd; }
+    #dzPanel .dz-ctrl { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 8px; }
+    #dzPanel output { min-width: 90px; font-size: 26px; }
+    #dzPanel button { min-width: 72px; height: 56px; border-radius: 10px; border: 2px solid #c4b5fd; background: #4c1d95; color: #fff; font-size: 30px; font-weight: 900; cursor: pointer; }
+    #dzPanel .dz-save { margin-top: 18px; font-size: 26px; min-width: 120px; }
     /* === Jogo ampliado (botão wargusFullscreenBtn): mantém os controles touch === */
     #emulatorModal.is-game-expanded .emulator-topbar { display: none; }
     #emulatorModal.is-game-expanded .emulator-viewport { padding: 0; }
@@ -3547,6 +3562,7 @@
           <div class="arcade-left-matrix">
             <button type="button" class="arcade-btn arcade-coin" data-arcade-key="v" aria-label="Tecla V (ficha / select)">V</button>
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="enter" aria-label="Tecla Enter (start)">Enter</button>
+            <button type="button" id="wargusDzBtn" class="arcade-btn dz-btn" aria-expanded="false" aria-label="Ajustar Dead Zone do analógico">DZ</button>
           </div>
         </div>
         <div id="wargusAnalogBase"><div id="wargusAnalogKnob" aria-hidden="true"></div></div>
@@ -7424,8 +7440,15 @@
     let lastLayerTapY = 0;
     let tapTimer = null;
 
-    const MAX_KNOB_OFFSET = 46;
-    const DEADZONE = 14;
+    const MAX_KNOB_OFFSET = 70;
+    // Dead zone em % do raio do analógico (ajustável no botão DZ)
+    const DZ_LIMITS = { inner: { min: 5, max: 60, step: 5 }, outer: { min: 100, max: 250, step: 10 } };
+    const deadzone = { inner: 25, outer: 150 };
+    const clampDz = (name, v) => Math.max(DZ_LIMITS[name].min, Math.min(DZ_LIMITS[name].max, v));
+    try {
+      const saved = JSON.parse(localStorage.getItem('arcadeDeadzone')) || {};
+      ['inner', 'outer'].forEach((n) => { if (Number.isFinite(saved[n])) deadzone[n] = clampDz(n, saved[n]); });
+    } catch (e) {}
     const TAP_MAX_DIST = 12;
     const TAP_MAX_MS = 240;
     const DOUBLE_TAP_MAX_DIST = 42;
@@ -7534,6 +7557,21 @@
         dy *= MAX_KNOB_OFFSET / dist;
       }
       knob.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0px)';
+    }
+
+    // Recebe o deslocamento do dedo (em px da tela) e decide quais direções ficam ativas
+    function applyStick(dx, dy) {
+      const rect = analogBase.getBoundingClientRect();
+      const scale = (rect.width / analogBase.offsetWidth) || 1;
+      setKnobOffset(dx / scale, dy / scale);
+      const dist = Math.hypot(dx, dy);
+      const on = dist > (rect.width / 2) * deadzone.inner / 100;
+      // Uma direção só entra se o dedo apontar o bastante para ela (evita diagonal sem querer)
+      const side = dist * 0.42;
+      sendDirKey('ArrowLeft', on && dx < -side);
+      sendDirKey('ArrowRight', on && dx > side);
+      sendDirKey('ArrowUp', on && dy < -side);
+      sendDirKey('ArrowDown', on && dy > side);
     }
 
     function resetKnob() {
@@ -7995,6 +8033,50 @@
       releaseAllTouchControls();
     });
 
+    // Janela de ajuste da Dead Zone
+    const dzBtn = document.getElementById('wargusDzBtn');
+    const dzPanel = document.createElement('div');
+    dzPanel.id = 'dzPanel';
+    dzPanel.hidden = true;
+    const dzRow = (name, title, help) => '<div class="dz-row">' + title + '<small>' + help + '</small><div class="dz-ctrl">' +
+      '<button type="button" data-dz="' + name + '" data-dir="-1" aria-label="Diminuir">−</button><output data-out="' + name + '"></output>' +
+      '<button type="button" data-dz="' + name + '" data-dir="1" aria-label="Aumentar">+</button></div></div>';
+    dzPanel.innerHTML = 'Dead Zone' +
+      dzRow('inner', 'Interna', 'Área do centro que não mexe o personagem') +
+      dzRow('outer', 'Externa', 'Distância máxima; além dela o centro segue o dedo') +
+      '<button type="button" class="dz-save" aria-label="Salvar" title="Salvar">💾</button>';
+    (document.getElementById('emulatorViewport1280') || viewport).appendChild(dzPanel);
+
+    const showDz = () => ['inner', 'outer'].forEach((n) => {
+      dzPanel.querySelector('[data-out="' + n + '"]').textContent = deadzone[n] + '%';
+    });
+    const setDzOpen = (open) => {
+      dzPanel.hidden = !open;
+      if (dzBtn) dzBtn.setAttribute('aria-expanded', String(open));
+    };
+    showDz();
+    if (dzBtn) dzBtn.addEventListener('click', (e) => { e.stopPropagation(); setDzOpen(dzPanel.hidden); });
+    dzPanel.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = e.target.closest('button');
+      if (!b) return;
+      const name = b.getAttribute('data-dz');
+      if (name) {
+        deadzone[name] = clampDz(name, deadzone[name] + DZ_LIMITS[name].step * Number(b.getAttribute('data-dir')));
+        showDz();
+        return;
+      }
+      try {
+        localStorage.setItem('arcadeDeadzone', JSON.stringify(deadzone));
+        b.textContent = '✔';
+      } catch (err) {
+        b.textContent = '✖';
+      }
+      setTimeout(() => { b.textContent = '💾'; }, 1500);
+    });
+    window.addEventListener('arcade:controlsProfile', () => setDzOpen(false));
+    toggleBtn.addEventListener('click', () => setDzOpen(false));
+
     layer.addEventListener('touchstart', (e) => {
       if (!enabled) return;
       const cluster = document.getElementById('wargusPadsCluster');
@@ -8012,7 +8094,7 @@
       const t = e.changedTouches[0];
       layer.classList.add('is-active');
       primaryTouch = { id: t.identifier, startX: t.clientX, startY: t.clientY, centerX, centerY, startTime: performance.now(), moved: false };
-      setKnobOffset(t.clientX - centerX, t.clientY - centerY);
+      setKnobOffset(0, 0);
     }, { passive: false });
 
     layer.addEventListener('touchmove', (e) => {
@@ -8023,13 +8105,19 @@
       const t = Array.from(e.touches).find((x) => x.identifier === primaryTouch.id);
       if (!t) return;
       if (Math.hypot(t.clientX - primaryTouch.startX, t.clientY - primaryTouch.startY) > TAP_MAX_DIST) primaryTouch.moved = true;
-      const dx = t.clientX - primaryTouch.centerX;
-      const dy = t.clientY - primaryTouch.centerY;
-      setKnobOffset(dx, dy);
-      sendDirKey('ArrowLeft', dx < -DEADZONE);
-      sendDirKey('ArrowRight', dx > DEADZONE);
-      sendDirKey('ArrowUp', dy < -DEADZONE);
-      sendDirKey('ArrowDown', dy > DEADZONE);
+      let dx = t.clientX - primaryTouch.centerX;
+      let dy = t.clientY - primaryTouch.centerY;
+      // Zona externa: passou do limite, o centro acompanha o dedo (voltar fica rápido)
+      const limit = (analogBase.getBoundingClientRect().width / 2) * deadzone.outer / 100;
+      const dist = Math.hypot(dx, dy);
+      if (dist > limit) {
+        const extra = 1 - limit / dist;
+        primaryTouch.centerX += dx * extra;
+        primaryTouch.centerY += dy * extra;
+        dx -= dx * extra;
+        dy -= dy * extra;
+      }
+      applyStick(dx, dy);
     }, { passive: false });
 
     function onLayerEnd(e) {
@@ -8094,11 +8182,7 @@
       }
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
-      setKnobOffset(dx, dy);
-      sendDirKey('ArrowLeft', dx < -DEADZONE);
-      sendDirKey('ArrowRight', dx > DEADZONE);
-      sendDirKey('ArrowUp', dy < -DEADZONE);
-      sendDirKey('ArrowDown', dy > DEADZONE);
+      applyStick(dx, dy);
     });
     window.addEventListener('mousemove', (e) => {
       if (!mouseDragging || !enabled) return;
@@ -8107,11 +8191,7 @@
       const cy = rect.top + rect.height / 2;
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
-      setKnobOffset(dx, dy);
-      sendDirKey('ArrowLeft', dx < -DEADZONE);
-      sendDirKey('ArrowRight', dx > DEADZONE);
-      sendDirKey('ArrowUp', dy < -DEADZONE);
-      sendDirKey('ArrowDown', dy > DEADZONE);
+      applyStick(dx, dy);
     });
     window.addEventListener('mouseup', (e) => {
       if (!mouseDragging) return;
@@ -8275,7 +8355,7 @@
   function isIgnoredUiTarget(target) {
     return Boolean(
       target && target.closest &&
-      target.closest('#wargusTouchLayer, #wargusRightTouchLayer, .wargus-bottom-bar, .game-topbar, #calibraX')
+      target.closest('#wargusTouchLayer, #wargusRightTouchLayer, .wargus-bottom-bar, .game-topbar, #calibraX, #dzPanel')
     );
   }
 
