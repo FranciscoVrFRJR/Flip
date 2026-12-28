@@ -3009,7 +3009,7 @@
     --wargus-matrix-btn-w: 76px;
     --wargus-matrix-btn-h: 52px;
     position: absolute;
-    left: 5px;
+    left: 0px;
     top: 34px;
     bottom: 36px;
     width: 157px;
@@ -3056,11 +3056,11 @@
       position: absolute;
       inset: 0;
       z-index: 10055;
-      background: rgba(168, 85, 247, 0.10);
-      border: 2px solid rgba(216, 180, 254, 0.85);
+      background: rgba(168, 85, 247,0.0);
+      border: 2px solid rgba(216, 180, 254, 0.0);
       border-radius: 12px;
       touch-action: none;
-      cursor: crosshair;
+      cursor: none;
       pointer-events: none;
       box-shadow: inset 0 0 28px rgba(192, 132, 252, 0.32);
     }
@@ -3074,10 +3074,10 @@
 
     #wargusRightTouchLayer {
     position: absolute;
-    right: 12px;
+    right: 0px;
     top: 35px;
     bottom: 38px;
-    width: 112px;
+    width: 90px;
     background: radial-gradient(circle at 50% 35%, rgba(127, 29, 29, 0.25) 0%, rgba(15, 23, 42, 0.90) 82%);
     border: 2px solid rgba(0, 255, 255, 0.45);
     border-radius: 12px;
@@ -3144,6 +3144,32 @@
       background: radial-gradient(circle at 35% 32%, rgba(233, 213, 255, 0.88) 0%, rgba(168, 85, 247, 0.78) 62%, rgba(107, 33, 168, 0.88) 100%);
       border-color: rgba(243, 232, 255, 0.96);
     }
+    /* === Jogo ampliado (botão wargusFullscreenBtn): mantém os controles touch === */
+    #emulatorModal.is-game-expanded .emulator-topbar { display: none; }
+    #emulatorModal.is-game-expanded .emulator-viewport { padding: 0; }
+    #emulatorModal.is-game-expanded #emuActiveBox {
+      position: absolute;
+      left: 163px;
+      right: 128px;
+      top: 40px;
+      bottom: 4px;
+      width: 80%;
+      height: 90%;
+      max-width: none;
+      margin: 0;
+    }
+    /* Tamanho normal (wargusFullscreenBtn com aria-pressed="false") */
+    #emulatorModal:not(.is-game-expanded) #emuActiveBox { left: 33px; }
+    /* Toque desligado: sem painéis laterais, o jogo usa toda a largura */
+    #emulatorModal.is-game-expanded #wargusTouchLayer.is-disabled ~ #emuActiveBox {
+      left: 4px;
+      right: 4px;
+      bottom: 40px;
+      width: auto;
+      height: auto;
+    }
+    #emulatorModal.is-game-expanded .wargus-bottom-bar { left: 6px; gap: 6px; z-index: 10071; }
+    #emulatorModal.is-game-expanded #wargusTouchToggle { padding: 6px 5px; font-size: 10px; }
 </style>
 </head>
 <body>
@@ -5709,6 +5735,15 @@
               image-rendering: pixelated;
               image-rendering: crisp-edges;
             }
+            /* Barra lateral do js-dos oculta com touch ligado ou jogo ampliado */
+            html.arcade-hide-sidebar .sidebar,
+            html.arcade-hide-sidebar .sidebar-thin {
+              display: none !important;
+            }
+            /* remove também o espaço que o js-dos reserva para a barra */
+            html.arcade-hide-sidebar .jsdos-rso .window > .flex-row > .w-12 {
+              display: none !important;
+            }
             #jsdosFallbackErr {
               display: none;
               position: absolute;
@@ -5757,11 +5792,13 @@
               });
 
               function initPlayer() {
+                try { window.parent.__syncJsdosSidebar(); } catch (e) {}
                 if (typeof window.Dos === 'function') {
                   try {
                     const res = window.Dos(targetEl, {
                       url: bundleUrl,
                       autoStart: true,
+                      renderAspect: 'Fit',
                       onEvent: function (event) {
                         if (event === 'ci-ready') {
                           try { window.focus(); } catch (e) {}
@@ -6196,6 +6233,8 @@
       clearTimeout(splashHideTimeout);
       clearExternalTabLaunchTimer();
       hideEmulatorControlsAlert();
+      if (window.__setGameExpanded) window.__setGameExpanded(false);
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
 
       const modal = document.getElementById('emulatorModal');
       const container = document.getElementById('emuGameContainer');
@@ -6847,6 +6886,10 @@
       const vw = window.innerWidth || document.documentElement.clientWidth || 1280;
       const vh = window.innerHeight || document.documentElement.clientHeight || 720;
       const scale = Math.min(vw / 1280, vh / 720);
+      // Ampliado: o palco ocupa a tela inteira, sem faixas sobrando
+      const expanded = document.getElementById('emulatorModal').classList.contains('is-game-expanded');
+      emuStage.style.width = expanded ? `${vw / scale}px` : '';
+      emuStage.style.height = expanded ? `${vh / scale}px` : '';
       emuStage.style.transform = `scale(${scale})`;
     }
 
@@ -7774,16 +7817,37 @@
     });
 
     if (fsBtn) {
+      const modal = document.getElementById('emulatorModal');
+
+      const setGameExpanded = (expanded) => {
+        modal.classList.toggle('is-game-expanded', expanded);
+        fsBtn.setAttribute('aria-pressed', String(expanded));
+        fsBtn.textContent = expanded ? '🗗' : '⛶';
+        const label = expanded ? 'Voltar ao tamanho normal' : 'Tela cheia';
+        fsBtn.setAttribute('aria-label', label);
+        fsBtn.title = label;
+        fitEmulatorViewport1280();
+      };
+      window.__setGameExpanded = setGameExpanded;
+
       fsBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const modal = viewport.closest('.emulator-fullscreen-modal') || document.documentElement;
-        if (!document.fullscreenElement && modal.requestFullscreen) {
+        const expand = !modal.classList.contains('is-game-expanded');
+        setGameExpanded(expand);
+        // Tela cheia do navegador (se o aparelho não permitir, o jogo amplia mesmo assim)
+        if (expand && !document.fullscreenElement && modal.requestFullscreen) {
           modal.requestFullscreen().catch(() => {});
-          fsBtn.setAttribute('aria-pressed', 'true'); fsBtn.textContent = '🗗';
-        } else if (document.exitFullscreen) {
+        } else if (!expand && document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
-          fsBtn.setAttribute('aria-pressed', 'false'); fsBtn.textContent = '⛶';
         }
+        const frame = document.getElementById('ejs-isolated-frame');
+        fsBtn.blur();
+        if (frame && frame.contentWindow) frame.contentWindow.focus();
+      });
+
+      // Saiu da tela cheia pelo Esc ou pelo botão voltar do celular
+      document.addEventListener('fullscreenchange', () => {
+        if (!document.fullscreenElement) setGameExpanded(false);
       });
     }
 
@@ -8181,8 +8245,8 @@
   try { valor = Number(localStorage.getItem('arcadeAjusteX')) || 1; } catch (e) {}
   var bar = document.createElement('div');
   bar.id = 'calibraX';
-  bar.style.cssText = 'position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:10060;display:none;gap:6px;align-items:center;font:bold 13px sans-serif;color:#fff;background:#3b0764;border:1px solid #d8b4fe;border-radius:8px;padding:4px 8px';
-  bar.innerHTML = '<button type="button" data-d="-0.02" style="padding:4px 12px;cursor:pointer">X −</button><span></span><button type="button" data-d="0.02" style="padding:4px 12px;cursor:pointer">X +</button><button type="button" data-salvar style="padding:4px 10px;cursor:pointer">💾 Salvar</button>';
+  bar.style.cssText = 'position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:10060;display:none;gap:6px;align-items:center;font:bold 13px sans-serif;color:#fff;opacity:0.5;background:#3b0764;border:1px solid #d8b4fe;border-radius:8px;padding:4px 8px';
+  bar.innerHTML = '<button type="button" data-d="-0.02" style="padding:4px 12px;cursor:pointer">X −</button><span></span><button type="button" data-d="0.02" style="padding:4px 12px;cursor:pointer">X +</button><button type="button" data-salvar aria-label="Salvar" title="Salvar" style="padding:4px 10px;cursor:pointer">💾</button><button type="button" data-min aria-label="Minimizar" title="Minimizar" style="padding:4px 12px;cursor:pointer">−</button>';
   host.appendChild(bar);
   var label = bar.querySelector('span');
   function aplicar(v) {
@@ -8190,17 +8254,35 @@
     window.__arcadeAjusteX = valor;
     label.textContent = 'Ajuste X: ' + Math.round(valor * 100) + '%';
   }
+  // Minimizar: esconde tudo e deixa só o botão "+" para abrir de novo
+  var minBtn = bar.querySelector('[data-min]');
+  var minimizado = false;
+  try { minimizado = localStorage.getItem('arcadeAjusteXMin') === '1'; } catch (e) {}
+  function minimizar(m) {
+    minimizado = m;
+    Array.prototype.forEach.call(bar.children, function (el) {
+      if (el !== minBtn) el.style.display = m ? 'none' : '';
+    });
+    minBtn.textContent = m ? '+' : '−';
+    minBtn.title = m ? 'Abrir ajuste X' : 'Minimizar';
+    minBtn.setAttribute('aria-label', minBtn.title);
+    try { localStorage.setItem('arcadeAjusteXMin', m ? '1' : '0'); } catch (e) {}
+  }
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
+    if (b === minBtn) {
+      minimizar(!minimizado);
+      return;
+    }
     if (b.hasAttribute('data-salvar')) {
       try {
         localStorage.setItem('arcadeAjusteX', String(valor));
-        b.textContent = '✔ Salvo';
+        b.textContent = '✔';
       } catch (e) {
-        b.textContent = '✖ Não salvou';
+        b.textContent = '✖';
       }
-      setTimeout(function () { b.textContent = '💾 Salvar'; }, 1500);
+      setTimeout(function () { b.textContent = '💾'; }, 1500);
       return;
     }
     aplicar(valor + Number(b.getAttribute('data-d')));
@@ -8209,7 +8291,31 @@
     bar.style.display = document.body.classList.contains('wargus-lilac-rightclick-active') ? 'flex' : 'none';
   }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   aplicar(valor);
+  minimizar(minimizado);
 })();
+</script>
+<script>
+  /* Oculta a barra lateral do js-dos quando o touch está ligado ou o jogo está ampliado */
+  (function () {
+    const modal = document.getElementById('emulatorModal');
+    const touchLayer = document.getElementById('wargusTouchLayer');
+    if (!modal || !touchLayer) return;
+
+    window.__syncJsdosSidebar = function () {
+      const frame = document.getElementById('ejs-isolated-frame');
+      const doc = frame && frame.contentDocument;
+      if (!doc || !doc.getElementById('jsdosScreen')) return;
+      const hide = modal.classList.contains('is-game-expanded') || !touchLayer.classList.contains('is-disabled');
+      if (doc.documentElement.classList.contains('arcade-hide-sidebar') === hide) return;
+      doc.documentElement.classList.toggle('arcade-hide-sidebar', hide);
+      // Avisa o js-dos para recalcular o tamanho da tela
+      frame.contentWindow.dispatchEvent(new Event('resize'));
+    };
+
+    const observer = new MutationObserver(window.__syncJsdosSidebar);
+    observer.observe(modal, { attributes: true, attributeFilter: ['class'] });
+    observer.observe(touchLayer, { attributes: true, attributeFilter: ['class'] });
+  })();
 </script>
 </body>
 </html>
