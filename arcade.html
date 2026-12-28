@@ -3144,6 +3144,24 @@
       background: radial-gradient(circle at 35% 32%, rgba(233, 213, 255, 0.88) 0%, rgba(168, 85, 247, 0.78) 62%, rgba(107, 33, 168, 0.88) 100%);
       border-color: rgba(243, 232, 255, 0.96);
     }
+    /* === Perfis de controle: warcraft | arcade | other === */
+    .arcade-left-matrix, .arcade-right-matrix { display: none; }
+    #emulatorModal[data-controls="arcade"] .wargus-pad-top-row,
+    #emulatorModal[data-controls="arcade"] .wargus-right-matrix { display: none; }
+    #emulatorModal[data-controls="arcade"] .arcade-left-matrix { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; height: 100%; }
+    #emulatorModal[data-controls="arcade"] .arcade-right-matrix { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; }
+    /* Demais jogos: sem botões extras (só o analógico) até ganharem o próprio controle */
+    #emulatorModal[data-controls="other"] #wargusPadsCluster,
+    #emulatorModal[data-controls="other"] #wargusRightTouchLayer { display: none !important; }
+    #emulatorModal[data-controls="other"] #wargusAnalogBase { margin-top: auto; }
+    .arcade-btn { flex: 1 1 0; min-height: 0; max-height: 80px; width: 72px; padding: 0; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.55); color: #fff; font: 900 22px 'Montserrat', sans-serif; opacity: 0.75; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .arcade-btn.is-pressed { opacity: 1; transform: scale(0.93); box-shadow: 0 0 16px rgba(255, 255, 255, 0.7); }
+    .arcade-left-matrix .arcade-btn { flex: 0 0 68px; width: 120px; }
+    .arcade-blue { background: rgba(14, 165, 233, 0.65); }
+    .arcade-pink { background: rgba(236, 72, 153, 0.62); }
+    .arcade-yellow { background: rgba(234, 179, 8, 0.65); }
+    .arcade-coin { background: rgba(249, 115, 22, 0.65); }
+    .arcade-start { background: rgba(34, 197, 94, 0.62); font-size: 16px; }
     /* === Jogo ampliado (botão wargusFullscreenBtn): mantém os controles touch === */
     #emulatorModal.is-game-expanded .emulator-topbar { display: none; }
     #emulatorModal.is-game-expanded .emulator-viewport { padding: 0; }
@@ -3526,6 +3544,10 @@
               <button type="button" class="wargus-pad-btn wargus-btn-orange" data-fkey="F4" aria-label="Tecla F4">F4</button>
             </div>
           </div>
+          <div class="arcade-left-matrix">
+            <button type="button" class="arcade-btn arcade-coin" data-arcade-key="v" aria-label="Tecla V (ficha / select)">V</button>
+            <button type="button" class="arcade-btn arcade-start" data-arcade-key="enter" aria-label="Tecla Enter (start)">Enter</button>
+          </div>
         </div>
         <div id="wargusAnalogBase"><div id="wargusAnalogKnob" aria-hidden="true"></div></div>
       </div>
@@ -3537,6 +3559,15 @@
           <button type="button" id="wargusShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
           <button type="button" id="wargusAltCBtn" class="wargus-altc-btn" aria-label="Atalho Alt+C">Alt+C</button>
           <button type="button" id="wargusAttackBtn" class="wargus-attack-btn" aria-label="Atacar (Tecla A)">⚔️</button>
+        </div>
+        <div class="arcade-right-matrix">
+          <button type="button" class="arcade-btn arcade-blue" data-arcade-key="q" aria-label="Tecla Q">Q</button>
+          <button type="button" class="arcade-btn arcade-blue" data-arcade-key="e" aria-label="Tecla E">E</button>
+          <button type="button" class="arcade-btn arcade-pink" data-arcade-key="a" aria-label="Tecla A">A</button>
+          <button type="button" class="arcade-btn arcade-pink" data-arcade-key="s" aria-label="Tecla S">S</button>
+          <button type="button" class="arcade-btn arcade-pink" data-arcade-key="d" aria-label="Tecla D">D</button>
+          <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="z" aria-label="Tecla Z">Z</button>
+          <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="x" aria-label="Tecla X">X</button>
         </div>
       </div>
 
@@ -6193,6 +6224,12 @@
       }
     }
 
+    function getControlProfile(game, platform) {
+      if (platform === 'Fliperama' || platform === 'Metal Slugs' || game.core === 'prboom') return 'arcade';
+      if (/^warcraft/i.test(game.title)) return 'warcraft';
+      return 'other';
+    }
+
     function openEmulatorFullscreen() {
       if (isWhoAmIZoomOpen) {
         closeWhoAmIZoom(true);
@@ -6204,6 +6241,10 @@
       const modal = document.getElementById('emulatorModal');
       document.getElementById('emuPlatformBadge').textContent = selectedPlatform.toUpperCase();
       document.getElementById('emuGameTitle').textContent = selectedGame.title.toUpperCase();
+
+      // Define qual conjunto de botões touch este jogo usa
+      modal.dataset.controls = getControlProfile(selectedGame, selectedPlatform);
+      window.dispatchEvent(new CustomEvent('arcade:controlsProfile'));
 
       fitEmulatorViewport1280();
       modal.classList.add('engulf-active');
@@ -7884,12 +7925,83 @@
       attackBtn.addEventListener('touchstart', pressAttack, { passive: false }); attackBtn.addEventListener('click', pressAttack);
     }
 
+    // Botões de fliperama / DOOM: ficam pressionados enquanto o dedo estiver neles
+    const ARCADE_KEYS = {
+      q: { key: 'q', code: 'KeyQ', keyCode: 81 },
+      e: { key: 'e', code: 'KeyE', keyCode: 69 },
+      a: { key: 'a', code: 'KeyA', keyCode: 65 },
+      s: { key: 's', code: 'KeyS', keyCode: 83 },
+      // O EmulatorJS não usa a tecla D: o botão D envia Tab, que é o botão L2 dele
+      d: { key: 'Tab', code: 'Tab', keyCode: 9 },
+      z: { key: 'z', code: 'KeyZ', keyCode: 90 },
+      x: { key: 'x', code: 'KeyX', keyCode: 88 },
+      v: { key: 'v', code: 'KeyV', keyCode: 86 },
+      enter: { key: 'Enter', code: 'Enter', keyCode: 13 }
+    };
+    const arcadeReleasers = [];
+
+    // Envia só para o jogo, para não acionar os atalhos do menu da página
+    function sendArcadeKey(spec, isDown) {
+      const frame = document.getElementById('ejs-isolated-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage({
+        type: 'ArcadeTouchKey',
+        phase: isDown ? 'keydown' : 'keyup',
+        init: { key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode, bubbles: true, cancelable: true }
+      }, '*');
+    }
+
+    document.querySelectorAll('[data-arcade-key]').forEach((btn) => {
+      const spec = ARCADE_KEYS[btn.getAttribute('data-arcade-key')];
+      let pointer = null;
+      let pressedAt = 0;
+      let releaseTimer = null;
+
+      const keyUp = () => {
+        clearTimeout(releaseTimer);
+        releaseTimer = null;
+        btn.classList.remove('is-pressed');
+        sendArcadeKey(spec, false);
+      };
+      const release = (e) => {
+        if (pointer === null || (e && e.pointerId !== pointer)) return;
+        pointer = null;
+        // Toque muito rápido ainda precisa durar alguns quadros para o jogo perceber
+        releaseTimer = setTimeout(keyUp, Math.max(0, 70 - (performance.now() - pressedAt)));
+      };
+
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (pointer !== null) return;
+        if (releaseTimer) keyUp();
+        pointer = e.pointerId;
+        pressedAt = performance.now();
+        try { btn.setPointerCapture(pointer); } catch (_) {}
+        btn.classList.add('is-pressed');
+        sendArcadeKey(spec, true);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => btn.addEventListener(type, release));
+      btn.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+      btn.addEventListener('contextmenu', (e) => e.preventDefault());
+      arcadeReleasers.push(() => release());
+    });
+
+    const releaseArcadeButtons = () => arcadeReleasers.forEach((fn) => fn());
+    window.addEventListener('blur', releaseArcadeButtons);
+    document.addEventListener('visibilitychange', releaseArcadeButtons);
+    window.addEventListener('arcade:controlsProfile', () => {
+      releaseArcadeButtons();
+      releaseAllTouchControls();
+    });
+
     layer.addEventListener('touchstart', (e) => {
       if (!enabled) return;
       const cluster = document.getElementById('wargusPadsCluster');
       if (cluster && cluster.contains(e.target)) return;
       e.preventDefault();
-      if (e.touches.length >= 2) {
+      const isArcade = document.getElementById('emulatorModal').dataset.controls === 'arcade';
+      if ((isArcade ? e.targetTouches.length : e.touches.length) >= 2) {
         clearDirKeys(); resetKnob(); primaryTouch = null;
         twoFingerDown = true; twoFingerStartTime = performance.now(); twoFingerMoved = false; rightClickFired = false;
         return;
