@@ -3175,6 +3175,21 @@
     #wargusTouchLayer.is-ps-weapon #wargusAnalogBase { background: radial-gradient(circle at center, rgba(216, 180, 254, 0.42) 0%, rgba(147, 51, 234, 0.64) 66%, rgba(76, 29, 149, 0.78) 100%); border-color: #e9d5ff; }
     #wargusTouchLayer.is-ps-weapon #wargusAnalogKnob { background: radial-gradient(circle at 35% 32%, #faf5ff 0%, #c084fc 58%, #6b21a8 100%); border-color: #fff; }
     #psShiftBtn { margin-bottom: auto; width: var(--wargus-matrix-btn-w, 76px); height: var(--wargus-matrix-btn-h, 76px); }
+    /* === PowerSlave: analógico 2 (lado direito) === */
+    #wargusAnalogBase2 { display: none; }
+    #emulatorModal[data-controls="powerslave"] #wargusRightTouchLayer { overflow: visible; z-index: 10060; }
+    #emulatorModal[data-controls="powerslave"] #wargusAnalogBase2 { display: block; position: absolute; right: 2px; bottom: 12px; width: 200px; height: 200px; box-sizing: border-box; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: radial-gradient(circle, rgba(125, 211, 252, 0.25) 0%, rgba(56, 189, 248, 0.42) 66%, rgba(14, 116, 144, 0.55) 100%); border: 2px solid rgba(186, 230, 253, 0.7); }
+    #wargusAnalogKnob2 { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle at 35% 32%, #e0f2fe 0%, #38bdf8 62%, #0369a1 100%); border: 2px solid #e0f2fe; opacity: 0.85; }
+    #emulatorModal[data-controls="powerslave"] #wargusAnalogBase2.is-yellow { background: radial-gradient(circle, rgba(254, 240, 138, 0.35) 0%, rgba(250, 204, 21, 0.55) 66%, rgba(161, 98, 7, 0.65) 100%); border-color: #fef08a; }
+    #wargusAnalogBase2.is-yellow #wargusAnalogKnob2 { background: radial-gradient(circle at 35% 32%, #fefce8 0%, #facc15 62%, #a16207 100%); border-color: #fff; }
+    /* PowerSlave: colunas 80x80 no topo dos cantos (em tela baixa, viram uma fileira) */
+    #emulatorModal[data-controls="powerslave"] #wargusPadsCluster { position: static; }
+    #emulatorModal[data-controls="powerslave"] .ps-left-matrix,
+    #emulatorModal[data-controls="powerslave"] .ps-right-matrix { position: absolute; top: 8px; width: 256px; height: max(80px, calc(100% - 230px)); flex-direction: column; flex-wrap: wrap; justify-content: flex-start; align-content: flex-start; align-items: flex-start; gap: 8px; pointer-events: none; }
+    #emulatorModal[data-controls="powerslave"] .ps-left-matrix { left: 8px; }
+    #emulatorModal[data-controls="powerslave"] .ps-right-matrix { right: 8px; flex-wrap: wrap-reverse; }
+    #emulatorModal[data-controls="powerslave"] .ps-left-matrix > button,
+    #emulatorModal[data-controls="powerslave"] .ps-right-matrix > button { flex: 0 0 80px; width: 80px; height: 80px; max-height: 80px; margin: 0; pointer-events: auto; }
     /* === Analógico maior e V / Enter / DZ no topo === */
     #wargusPadsCluster { min-height: 0; max-height: none; }
     #wargusAnalogBase { width: 200px; height: 200px; align-self: flex-start; margin-left: -6px; }
@@ -3576,10 +3591,9 @@
             </div>
           </div>
           <div class="ps-left-matrix">
+            <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_esc" aria-label="Tecla Esc">ESC</button>
             <button type="button" id="psShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
-            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_up" aria-label="Olhar para cima">~</button>
-            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_down" aria-label="Olhar para baixo">;</button>
-            <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="ps_fire" aria-label="Atirar (Espaço)">🔥</button>
+            <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_tab" aria-label="Tecla Tab">TAB</button>
           </div>
           <div class="arcade-left-matrix">
             <button type="button" class="arcade-btn arcade-coin" data-arcade-key="v" aria-label="Tecla V (ficha / select)">V</button>
@@ -3602,11 +3616,9 @@
         <div class="ps-right-matrix">
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_enter" aria-label="Enter">Enter</button>
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_e" aria-label="Interagir (Tecla E)">E</button>
-            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_a" aria-label="Tecla A">←</button>
-            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_d" aria-label="Tecla D">→</button>
-            <button type="button" class="arcade-btn arcade-pink" data-arcade-key="ps_jump" aria-label="Pular">↑</button>
-            <button type="button" class="arcade-btn arcade-pink" data-arcade-key="ps_crouch" aria-label="Agachar">↓</button>
+            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_item" aria-label="Trocar item (tecla /)">/</button>
         </div>
+        <div id="wargusAnalogBase2" aria-label="Analógico 2 (dois toques alterna o modo)" aria-pressed="false"><div id="wargusAnalogKnob2" aria-hidden="true"></div></div>
         <div class="arcade-right-matrix">
           <button type="button" class="arcade-btn arcade-blue" data-arcade-key="q" aria-label="Tecla Q">Q</button>
           <button type="button" class="arcade-btn arcade-blue" data-arcade-key="e" aria-label="Tecla E">E</button>
@@ -8103,6 +8115,9 @@
       ps_down: { key: ';', code: 'Slash', keyCode: 191, repeat: true },
       ps_enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
       ps_e: { key: 'e', code: 'KeyE', keyCode: 69 },
+      ps_esc: { key: 'Escape', code: 'Escape', keyCode: 27 },
+      ps_tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
+      ps_item: { key: '/', code: 'Slash', keyCode: 191 },
       ps_fire: { key: ' ', code: 'Space', keyCode: 32 },
       ps_a: { key: 'a', code: 'KeyA', keyCode: 65 },
       ps_d: { key: 'd', code: 'KeyD', keyCode: 68 },
@@ -8163,6 +8178,88 @@
     });
 
     const releaseArcadeButtons = () => arcadeReleasers.forEach((fn) => fn());
+
+    // PowerSlave: analógico 2 (azul = mover/pular; amarelo = atirar e olhar)
+    (() => {
+      const base = document.getElementById('wargusAnalogBase2');
+      const stick = document.getElementById('wargusAnalogKnob2');
+      const held = new Map(); // tecla -> timer de repetição
+      let pointer = null, startX = 0, startY = 0, startAt = 0, moved = false;
+      let lastTap = 0, yellow = false, fireTimer = null;
+
+      const setKey = (name, down) => {
+        if (down === held.has(name)) return;
+        const spec = ARCADE_KEYS[name];
+        if (down) {
+          sendArcadeKey(spec, true);
+          held.set(name, spec.repeat ? setInterval(() => sendArcadeKey(spec, true, true), 50) : null);
+        } else {
+          clearInterval(held.get(name));
+          held.delete(name);
+          sendArcadeKey(spec, false);
+        }
+      };
+      const releaseKeys = () => Array.from(held.keys()).forEach((name) => setKey(name, false));
+
+      const move = (e) => {
+        const r = base.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2);
+        const dy = e.clientY - (r.top + r.height / 2);
+        const dist = Math.hypot(dx, dy);
+        const k = Math.min(1, (r.width * 0.29) / (dist || 1)) * (base.offsetWidth / r.width || 1);
+        stick.style.transform = 'translate(' + (dx * k) + 'px, ' + (dy * k) + 'px)';
+        const on = dist > (r.width / 2) * deadzone.inner / 100;
+        const side = dist * 0.42;
+        setKey('ps_a', on && dx < -side);
+        setKey('ps_d', on && dx > side);
+        setKey(yellow ? 'ps_up' : 'ps_jump', on && dy < -side);
+        setKey(yellow ? 'ps_down' : 'ps_crouch', on && dy > side);
+      };
+
+      const end = (e) => {
+        if (pointer === null || (e && e.pointerId !== pointer)) return;
+        pointer = null;
+        stick.style.transform = '';
+        const now = performance.now();
+        const fired = held.has('ps_fire');
+        Array.from(held.keys()).filter((n) => n !== 'ps_fire').forEach((n) => setKey(n, false));
+        // Um toque curto ainda precisa durar alguns quadros para o tiro sair
+        if (fired) fireTimer = setTimeout(() => setKey('ps_fire', false), Math.max(0, 70 - (now - startAt)));
+        const tap = e && e.type === 'pointerup' && !moved && now - startAt < 240;
+        if (tap && lastTap && now - lastTap < 360) {
+          lastTap = 0;
+          yellow = !yellow;
+          releaseKeys();
+          base.classList.toggle('is-yellow', yellow);
+          base.setAttribute('aria-pressed', String(yellow));
+        } else {
+          lastTap = tap ? now : 0;
+        }
+      };
+
+      base.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (pointer !== null) return;
+        clearTimeout(fireTimer);
+        pointer = e.pointerId;
+        startX = e.clientX; startY = e.clientY;
+        startAt = performance.now();
+        moved = false;
+        try { base.setPointerCapture(pointer); } catch (_) {}
+        if (yellow) setKey('ps_fire', true);
+        move(e);
+      });
+      base.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== pointer) return;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) moved = true;
+        move(e);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => base.addEventListener(type, end));
+      base.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+      base.addEventListener('contextmenu', (e) => e.preventDefault());
+      arcadeReleasers.push(() => { end(); clearTimeout(fireTimer); releaseKeys(); });
+    })();
     window.addEventListener('blur', releaseArcadeButtons);
     document.addEventListener('visibilitychange', releaseArcadeButtons);
     window.addEventListener('arcade:controlsProfile', () => {
