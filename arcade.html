@@ -8185,7 +8185,7 @@
 
     const releaseArcadeButtons = () => arcadeReleasers.forEach((fn) => fn());
 
-    // PowerSlave: analógico 2 (cima/baixo = olhar; amarelo também atira)
+    // PowerSlave: analógico 2 (cima/baixo = olhar; esquerda/direita = girar; amarelo: giro lento e atira após 1 s)
     (() => {
       const base = document.getElementById('wargusAnalogBase2');
       const stick = document.getElementById('wargusAnalogKnob2');
@@ -8205,7 +8205,29 @@
           sendArcadeKey(spec, false);
         }
       };
-      const releaseKeys = () => Array.from(held.keys()).forEach((name) => setKey(name, false));
+
+      // Amarelo: o giro é pulsado (ligado/desligado) para ficar cerca de 50% mais lento
+      const TURN_ON_MS = 50, TURN_OFF_MS = 50;
+      const FIRE_DELAY_MS = 1000; // amarelo: segurar o dedo este tempo para começar a atirar
+      let turnDir = null, turnTimer = null;
+      const setTurn = (dir) => {
+        if (dir === turnDir) return;
+        clearTimeout(turnTimer);
+        if (turnDir) setKey(turnDir, false);
+        turnDir = dir;
+        if (!dir) return;
+        if (!yellow) { setKey(dir, true); return; }
+        const pulse = (down) => {
+          setKey(dir, down);
+          turnTimer = setTimeout(() => pulse(!down), down ? TURN_ON_MS : TURN_OFF_MS);
+        };
+        pulse(true);
+      };
+      const releaseKeys = () => {
+        clearTimeout(fireTimer);
+        setTurn(null);
+        Array.from(held.keys()).forEach((name) => setKey(name, false));
+      };
 
       const move = (e) => {
         const r = base.getBoundingClientRect();
@@ -8216,8 +8238,7 @@
         stick.style.transform = 'translate(' + (dx * k) + 'px, ' + (dy * k) + 'px)';
         const on = dist > (r.width / 2) * deadzone.inner / 100;
         const side = dist * 0.42;
-        setKey('ps_left', !yellow && on && dx < -side);
-        setKey('ps_right', !yellow && on && dx > side);
+        setTurn(on && dx < -side ? 'ps_left' : on && dx > side ? 'ps_right' : null);
         setKey('ps_up', on && dy < -side);
         setKey('ps_down', on && dy > side);
       };
@@ -8227,15 +8248,11 @@
         pointer = null;
         stick.style.transform = '';
         const now = performance.now();
-        const fired = held.has('ps_fire');
-        Array.from(held.keys()).filter((n) => n !== 'ps_fire').forEach((n) => setKey(n, false));
-        // Um toque curto ainda precisa durar alguns quadros para o tiro sair
-        if (fired) fireTimer = setTimeout(() => setKey('ps_fire', false), Math.max(0, 70 - (now - startAt)));
+        releaseKeys(); // solta giro, olhar e tiro, e cancela o tiro ainda não iniciado
         const tap = e && e.type === 'pointerup' && !moved && now - startAt < 240;
         if (tap && lastTap && now - lastTap < 360) {
           lastTap = 0;
           yellow = !yellow;
-          releaseKeys();
           base.classList.toggle('is-yellow', yellow);
           base.setAttribute('aria-pressed', String(yellow));
         } else {
@@ -8253,7 +8270,7 @@
         startAt = performance.now();
         moved = false;
         try { base.setPointerCapture(pointer); } catch (_) {}
-        if (yellow) setKey('ps_fire', true);
+        if (yellow) fireTimer = setTimeout(() => setKey('ps_fire', true), FIRE_DELAY_MS);
         move(e);
       });
       base.addEventListener('pointermove', (e) => {
@@ -8264,7 +8281,7 @@
       ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => base.addEventListener(type, end));
       base.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
       base.addEventListener('contextmenu', (e) => e.preventDefault());
-      arcadeReleasers.push(() => { end(); clearTimeout(fireTimer); releaseKeys(); });
+      arcadeReleasers.push(() => { end(); releaseKeys(); });
     })();
     window.addEventListener('blur', releaseArcadeButtons);
     document.addEventListener('visibilitychange', releaseArcadeButtons);
