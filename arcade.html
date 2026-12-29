@@ -8216,8 +8216,8 @@
         stick.style.transform = 'translate(' + (dx * k) + 'px, ' + (dy * k) + 'px)';
         const on = dist > (r.width / 2) * deadzone.inner / 100;
         const side = dist * 0.42;
-        setKey('ps_left', on && dx < -side);
-        setKey('ps_right', on && dx > side);
+        setKey('ps_left', !yellow && on && dx < -side);
+        setKey('ps_right', !yellow && on && dx > side);
         setKey('ps_up', on && dy < -side);
         setKey('ps_down', on && dy > side);
       };
