@@ -3174,7 +3174,7 @@
     #emulatorModal[data-controls="powerslave"] .ps-left-matrix { justify-content: flex-end; }
     #wargusTouchLayer.is-ps-weapon #wargusAnalogBase { background: radial-gradient(circle at center, rgba(216, 180, 254, 0.42) 0%, rgba(147, 51, 234, 0.64) 66%, rgba(76, 29, 149, 0.78) 100%); border-color: #e9d5ff; }
     #wargusTouchLayer.is-ps-weapon #wargusAnalogKnob { background: radial-gradient(circle at 35% 32%, #faf5ff 0%, #c084fc 58%, #6b21a8 100%); border-color: #fff; }
-    #psDzBtn { margin-bottom: auto; }
+    #psShiftBtn { margin-bottom: auto; width: var(--wargus-matrix-btn-w, 76px); height: var(--wargus-matrix-btn-h, 76px); }
     /* === Analógico maior e V / Enter / DZ no topo === */
     #wargusPadsCluster { min-height: 0; max-height: none; }
     #wargusAnalogBase { width: 200px; height: 200px; align-self: flex-start; margin-left: -6px; }
@@ -3576,7 +3576,7 @@
             </div>
           </div>
           <div class="ps-left-matrix">
-            <button type="button" id="psDzBtn" class="arcade-btn dz-btn" aria-expanded="false" aria-label="Ajustar Dead Zone do analógico">DZ</button>
+            <button type="button" id="psShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
             <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_up" aria-label="Olhar para cima">~</button>
             <button type="button" class="arcade-btn arcade-blue" data-arcade-key="ps_down" aria-label="Olhar para baixo">;</button>
             <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="ps_fire" aria-label="Atirar (Espaço)">🔥</button>
@@ -7602,11 +7602,13 @@
     function setShiftLatched(nextState) {
       shiftLatched = Boolean(nextState);
       dispatchRawKey(CONTROL_KEYS.ShiftLeft, shiftLatched, { shiftKey: shiftLatched });
-      if (shiftBtn) {
-        shiftBtn.classList.toggle('is-latched', shiftLatched);
-        shiftBtn.setAttribute('aria-pressed', String(shiftLatched));
-        shiftBtn.textContent = shiftLatched ? 'Shift: ON' : 'Shift: OFF';
-      }
+      [shiftBtn, document.getElementById('psShiftBtn')].forEach((btn) => {
+        if (!btn) return;
+        btn.classList.toggle('is-latched', shiftLatched);
+        btn.setAttribute('aria-pressed', String(shiftLatched));
+        btn.setAttribute('aria-label', shiftLatched ? 'Shift Esquerdo (Shift: ON)' : 'Shift Esquerdo (Shift: OFF)');
+        btn.textContent = shiftLatched ? 'Shift: ON' : 'Shift: OFF';
+      });
     }
 
     function triggerShiftFKey(fkeyName) {
@@ -8068,10 +8070,11 @@
       btn.addEventListener('touchstart', press, { passive: false }); btn.addEventListener('click', press);
     });
 
-    if (shiftBtn) {
+    [shiftBtn, document.getElementById('psShiftBtn')].forEach((btn) => {
+      if (!btn) return;
       const toggleShift = (e) => { e.preventDefault(); e.stopPropagation(); setShiftLatched(!shiftLatched); };
-      shiftBtn.addEventListener('touchstart', toggleShift, { passive: false }); shiftBtn.addEventListener('click', toggleShift);
-    }
+      btn.addEventListener('touchstart', toggleShift, { passive: false }); btn.addEventListener('click', toggleShift);
+    });
 
     if (altCBtn) {
       const pressAltC = (e) => { e.preventDefault(); e.stopPropagation(); altCBtn.classList.add('is-pressed'); triggerAltC(); setTimeout(() => altCBtn.classList.remove('is-pressed'), 120); };
@@ -8184,14 +8187,11 @@
     const showDz = () => ['inner', 'outer'].forEach((n) => {
       dzPanel.querySelector('[data-out="' + n + '"]').textContent = deadzone[n] + '%';
     });
-    const psDzBtn = document.getElementById('psDzBtn');
     const setDzOpen = (open) => {
-      if (psDzBtn) psDzBtn.setAttribute('aria-expanded', String(open));
       dzPanel.hidden = !open;
       if (dzBtn) dzBtn.setAttribute('aria-expanded', String(open));
     };
     showDz();
-    if (psDzBtn) psDzBtn.addEventListener('click', (e) => { e.stopPropagation(); setDzOpen(dzPanel.hidden); });
     if (dzBtn) dzBtn.addEventListener('click', (e) => { e.stopPropagation(); setDzOpen(dzPanel.hidden); });
     dzPanel.addEventListener('click', (e) => {
       e.stopPropagation();
