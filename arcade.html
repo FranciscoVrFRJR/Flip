@@ -3594,6 +3594,7 @@
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_esc" aria-label="Tecla Esc">ESC</button>
             <button type="button" id="psShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_tab" aria-label="Tecla Tab">TAB</button>
+            <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="ps_fire" aria-label="Atirar (Espaço)">🔥</button>
           </div>
           <div class="arcade-left-matrix">
             <button type="button" class="arcade-btn arcade-coin" data-arcade-key="v" aria-label="Tecla V (ficha / select)">V</button>
@@ -7553,6 +7554,8 @@
       ArrowDown:  { key: 'ArrowDown',  code: 'ArrowDown',  keyCode: 40 },
       ArrowLeft:  { key: 'ArrowLeft',  code: 'ArrowLeft',  keyCode: 37 },
       ArrowRight: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+      KeyA:       { key: 'a',          code: 'KeyA',       keyCode: 65 },
+      KeyD:       { key: 'd',          code: 'KeyD',       keyCode: 68 },
       KeyW:       { key: 'w',          code: 'KeyW',       keyCode: 87 },
       KeyS:       { key: 's',          code: 'KeyS',       keyCode: 83 }
     };
@@ -7663,7 +7666,7 @@
     }
 
     function clearDirKeys() {
-      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS'].forEach((k) => sendDirKey(k, false));
+      ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyS', 'KeyA', 'KeyD'].forEach((k) => sendDirKey(k, false));
     }
 
     function setKnobOffset(dx, dy) {
@@ -7691,8 +7694,8 @@
         psWeapon = on ? PS_WEAPONS[(sector + 8) % 8] : 0;
         return;
       }
-      sendDirKey('ArrowLeft', on && dx < -side);
-      sendDirKey('ArrowRight', on && dx > side);
+      sendDirKey(ps ? 'KeyA' : 'ArrowLeft', on && dx < -side);
+      sendDirKey(ps ? 'KeyD' : 'ArrowRight', on && dx > side);
       sendDirKey(ps ? 'KeyW' : 'ArrowUp', on && dy < -side);
       sendDirKey(ps ? 'KeyS' : 'ArrowDown', on && dy > side);
     }
@@ -8115,6 +8118,8 @@
       ps_down: { key: ';', code: 'Slash', keyCode: 191, repeat: true },
       ps_enter: { key: 'Enter', code: 'Enter', keyCode: 13 },
       ps_e: { key: 'e', code: 'KeyE', keyCode: 69 },
+      ps_left: { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37 },
+      ps_right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
       ps_esc: { key: 'Escape', code: 'Escape', keyCode: 27 },
       ps_tab: { key: 'Tab', code: 'Tab', keyCode: 9 },
       ps_item: { key: '/', code: 'Slash', keyCode: 191 },
@@ -8210,8 +8215,8 @@
         stick.style.transform = 'translate(' + (dx * k) + 'px, ' + (dy * k) + 'px)';
         const on = dist > (r.width / 2) * deadzone.inner / 100;
         const side = dist * 0.42;
-        setKey('ps_a', on && dx < -side);
-        setKey('ps_d', on && dx > side);
+        setKey('ps_left', on && dx < -side);
+        setKey('ps_right', on && dx > side);
         setKey(yellow ? 'ps_up' : 'ps_jump', on && dy < -side);
         setKey(yellow ? 'ps_down' : 'ps_crouch', on && dy > side);
       };
