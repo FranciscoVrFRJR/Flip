@@ -3205,6 +3205,26 @@
     #dzPanel output { min-width: 90px; font-size: 26px; }
     #dzPanel button { min-width: 72px; height: 56px; border-radius: 10px; border: 2px solid #c4b5fd; background: #4c1d95; color: #fff; font-size: 30px; font-weight: 900; cursor: pointer; }
     #dzPanel .dz-save { margin-top: 18px; font-size: 26px; min-width: 120px; }
+    #dzPanel { max-height: 92vh; overflow-y: auto; width: 470px; padding: 16px 18px; font-size: 17px; }
+    #dzPanel .dz-colors { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+    #dzPanel .dz-color-btn { min-width: 0; height: 42px; font-size: 13px; font-weight: 800; border-radius: 10px; opacity: 0.72; }
+    #dzPanel .dz-color-btn.is-active { opacity: 1; transform: scale(1.03); box-shadow: 0 0 0 2px #fff; }
+    #dzPanel .dz-color-btn[data-dz-color="red"] { background: #991b1b; border-color: #f87171; }
+    #dzPanel .dz-color-btn[data-dz-color="lilac"] { background: #6b21a8; border-color: #e9d5ff; }
+    #dzPanel .dz-color-btn[data-dz-color="blue"] { background: #1d4ed8; border-color: #93c5fd; }
+    #dzPanel .dz-color-btn[data-dz-color="yellow"] { background: #a16207; border-color: #fde047; color: #fef9c3; }
+    #dzPanel .dz-target-badge { margin-top: 8px; font-size: 12px; color: #ddd6fe; }
+    #dzPanel .dz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+    #dzPanel .dz-row { margin-top: 0; padding: 8px; border-radius: 10px; background: rgba(30, 41, 59, 0.75); border: 1px solid rgba(196, 181, 253, 0.35); }
+    #dzPanel .dz-row.is-wide { grid-column: 1 / -1; }
+    #dzPanel small { font-size: 11px; }
+    #dzPanel .dz-ctrl { gap: 10px; margin-top: 6px; }
+    #dzPanel output { min-width: 66px; font-size: 18px; }
+    #dzPanel button.dz-step { min-width: 50px; height: 40px; font-size: 22px; }
+    #dzPanel .dz-toggle { min-width: 110px; height: 38px; font-size: 13px; margin-top: 6px; }
+    #dzPanel .dz-actions { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+    #dzPanel .dz-save { margin-top: 0; font-size: 18px; min-width: 120px; height: 44px; }
+    #dzPanel .dz-reset { font-size: 14px; min-width: 110px; height: 44px; background: #334155; border-color: #94a3b8; }
     /* === Jogo ampliado (botão wargusFullscreenBtn): mantém os controles touch === */
     #emulatorModal.is-game-expanded .emulator-topbar { display: none; }
     #emulatorModal.is-game-expanded .emulator-viewport { padding: 0; }
@@ -3591,7 +3611,7 @@
             </div>
           </div>
           <div class="ps-left-matrix">
-            <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_esc" aria-label="Tecla Esc">ESC</button>
+            <button type="button" id="psDzBtn" class="arcade-btn dz-btn" aria-expanded="false" aria-label="Ajustar Dead Zone do analógico">DZ</button>
             <button type="button" id="psShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_tab" aria-label="Tecla Tab">TAB</button>
             <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="ps_fire" aria-label="Atirar (Espaço)">🔥</button>
@@ -7538,14 +7558,65 @@
     let tapTimer = null;
 
     const MAX_KNOB_OFFSET = 70;
-    // Dead zone em % do raio do analógico (ajustável no botão DZ)
-    const DZ_LIMITS = { inner: { min: 5, max: 60, step: 5 }, outer: { min: 100, max: 250, step: 10 } };
-    const deadzone = { inner: 25, outer: 150 };
+    // Dead zone em % do raio do analógico (perfis por cor: vermelho, lilás, azul, amarelo)
+    const DZ_LIMITS = {
+      inner: { min: 5, max: 60, step: 5 },
+      outer: { min: 100, max: 250, step: 10 },
+      deadX: { min: 5, max: 75, step: 5 },
+      deadY: { min: 5, max: 75, step: 5 },
+      cone:  { min: 0, max: 80, step: 5 },
+      pwm:   { min: 0, max: 100, step: 10 }
+    };
+    const DZ_COLOR_META = {
+      red:    { label: 'Vermelho', target: 'wargusAnalogBase (base)' },
+      lilac:  { label: 'Lilás',    target: 'wargusAnalogBase (modo lilás)' },
+      blue:   { label: 'Azul',     target: 'wargusAnalogBase2 (base)' },
+      yellow: { label: 'Amarelo',  target: 'wargusAnalogBase2 (2 cliques)' }
+    };
+    const makeDefaultDz = (color) => ({
+      inner: 25,
+      outer: 150,
+      deadX: color === 'blue' || color === 'yellow' ? 35 : 25,
+      deadY: 20,
+      cone:  color === 'blue' || color === 'yellow' ? 45 : 20,
+      pwm:   color === 'yellow' ? 50 : (color === 'blue' ? 75 : 0)
+    });
+    const dzProfiles = {
+      red: makeDefaultDz('red'),
+      lilac: makeDefaultDz('lilac'),
+      blue: makeDefaultDz('blue'),
+      yellow: makeDefaultDz('yellow')
+    };
+    let activeDzColor = 'red';
     const clampDz = (name, v) => Math.max(DZ_LIMITS[name].min, Math.min(DZ_LIMITS[name].max, v));
     try {
-      const saved = JSON.parse(localStorage.getItem('arcadeDeadzone')) || {};
-      ['inner', 'outer'].forEach((n) => { if (Number.isFinite(saved[n])) deadzone[n] = clampDz(n, saved[n]); });
+      const savedV2 = JSON.parse(localStorage.getItem('arcadeDeadzoneProfilesV2')) || {};
+      Object.keys(dzProfiles).forEach((c) => {
+        if (savedV2[c] && typeof savedV2[c] === 'object') {
+          Object.keys(DZ_LIMITS).forEach((k) => {
+            if (Number.isFinite(savedV2[c][k])) dzProfiles[c][k] = clampDz(k, savedV2[c][k]);
+          });
+        }
+      });
+      if (!savedV2.red) {
+        const legacy = JSON.parse(localStorage.getItem('arcadeDeadzone')) || {};
+        ['inner', 'outer'].forEach((n) => {
+          if (Number.isFinite(legacy[n])) {
+            dzProfiles.red[n] = clampDz(n, legacy[n]);
+            dzProfiles.blue[n] = clampDz(n, legacy[n]);
+          }
+        });
+      }
     } catch (e) {}
+    const deadzone = dzProfiles.red;
+    const getDzProfile = (color) => dzProfiles[color] || dzProfiles.red;
+    window.__arcadeDzProfiles = dzProfiles;
+    window.__setArcadeDzColor = (color) => {
+      if (DZ_COLOR_META[color]) {
+        activeDzColor = color;
+        if (typeof window.__syncDzPanel === 'function') window.__syncDzPanel();
+      }
+    };
     const TAP_MAX_DIST = 12;
     const TAP_MAX_MS = 240;
     const DOUBLE_TAP_MAX_DIST = 42;
@@ -8185,7 +8256,7 @@
 
     const releaseArcadeButtons = () => arcadeReleasers.forEach((fn) => fn());
 
-    // PowerSlave: analógico 2 (cima/baixo = olhar; esquerda/direita = girar; amarelo: giro lento e atira após 1 s)
+    // PowerSlave: analógico 2 com Deadzone Axial + Cone de Caminhada + PWM por cor (azul / amarelo)
     (() => {
       const base = document.getElementById('wargusAnalogBase2');
       const stick = document.getElementById('wargusAnalogKnob2');
@@ -8206,130 +8277,245 @@
         }
       };
 
-      // Amarelo: o giro é pulsado (ligado/desligado) para ficar cerca de 50% mais lento
-      const TURN_ON_MS = 50, TURN_OFF_MS = 50;
-      const FIRE_DELAY_MS = 1000; // amarelo: segurar o dedo este tempo para começar a atirar
-      let turnDir = null, turnTimer = null;
-      const setTurn = (dir) => {
-        if (dir === turnDir) return;
+      // PWM (pulso) para giro suave proporcional ao deslocamento do dedo
+      const PWM_PERIOD_MS = 90;
+      let turnDir = null, turnDuty = 0, turnTimer = null, turnPhaseDown = false;
+      const stopTurnLoop = () => {
         clearTimeout(turnTimer);
+        turnTimer = null;
+        turnPhaseDown = false;
         if (turnDir) setKey(turnDir, false);
+      };
+      const setTurnPwm = (dir, duty) => {
+        const clampedDuty = dir ? Math.max(0.15, Math.min(1, duty)) : 0;
+        if (dir === turnDir && Math.abs(clampedDuty - turnDuty) < 0.08 && turnTimer) return;
+        stopTurnLoop();
         turnDir = dir;
+        turnDuty = clampedDuty;
         if (!dir) return;
-        if (!yellow) { setKey(dir, true); return; }
-        const pulse = (down) => {
+        if (turnDuty >= 0.96) {
+          setKey(dir, true);
+          return;
+        }
+        const onMs = Math.max(14, Math.round(PWM_PERIOD_MS * turnDuty));
+        const offMs = Math.max(14, Math.round(PWM_PERIOD_MS * (1 - turnDuty)));
+        const step = (down) => {
+          turnPhaseDown = down;
           setKey(dir, down);
-          turnTimer = setTimeout(() => pulse(!down), down ? TURN_ON_MS : TURN_OFF_MS);
+          turnTimer = setTimeout(() => step(!down), down ? onMs : offMs);
         };
-        pulse(true);
+        step(true);
       };
       const releaseKeys = () => {
         clearTimeout(fireTimer);
-        setTurn(null);
+        stopTurnLoop();
+        turnDir = null;
+        turnDuty = 0;
         Array.from(held.keys()).forEach((name) => setKey(name, false));
       };
 
       const move = (e) => {
         const r = base.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
+        const radius = r.width / 2 || 1;
+        const dx = e.clientX - (r.left + radius);
+        const dy = e.clientY - (r.top + radius);
         const dist = Math.hypot(dx, dy);
         const k = Math.min(1, (r.width * 0.29) / (dist || 1)) * (base.offsetWidth / r.width || 1);
         stick.style.transform = 'translate(' + (dx * k) + 'px, ' + (dy * k) + 'px)';
-        const on = dist > (r.width / 2) * deadzone.inner / 100;
-        const side = dist * 0.42;
-        setTurn(on && dx < -side ? 'ps_left' : on && dx > side ? 'ps_right' : null);
-        setKey('ps_up', on && dy < -side);
-        setKey('ps_down', on && dy > side);
+
+        const cfg = getDzProfile(yellow ? 'yellow' : 'blue');
+        const distRatio = dist / radius;
+        const innerRatio = cfg.inner / 100;
+        const outerRatio = Math.max(innerRatio + 0.05, cfg.outer / 100);
+
+        if (distRatio < innerRatio) {
+          setTurnPwm(null, 0);
+          setKey('ps_up', false);
+          setKey('ps_down', false);
+          return;
+        }
+
+        const nx = dx / radius;
+        const ny = dy / radius;
+        const coneFactor = 1 + (cfg.cone / 100);
+        const forwardDominant = Math.abs(ny) > Math.abs(nx) * coneFactor;
+        const effDeadX = (cfg.deadX / 100) * (forwardDominant ? 1.65 : 1);
+        const effDeadY = cfg.deadY / 100;
+
+        setKey('ps_up', ny < -effDeadY);
+        setKey('ps_down', ny > effDeadY);
+
+        const absX = Math.abs(nx);
+        if (absX <= effDeadX) {
+          setTurnPwm(null, 0);
+          return;
+        }
+
+        const dir = nx < 0 ? 'ps_left' : 'ps_right';
+        const norm = Math.min(1, (absX - effDeadX) / Math.max(0.08, outerRatio - innerRatio));
+        const pwmCap = cfg.pwm > 0 ? cfg.pwm / 100 : 1;
+        const duty = yellow ? Math.min(pwmCap || 0.5, 0.35 + norm * 0.45) : (cfg.pwm > 0 ? Math.min(1, 0.25 + norm * pwmCap) : 1);
+        setTurnPwm(dir, duty);
       };
 
       const end = (e) => {
         if (pointer === null || (e && e.pointerId !== pointer)) return;
         pointer = null;
         stick.style.transform = '';
-        const now = performance.now();
-        releaseKeys(); // solta giro, olhar e tiro, e cancela o tiro ainda não iniciado
-        const tap = e && e.type === 'pointerup' && !moved && now - startAt < 240;
-        if (tap && lastTap && now - lastTap < 360) {
-          lastTap = 0;
-          yellow = !yellow;
-          base.classList.toggle('is-yellow', yellow);
-          base.setAttribute('aria-pressed', String(yellow));
-        } else {
-          lastTap = tap ? now : 0;
+        releaseKeys();
+        if (!moved && performance.now() - startAt < 260) {
+          const now = performance.now();
+          if (now - lastTap < 360) {
+            yellow = !yellow;
+            base.classList.toggle('is-yellow', yellow);
+            if (typeof window.__setArcadeDzColor === 'function') {
+              window.__setArcadeDzColor(yellow ? 'yellow' : 'blue');
+            }
+            lastTap = 0;
+          } else {
+            lastTap = now;
+          }
         }
       };
 
       base.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (pointer !== null) return;
-        clearTimeout(fireTimer);
-        pointer = e.pointerId;
-        startX = e.clientX; startY = e.clientY;
-        startAt = performance.now();
-        moved = false;
+        if (!isPowerSlave() || pointer !== null) return;
+        e.preventDefault(); e.stopPropagation();
+        pointer = e.pointerId; startX = e.clientX; startY = e.clientY; startAt = performance.now(); moved = false;
         try { base.setPointerCapture(pointer); } catch (_) {}
-        if (yellow) fireTimer = setTimeout(() => setKey('ps_fire', true), FIRE_DELAY_MS);
         move(e);
+        if (yellow) {
+          clearTimeout(fireTimer);
+          fireTimer = setTimeout(() => {
+            if (pointer === null) return;
+            sendArcadeKey(ARCADE_KEYS.ps_fire, true);
+            setTimeout(() => sendArcadeKey(ARCADE_KEYS.ps_fire, false), 140);
+          }, 1000);
+        }
       });
       base.addEventListener('pointermove', (e) => {
-        if (e.pointerId !== pointer) return;
-        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 12) moved = true;
+        if (pointer !== e.pointerId) return;
+        if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10) moved = true;
         move(e);
       });
-      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => base.addEventListener(type, end));
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => base.addEventListener(t, end));
       base.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
       base.addEventListener('contextmenu', (e) => e.preventDefault());
-      arcadeReleasers.push(() => { end(); releaseKeys(); });
+      window.addEventListener('arcade:controlsProfile', () => {
+        pointer = null; yellow = false; base.classList.remove('is-yellow'); stick.style.transform = ''; releaseKeys();
+      });
     })();
-    window.addEventListener('blur', releaseArcadeButtons);
-    document.addEventListener('visibilitychange', releaseArcadeButtons);
+
     window.addEventListener('arcade:controlsProfile', () => {
       releaseArcadeButtons();
       releaseAllTouchControls();
     });
 
-    // Janela de ajuste da Dead Zone
-    const dzBtn = document.getElementById('wargusDzBtn');
+    // Janela de ajuste da Dead Zone (perfis por cor + eixo X/Y + cone + PWM)
+    const dzBtns = [
+      document.getElementById('wargusDzBtn'),
+      document.getElementById('psDzBtn')
+    ].filter(Boolean);
     const dzPanel = document.createElement('div');
     dzPanel.id = 'dzPanel';
     dzPanel.hidden = true;
-    const dzRow = (name, title, help) => '<div class="dz-row">' + title + '<small>' + help + '</small><div class="dz-ctrl">' +
-      '<button type="button" data-dz="' + name + '" data-dir="-1" aria-label="Diminuir">−</button><output data-out="' + name + '"></output>' +
-      '<button type="button" data-dz="' + name + '" data-dir="1" aria-label="Aumentar">+</button></div></div>';
-    dzPanel.innerHTML = 'Dead Zone' +
-      dzRow('inner', 'Interna', 'Área do centro que não mexe o personagem') +
-      dzRow('outer', 'Externa', 'Distância máxima; além dela o centro segue o dedo') +
-      '<button type="button" class="dz-save" aria-label="Salvar" title="Salvar">💾</button>';
+    const dzRow = (name, title, help, wide) =>
+      '<div class="dz-row' + (wide ? ' is-wide' : '') + '">' + title + '<small>' + help + '</small><div class="dz-ctrl">' +
+      '<button type="button" class="dz-step" data-dz="' + name + '" data-dir="-1" aria-label="Diminuir">−</button>' +
+      '<output data-out="' + name + '"></output>' +
+      '<button type="button" class="dz-step" data-dz="' + name + '" data-dir="1" aria-label="Aumentar">+</button>' +
+      '</div></div>';
+    dzPanel.innerHTML =
+      'Dead Zone' +
+      '<div class="dz-colors">' +
+        '<button type="button" class="dz-color-btn" data-dz-color="red">Vermelho</button>' +
+        '<button type="button" class="dz-color-btn" data-dz-color="lilac">Lilás</button>' +
+        '<button type="button" class="dz-color-btn" data-dz-color="blue">Azul</button>' +
+        '<button type="button" class="dz-color-btn" data-dz-color="yellow">Amarelo</button>' +
+      '</div>' +
+      '<div class="dz-target-badge" id="dzTargetBadge"></div>' +
+      '<div class="dz-grid">' +
+        dzRow('inner', 'Interna', 'Zona morta central', false) +
+        dzRow('outer', 'Externa', 'Alcance máximo do analógico', false) +
+        dzRow('deadX', 'Eixo X', 'Deadzone axial horizontal / giro', false) +
+        dzRow('deadY', 'Eixo Y', 'Deadzone axial vertical / caminhada', false) +
+        dzRow('cone', 'Cone X', 'Margem extra para andar reto', false) +
+        dzRow('pwm', 'PWM Giro', '0 = contínuo; 10–100 = pulso suave', false) +
+      '</div>' +
+      '<div class="dz-actions">' +
+        '<button type="button" class="dz-reset" data-dz-reset="1">Padrão</button>' +
+        '<button type="button" class="dz-save" aria-label="Salvar" title="Salvar">💾 Salvar</button>' +
+      '</div>';
     (document.getElementById('emulatorViewport1280') || viewport).appendChild(dzPanel);
 
-    const showDz = () => ['inner', 'outer'].forEach((n) => {
-      dzPanel.querySelector('[data-out="' + n + '"]').textContent = deadzone[n] + '%';
-    });
+    const showDz = () => {
+      const cfg = getDzProfile(activeDzColor);
+      dzPanel.querySelectorAll('[data-dz-color]').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-dz-color') === activeDzColor);
+      });
+      const badge = dzPanel.querySelector('#dzTargetBadge');
+      if (badge) badge.textContent = 'Perfil: ' + DZ_COLOR_META[activeDzColor].label + ' → ' + DZ_COLOR_META[activeDzColor].target;
+      Object.keys(DZ_LIMITS).forEach((n) => {
+        const out = dzPanel.querySelector('[data-out="' + n + '"]');
+        if (!out) return;
+        out.textContent = (n === 'pwm' && cfg[n] === 0) ? 'OFF' : (cfg[n] + '%');
+      });
+    };
+    window.__syncDzPanel = showDz;
+
     const setDzOpen = (open) => {
       dzPanel.hidden = !open;
-      if (dzBtn) dzBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        if (isPowerSlave() && (activeDzColor === 'red' || activeDzColor === 'lilac')) {
+          activeDzColor = 'blue';
+        } else if (!isPowerSlave() && (activeDzColor === 'blue' || activeDzColor === 'yellow')) {
+          activeDzColor = rightClickMode ? 'lilac' : 'red';
+        }
+        showDz();
+      }
+      dzBtns.forEach((btn) => btn.setAttribute('aria-expanded', String(open)));
     };
     showDz();
-    if (dzBtn) dzBtn.addEventListener('click', (e) => { e.stopPropagation(); setDzOpen(dzPanel.hidden); });
+    dzBtns.forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDzOpen(dzPanel.hidden);
+      });
+    });
     dzPanel.addEventListener('click', (e) => {
       e.stopPropagation();
-      const b = e.target.closest('button');
-      if (!b) return;
-      const name = b.getAttribute('data-dz');
-      if (name) {
-        deadzone[name] = clampDz(name, deadzone[name] + DZ_LIMITS[name].step * Number(b.getAttribute('data-dir')));
+      const colorBtn = e.target.closest('[data-dz-color]');
+      if (colorBtn) {
+        activeDzColor = colorBtn.getAttribute('data-dz-color');
         showDz();
         return;
       }
-      try {
-        localStorage.setItem('arcadeDeadzone', JSON.stringify(deadzone));
-        b.textContent = '✔';
-      } catch (err) {
-        b.textContent = '✖';
+      if (e.target.closest('[data-dz-reset]')) {
+        dzProfiles[activeDzColor] = makeDefaultDz(activeDzColor);
+        showDz();
+        return;
       }
-      setTimeout(() => { b.textContent = '💾'; }, 1500);
+      const stepBtn = e.target.closest('[data-dz]');
+      if (stepBtn) {
+        const name = stepBtn.getAttribute('data-dz');
+        const dir = Number(stepBtn.getAttribute('data-dir'));
+        const cfg = getDzProfile(activeDzColor);
+        cfg[name] = clampDz(name, cfg[name] + DZ_LIMITS[name].step * dir);
+        showDz();
+        return;
+      }
+      const saveBtn = e.target.closest('.dz-save');
+      if (saveBtn) {
+        try {
+          localStorage.setItem('arcadeDeadzoneProfilesV2', JSON.stringify(dzProfiles));
+          localStorage.setItem('arcadeDeadzone', JSON.stringify({ inner: dzProfiles.red.inner, outer: dzProfiles.red.outer }));
+          saveBtn.textContent = '✔ Salvo';
+        } catch (err) {
+          saveBtn.textContent = '✖ Erro';
+        }
+        setTimeout(() => { saveBtn.textContent = '💾 Salvar'; }, 1500);
+      }
     });
     window.addEventListener('arcade:controlsProfile', () => setDzOpen(false));
     toggleBtn.addEventListener('click', () => setDzOpen(false));
