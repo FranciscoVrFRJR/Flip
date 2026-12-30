@@ -3148,6 +3148,15 @@
     }
     /* === Perfis de controle: warcraft | arcade | other === */
     .arcade-left-matrix, .arcade-right-matrix { display: none; }
+    /* === Perfil Jazz Jackrabbit === */
+    .jazz-left-matrix, .jazz-right-matrix { display: none; }
+    #emulatorModal[data-controls="jazz"] .wargus-pad-top-row,
+    #emulatorModal[data-controls="jazz"] .wargus-right-matrix { display: none; }
+    #emulatorModal[data-controls="jazz"] .jazz-left-matrix,
+    #emulatorModal[data-controls="jazz"] .jazz-right-matrix { display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; min-height: 0; }
+    #emulatorModal[data-controls="jazz"] .jazz-left-matrix { justify-content: flex-start; }
+    #emulatorModal[data-controls="jazz"] .jazz-right-matrix { justify-content: center; }
+    .jazz-left-matrix .arcade-btn, .jazz-right-matrix .arcade-btn { flex: 0 1 80px; font-size: 18px; }
     #emulatorModal[data-controls="arcade"] .wargus-pad-top-row,
     #emulatorModal[data-controls="arcade"] .wargus-right-matrix { display: none; }
     #emulatorModal[data-controls="arcade"] .arcade-left-matrix { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; height: 100%; }
@@ -3616,6 +3625,11 @@
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_tab" aria-label="Tecla Tab">TAB</button>
             <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="ps_fire" aria-label="Atirar (Espaço)">🔥</button>
           </div>
+          <div class="jazz-left-matrix">
+            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="jz_f1" aria-label="Tecla F1">F1</button>
+            <button type="button" class="arcade-btn arcade-start" data-arcade-key="jz_p" aria-label="Tecla P">P</button>
+            <button type="button" class="arcade-btn arcade-coin" data-arcade-key="jz_esc" aria-label="Tecla Esc">ESC</button>
+          </div>
           <div class="arcade-left-matrix">
             <button type="button" class="arcade-btn arcade-coin" data-arcade-key="v" aria-label="Tecla V (ficha / select)">V</button>
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="enter" aria-label="Tecla Enter (start)">Enter</button>
@@ -3641,6 +3655,12 @@
             <button type="button" class="arcade-btn arcade-pink" data-arcade-key="ps_crouch" aria-label="Agachar">↓</button>
         </div>
         <div id="wargusAnalogBase2" aria-label="Analógico 2 (dois toques alterna o modo)" aria-pressed="false"><div id="wargusAnalogKnob2" aria-hidden="true"></div></div>
+        <div class="jazz-right-matrix">
+          <button type="button" class="arcade-btn arcade-pink" data-arcade-key="jz_alt" aria-label="Tecla Alt">Alt</button>
+          <button type="button" class="arcade-btn arcade-blue" data-arcade-key="jz_space" aria-label="Espaço (pular)">Espaço</button>
+          <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="jz_ctrl" aria-label="Tecla Ctrl">Ctrl</button>
+          <button type="button" class="arcade-btn arcade-start" data-arcade-key="jz_t" aria-label="Tecla T">T</button>
+        </div>
         <div class="arcade-right-matrix">
           <button type="button" class="arcade-btn arcade-blue" data-arcade-key="q" aria-label="Tecla Q">Q</button>
           <button type="button" class="arcade-btn arcade-blue" data-arcade-key="e" aria-label="Tecla E">E</button>
@@ -5653,6 +5673,21 @@
       if (e.preventDefault) e.preventDefault();
       if (e.stopPropagation) e.stopPropagation();
 
+      // ESC com jogo aberto: vai só para o jogo, nunca fecha nem volta a página
+      if (e.key === 'Escape' && isEmulatorCurrentlyOpen()) {
+        if (isEmuControlsAlertVisible()) dismissEmuControlsAlertImmediately();
+        // Tecla real com o foco fora do jogo: repassa para dentro do iframe
+        const frame = document.getElementById('ejs-isolated-frame');
+        if (e.isTrusted && !e.repeat && frame && frame.contentWindow) {
+          const init = { key: 'Escape', code: 'Escape', keyCode: 27, which: 27, bubbles: true, cancelable: true };
+          const send = (phase) => frame.contentWindow.postMessage({ type: 'ArcadeTouchKey', phase, init }, '*');
+          frame.contentWindow.focus();
+          send('keydown');
+          setTimeout(() => send('keyup'), 90);
+        }
+        return;
+      }
+
       if (typeof isEmuControlsAlertVisible === 'function' && isEmuControlsAlertVisible()) {
         dismissEmuControlsAlertImmediately();
         return;
@@ -5673,6 +5708,8 @@
         return;
       }
 
+      // ESC não volta para a página anterior (Backspace continua voltando)
+      if (e.key === 'Escape') return;
       returnToDoor();
     }
 
@@ -5851,7 +5888,12 @@
             });
 
             window.addEventListener('keydown', function(ev) {
-              if (ev.key === 'Backspace' || ev.key === 'Escape') {
+              if (ev.key === 'Escape') {
+                ev.preventDefault();
+                try {
+                  window.parent.postMessage({ type: 'ARCADE_ALERT_DISMISS_KEY', key: ev.key }, '*');
+                } catch (err) {}
+              } else if (ev.key === 'Backspace') {
                 ev.preventDefault();
                 try {
                   window.parent.postMessage({ type: 'ARCADE_BACK_KEY', key: ev.key }, '*');
@@ -6084,7 +6126,12 @@
             });
 
             window.addEventListener('keydown', function(ev) {
-              if (ev.key === 'Backspace' || ev.key === 'Escape') {
+              if (ev.key === 'Escape') {
+                ev.preventDefault();
+                try {
+                  window.parent.postMessage({ type: 'ARCADE_ALERT_DISMISS_KEY', key: ev.key }, '*');
+                } catch (err) {}
+              } else if (ev.key === 'Backspace') {
                 ev.preventDefault();
                 try {
                   window.parent.postMessage({ type: 'ARCADE_BACK_KEY', key: ev.key }, '*');
@@ -6360,6 +6407,7 @@
       if (platform === 'Fliperama' || platform === 'Metal Slugs' || game.core === 'prboom') return 'arcade';
       if (/^warcraft/i.test(game.title)) return 'warcraft';
       if (/^powerslave$/i.test(game.title)) return 'powerslave';
+      if (/^jazz jackrabbit$/i.test(game.title)) return 'jazz';
       return 'other';
     }
 
@@ -6764,7 +6812,7 @@
         return;
       }
       if (data.type === 'ARCADE_BACK_KEY' || data.type === 'BACK_NAVIGATION') {
-        handleBackNavigationKey({ key: data.key || 'Escape', preventDefault: () => {}, stopPropagation: () => {} });
+        handleBackNavigationKey({ key: data.key || 'Backspace', preventDefault: () => {}, stopPropagation: () => {} });
         return;
       }
       if (data.type === 'BG_MUSIC_STATE' || data.type === 'ARCADE_MUSIC_STATE') {
@@ -8124,7 +8172,9 @@
         setGameExpanded(expand);
         // Tela cheia do navegador (se o aparelho não permitir, o jogo amplia mesmo assim)
         if (expand && !document.fullscreenElement && modal.requestFullscreen) {
-          modal.requestFullscreen().catch(() => {});
+          modal.requestFullscreen()
+            .then(() => navigator.keyboard && navigator.keyboard.lock && navigator.keyboard.lock(['Escape']))
+            .catch(() => {});
         } else if (!expand && document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
@@ -8135,7 +8185,10 @@
 
       // Saiu da tela cheia pelo Esc ou pelo botão voltar do celular
       document.addEventListener('fullscreenchange', () => {
-        if (!document.fullscreenElement) setGameExpanded(false);
+        if (!document.fullscreenElement) {
+          if (navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
+          setGameExpanded(false);
+        }
       });
     }
 
@@ -8175,6 +8228,14 @@
 
     // Botões de fliperama / DOOM: ficam pressionados enquanto o dedo estiver neles
     const ARCADE_KEYS = {
+      // Jazz Jackrabbit
+      jz_f1: { key: 'F1', code: 'F1', keyCode: 112 },
+      jz_p: { key: 'p', code: 'KeyP', keyCode: 80 },
+      jz_esc: { key: 'Escape', code: 'Escape', keyCode: 27 },
+      jz_alt: { key: 'Alt', code: 'AltLeft', keyCode: 18, location: 1 },
+      jz_space: { key: ' ', code: 'Space', keyCode: 32 },
+      jz_ctrl: { key: 'Control', code: 'ControlLeft', keyCode: 17, location: 1 },
+      jz_t: { key: 't', code: 'KeyT', keyCode: 84 },
       q: { key: 'q', code: 'KeyQ', keyCode: 81 },
       e: { key: 'e', code: 'KeyE', keyCode: 69 },
       a: { key: 'a', code: 'KeyA', keyCode: 65 },
@@ -8210,7 +8271,7 @@
       frame.contentWindow.postMessage({
         type: 'ArcadeTouchKey',
         phase: isDown ? 'keydown' : 'keyup',
-        init: { key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode, repeat: Boolean(repeat), bubbles: true, cancelable: true }
+        init: { key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode, location: spec.location || 0, repeat: Boolean(repeat), bubbles: true, cancelable: true }
       }, '*');
     }
 
@@ -8526,7 +8587,8 @@
       if (cluster && cluster.contains(e.target)) return;
       e.preventDefault();
       const isArcade = document.getElementById('emulatorModal').dataset.controls === 'arcade';
-      if ((isArcade || isPowerSlave() ? e.targetTouches.length : e.touches.length) >= 2) {
+      const isJazz = document.getElementById('emulatorModal').dataset.controls === 'jazz';
+      if ((isArcade || isJazz || isPowerSlave() ? e.targetTouches.length : e.touches.length) >= 2) {
         clearDirKeys(); resetKnob(); primaryTouch = null;
         twoFingerDown = true; twoFingerStartTime = performance.now(); twoFingerMoved = false; rightClickFired = false;
         return;
