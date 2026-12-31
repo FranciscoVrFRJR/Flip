@@ -3164,6 +3164,16 @@
     #emulatorModal[data-controls="nes"] .nes-right-matrix { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 100%; min-height: 0; }
     .nes-group { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; flex: 0 1 auto; }
     .nes-group .arcade-btn { flex: 0 1 76px; height: 76px; }
+    /* === Perfil DOOM (PrBoom): analógico 2 faz Q/E; A, S, D, Z e X em coluna no alto === */
+    .doom-right-matrix { display: none; }
+    #emulatorModal[data-controls="doom"] .wargus-pad-top-row,
+    #emulatorModal[data-controls="doom"] .wargus-right-matrix { display: none; }
+    #emulatorModal[data-controls="doom"] .arcade-left-matrix { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 14px; height: 100%; }
+    #emulatorModal[data-controls="doom"] #wargusRightTouchLayer { overflow: visible; z-index: 10060; }
+    #emulatorModal[data-controls="doom"] .doom-right-matrix { display: flex; flex-direction: column; align-items: center; gap: 8px; position: absolute; top: 0; left: 0; right: 0; height: max(240px, calc(100% - 290px)); }
+    #emulatorModal[data-controls="doom"] .doom-right-matrix .arcade-btn { max-height: 70px; }
+    #emulatorModal[data-controls="doom"] #wargusAnalogBase2 { display: block; position: absolute; right: 2px; bottom: 12px; box-sizing: border-box; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: radial-gradient(circle, rgba(125, 211, 252, 0.25) 0%, rgba(56, 189, 248, 0.42) 66%, rgba(14, 116, 144, 0.55) 100%); border: 2px solid rgba(186, 230, 253, 0.7); }
+    #emulatorModal[data-controls="doom"] #wargusAnalogBase2.is-yellow { background: radial-gradient(circle, rgba(254, 240, 138, 0.35) 0%, rgba(250, 204, 21, 0.55) 66%, rgba(161, 98, 7, 0.65) 100%); border-color: #fef08a; }
     /* === Perfil Jazz Jackrabbit === */
     .jazz-left-matrix, .jazz-right-matrix { display: none; }
     /* === Perfil Command & Conquer === */
@@ -3682,6 +3692,13 @@
           <button type="button" id="wargusShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
           <button type="button" id="wargusAltCBtn" class="wargus-altc-btn" aria-label="Atalho Alt+C">Alt+C</button>
           <button type="button" id="wargusAttackBtn" class="wargus-attack-btn" aria-label="Atacar (Tecla A)">⚔️</button>
+        </div>
+        <div class="doom-right-matrix">
+          <button type="button" class="arcade-btn arcade-pink" data-arcade-key="a" aria-label="Tecla A">A</button>
+          <button type="button" class="arcade-btn arcade-pink" data-arcade-key="s" aria-label="Tecla S">S</button>
+          <button type="button" class="arcade-btn arcade-pink" data-arcade-key="d" aria-label="Tecla D">D</button>
+          <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="z" aria-label="Tecla Z">Z</button>
+          <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="x" aria-label="Tecla X">X</button>
         </div>
         <div class="nes-right-matrix">
           <div class="nes-group">
@@ -6600,7 +6617,8 @@
     }
 
     function getControlProfile(game, platform) {
-      if (['Fliperama', 'Metal Slugs', 'Mega Drive', 'GENESIS/SNES'].includes(platform) || game.core === 'prboom') return 'arcade';
+      if (game.core === 'prboom') return 'doom';
+      if (['Fliperama', 'Metal Slugs', 'Mega Drive', 'GENESIS/SNES'].includes(platform)) return 'arcade';
       if (/^warcraft/i.test(game.title)) return 'warcraft';
       if (/^powerslave$/i.test(game.title)) return 'powerslave';
       if (/^jazz jackrabbit$/i.test(game.title)) return 'jazz';
@@ -8021,6 +8039,7 @@
     }
 
     const isCnc = () => document.getElementById('emulatorModal').dataset.controls === 'cnc';
+    const isDoom = () => document.getElementById('emulatorModal').dataset.controls === 'doom';
     const isNes = () => document.getElementById('emulatorModal').dataset.controls === 'nes';
 
     // Command & Conquer: o analógico empurra o cursor do mouse (mais longe = mais rápido)
@@ -8664,6 +8683,17 @@
         const k = Math.min(1, (r.width * 0.29) / (dist || 1)) * (base.offsetWidth / r.width || 1);
         stick.style.transform = 'translate(' + (dx * k) + 'px, ' + (dy * k) + 'px)';
 
+        // DOOM: empurrar para os lados (a partir de onde o dedo tocou) segura Q ou E
+        if (isDoom()) {
+          const sx = e.clientX - startX, sy = e.clientY - startY;
+          const limit = radius * getDzProfile(yellow ? 'yellow' : 'blue').inner / 100;
+          const kd = Math.min(1, (r.width * 0.29) / (Math.hypot(sx, sy) || 1)) * (base.offsetWidth / r.width || 1);
+          stick.style.transform = 'translate(' + (sx * kd) + 'px, ' + (sy * kd) + 'px)';
+          setKey('q', sx < -limit);
+          setKey('e', sx > limit);
+          return;
+        }
+
         if (isCnc()) {
           const sx = e.clientX - startX, sy = e.clientY - startY;
           const sector = (Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8;
@@ -8731,18 +8761,18 @@
       };
 
       base.addEventListener('pointerdown', (e) => {
-        if ((!isPowerSlave() && !isCnc()) || pointer !== null) return;
+        if ((!isPowerSlave() && !isCnc() && !isDoom()) || pointer !== null) return;
         e.preventDefault(); e.stopPropagation();
         pointer = e.pointerId; startX = e.clientX; startY = e.clientY; startAt = performance.now(); moved = false;
         try { base.setPointerCapture(pointer); } catch (_) {}
         cncDigit = 0;
         move(e);
-        if (yellow && isPowerSlave()) {
+        if (yellow && (isPowerSlave() || isDoom())) {
           clearTimeout(fireTimer);
           fireTimer = setTimeout(() => {
             if (pointer === null) return;
             // Segura o Espaço até o dedo sair, igual ao botão 🔥 (releaseKeys solta)
-            setKey('ps_fire', true);
+            setKey(isDoom() ? 'a' : 'ps_fire', true);
           }, 1000);
         }
       });
@@ -8880,7 +8910,7 @@
       e.preventDefault();
       // NES: um segundo dedo no analógico não reinicia nem vira clique direito
       if (isNes() && primaryTouch) return;
-      const isArcade = document.getElementById('emulatorModal').dataset.controls === 'arcade';
+      const isArcade = ['arcade', 'doom'].includes(document.getElementById('emulatorModal').dataset.controls);
       const isJazz = document.getElementById('emulatorModal').dataset.controls === 'jazz';
       if (!isNes() && (isArcade || isJazz || isCnc() || isPowerSlave() ? e.targetTouches.length : e.touches.length) >= 2) {
         clearDirKeys(); resetKnob(); primaryTouch = null;
