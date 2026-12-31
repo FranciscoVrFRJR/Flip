@@ -3220,6 +3220,12 @@
     #wargusPadsCluster { min-height: 0; max-height: none; }
     #wargusAnalogBase { width: 200px; height: 200px; align-self: flex-start; margin-left: -6px; }
     #wargusAnalogKnob { width: 84px; height: 84px; margin-left: -42px; margin-top: -42px; }
+    /* Analógicos maiores em todos os jogos, menos Warcraft (as bolinhas não mudam) */
+    #emulatorModal:not([data-controls="warcraft"]) #wargusAnalogBase,
+    #emulatorModal:not([data-controls="warcraft"]) #wargusAnalogBase2 { width: 230px; height: 230px; }
+    /* PowerSlave: botões sobem para não ficar atrás dos analógicos maiores */
+    #emulatorModal[data-controls="powerslave"] .ps-left-matrix,
+    #emulatorModal[data-controls="powerslave"] .ps-right-matrix { height: max(80px, calc(100% - 260px)); }
     #emulatorModal[data-controls="arcade"] .arcade-left-matrix { justify-content: flex-start; }
     .dz-btn { background: rgba(139, 92, 246, 0.68); }
     .dz-btn[aria-expanded="true"] { opacity: 1; box-shadow: 0 0 16px rgba(196, 181, 253, 0.9); }
@@ -8696,8 +8702,8 @@
           clearTimeout(fireTimer);
           fireTimer = setTimeout(() => {
             if (pointer === null) return;
-            sendArcadeKey(ARCADE_KEYS.ps_fire, true);
-            setTimeout(() => sendArcadeKey(ARCADE_KEYS.ps_fire, false), 140);
+            // Segura o Espaço até o dedo sair, igual ao botão 🔥 (releaseKeys solta)
+            setKey('ps_fire', true);
           }, 1000);
         }
       });
