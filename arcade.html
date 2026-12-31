@@ -2265,6 +2265,14 @@
       border-radius: 12px;
     }
 
+    /* === Wallpapers durante o carregamento (abaixo do splash, acima do iframe) === */
+    #emuWallpaper { position: absolute; inset: 0; z-index: 40; background: #000; overflow: hidden; border-radius: inherit; pointer-events: none; }
+    #emuWallpaper[hidden] { display: none; }
+    #emuWallpaper img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 5s ease-in-out !important; }
+    #emuWallpaper img.visivel { opacity: 1; }
+    #emuWallpaper button { position: absolute; right: 16px; bottom: 16px; z-index: 1; pointer-events: auto; cursor: pointer; padding: 8px 14px; border-radius: 8px; border: 1px solid #22d3ee; background: rgba(3,8,28,.85); color: #fff; font-size: 14px; }
+    #emuWallpaper button[hidden] { display: none; }
+
     #emuSplashOverlay {
       border-radius: 1rem;
       position: absolute;
@@ -3150,6 +3158,15 @@
     .arcade-left-matrix, .arcade-right-matrix { display: none; }
     /* === Perfil Jazz Jackrabbit === */
     .jazz-left-matrix, .jazz-right-matrix { display: none; }
+    /* === Perfil Command & Conquer === */
+    .cnc-left-matrix { display: none; }
+    #emulatorModal[data-controls="cnc"] .wargus-pad-top-row,
+    #emulatorModal[data-controls="cnc"] .wargus-right-matrix { display: none; }
+    #emulatorModal[data-controls="cnc"] .cnc-left-matrix { display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; min-height: 0; }
+    .cnc-left-matrix .arcade-btn { flex: 0 1 80px; }
+    #emulatorModal[data-controls="cnc"] #wargusRightTouchLayer { overflow: visible; z-index: 10060; }
+    #emulatorModal[data-controls="cnc"] #wargusAnalogBase2 { display: block; position: absolute; right: 2px; bottom: 12px; width: 200px; height: 200px; box-sizing: border-box; border-radius: 50%; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; background: radial-gradient(circle, rgba(125, 211, 252, 0.25) 0%, rgba(56, 189, 248, 0.42) 66%, rgba(14, 116, 144, 0.55) 100%); border: 2px solid rgba(186, 230, 253, 0.7); }
+    #emulatorModal[data-controls="cnc"] #wargusAnalogBase2.is-yellow { background: radial-gradient(circle, rgba(254, 240, 138, 0.35) 0%, rgba(250, 204, 21, 0.55) 66%, rgba(161, 98, 7, 0.65) 100%); border-color: #fef08a; }
     #emulatorModal[data-controls="jazz"] .wargus-pad-top-row,
     #emulatorModal[data-controls="jazz"] .wargus-right-matrix { display: none; }
     #emulatorModal[data-controls="jazz"] .jazz-left-matrix,
@@ -3625,6 +3642,10 @@
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_tab" aria-label="Tecla Tab">TAB</button>
             <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="ps_fire" aria-label="Atirar (Espaço)">🔥</button>
           </div>
+          <div class="cnc-left-matrix">
+            <button type="button" class="arcade-btn arcade-blue" data-arcade-key="cn_h" aria-label="Tecla H">H</button>
+            <button type="button" class="arcade-btn arcade-coin" data-arcade-key="cn_x" aria-label="Tecla X">X</button>
+          </div>
           <div class="jazz-left-matrix">
             <button type="button" class="arcade-btn arcade-blue" data-arcade-key="jz_f1" aria-label="Tecla F1">F1</button>
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="jz_p" aria-label="Tecla P">P</button>
@@ -3705,6 +3726,11 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <div id="emuWallpaper" hidden>
+          <img alt=""><img alt="">
+          <button type="button" hidden onclick="pararWallpapers()">Mostrar jogo</button>
         </div>
 
         <div id="emuSplashOverlay">
@@ -5796,6 +5822,66 @@
               });
             })();
           <\/script>
+          <script>
+            /* Mouse virtual do Command & Conquer */
+            (function () {
+              var u = 0.5, v = 0.5, left = false;
+              function area() {
+                var c = document.querySelector('#jsdosScreen canvas');
+                if (!c) return null;
+                var r = c.getBoundingClientRect(), w = window.innerWidth;
+                var aspecto = (c.width > 0 && c.height > 0) ? (c.width / c.height) : (4 / 3);
+                return { r: r, w: w, f: Math.min(1, aspecto * window.innerHeight / w) };
+              }
+              function limitar(n) { return Math.max(0.001, Math.min(0.999, n)); }
+              function emitir(type, button, buttons, mx, my) {
+                var a = area();
+                if (!a) return;
+                var x = a.w / 2 + (u - 0.5) * a.w * a.f;
+                var y = a.r.top + v * a.r.height;
+                var alvo = document.elementFromPoint(x, y) || document.querySelector('#jsdosScreen canvas');
+                var ev = new PointerEvent(type, {
+                  bubbles: true, cancelable: true, composed: true, view: window,
+                  clientX: x, clientY: y, movementX: mx || 0, movementY: my || 0,
+                  button: button, buttons: buttons, pointerId: 1, pointerType: 'mouse', isPrimary: true
+                });
+                ev.arcadeVMouse = true;
+                alvo.dispatchEvent(ev);
+              }
+              window.addEventListener('message', function (e) {
+                var d = e.data;
+                if (!d || d.type !== 'ArcadeVMouse') return;
+                var a = area();
+                if (!a) return;
+                if (d.dx || d.dy) {
+                  var nu = limitar(u + d.dx);
+                  var nv = limitar(v + d.dy * a.w * a.f / a.r.height);
+                  /* movimento relativo continua mesmo na borda, para rolar o mapa */
+                  var mx = d.dx * a.w * a.f, my = d.dy * a.w * a.f;
+                  u = nu; v = nv;
+                  emitir('pointermove', -1, left ? 1 : 0, mx, my);
+                }
+                if (typeof d.left === 'boolean' && d.left !== left) {
+                  left = d.left;
+                  emitir(left ? 'pointerdown' : 'pointerup', 0, left ? 1 : 0);
+                }
+                if (d.rightClick) {
+                  emitir('pointerdown', 2, 2);
+                  setTimeout(function () { emitir('pointerup', 2, 0); }, 60);
+                }
+              });
+              /* toque direto na tela do jogo atualiza a posição do cursor virtual */
+              ['pointerdown', 'pointermove'].forEach(function (n) {
+                window.addEventListener(n, function (e) {
+                  var a = area();
+                  if (e.arcadeVMouse || !a || document.pointerLockElement) return;
+                  if (!e.target.closest || !e.target.closest('#jsdosScreen')) return;
+                  u = limitar(0.5 + (e.clientX - a.w / 2) / (a.w * a.f));
+                  v = limitar((e.clientY - a.r.top) / a.r.height);
+                }, true);
+              });
+            })();
+          <\/script>
           <script src="${jsDosScript}"><\/script>
           <script>
             
@@ -5966,6 +6052,7 @@
                 const detail = document.getElementById('jsdosFallbackErrMsg');
                 if (detail) detail.textContent = msg;
                 if (box) box.style.display = 'flex';
+                window.parent.postMessage({ type: 'ARCADE_GAME_READY' }, '*');
               }
 
               window.addEventListener('error', function (ev) {
@@ -5991,6 +6078,7 @@
                       renderAspect: 'Fit',
                       onEvent: function (event) {
                         if (event === 'ci-ready') {
+                          window.parent.postMessage({ type: 'ARCADE_GAME_READY' }, '*');
                           try { window.focus(); } catch (e) {}
                         }
                       }
@@ -6046,6 +6134,73 @@
         }
       }, 5000);
     }
+
+    // === Wallpapers de carregamento ===
+    const WALL_TOTAL = 14;                 // W/1.webp ... W/14.webp
+    const WALL_INTERVALO = 25000;          // troca a cada 25s (fade de 5s no CSS)
+    const WALL_ESPERA_EXTERNO = 15000;     // jogos de site externo: tempo após a página abrir
+    let wallFila = [], wallUltimo = 0, wallTimer = null, wallBotaoTimer = null, wallExternoTimer = null, wallSessao = 0;
+
+    // Sorteio sem repetir: só repete depois que os 14 aparecerem
+    function proximoWallpaper() {
+      if (!wallFila.length) {
+        wallFila = Array.from({ length: WALL_TOTAL }, (_, i) => i + 1);
+        for (let i = wallFila.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [wallFila[i], wallFila[j]] = [wallFila[j], wallFila[i]];
+        }
+        if (wallFila[wallFila.length - 1] === wallUltimo) wallFila.unshift(wallFila.pop());
+      }
+      wallUltimo = wallFila.pop();
+      return 'W/' + wallUltimo + '.webp';
+    }
+
+    function pararWallpapers() {
+      wallSessao++;
+      clearInterval(wallTimer);
+      clearTimeout(wallBotaoTimer);
+      clearTimeout(wallExternoTimer);
+      const box = document.getElementById('emuWallpaper');
+      if (box.hidden) return;
+      box.hidden = true;
+      box.querySelectorAll('img').forEach(img => { img.onload = null; img.classList.remove('visivel'); });
+      const frame = document.getElementById('ejs-isolated-frame');
+      if (frame && frame.contentWindow) frame.contentWindow.focus();
+    }
+
+    function iniciarWallpapers(externo) {
+      pararWallpapers();
+      const sessao = wallSessao;
+      const box = document.getElementById('emuWallpaper');
+      const imgs = box.querySelectorAll('img');
+      const botao = box.querySelector('button');
+      let atual = 0;
+
+      const trocar = () => {
+        const nova = imgs[1 - atual];
+        nova.onload = () => {
+          if (sessao !== wallSessao) return;
+          nova.classList.add('visivel');              // fade in da nova
+          imgs[atual].classList.remove('visivel');    // fade out da anterior
+          atual = 1 - atual;
+        };
+        nova.src = proximoWallpaper();
+      };
+
+      box.hidden = false;
+      botao.hidden = true;
+      trocar();
+      wallTimer = setInterval(trocar, WALL_INTERVALO);
+      // Saída de emergência caso o jogo não avise que está pronto
+      wallBotaoTimer = setTimeout(() => { botao.hidden = false; }, externo ? 5000 : 60000);
+    }
+
+    window.addEventListener('message', (ev) => {
+      const frame = document.getElementById('ejs-isolated-frame');
+      if (frame && ev.source === frame.contentWindow && ev.data && ev.data.type === 'ARCADE_GAME_READY') {
+        pararWallpapers();
+      }
+    });
 
     function launchEmulatorRom(gameObj) {
       const activeBox = document.getElementById('emuActiveBox');
@@ -6229,6 +6384,17 @@
                 if (chave) chave.checked = false;
               };
             }
+            (function () {
+              var anterior = window.EJS_onGameStart;
+              function avisar() { window.parent.postMessage({ type: 'ARCADE_GAME_READY' }, '*'); }
+              window.EJS_onGameStart = function () {
+                avisar();
+                if (anterior) anterior();
+              };
+              var vigia = setInterval(function () {
+                if (window.EJS_emulator && window.EJS_emulator.failedToStart) { clearInterval(vigia); avisar(); }
+              }, 1000);
+            })();
           <\/script>
           <script src="https://cdn.emulatorjs.org/stable/data/loader.js"><\/script>
         </body>
@@ -6307,6 +6473,11 @@
       iframe.style.border = 'none';
       iframe.allow = 'autoplay; fullscreen; gamepad; pointer-lock';
       iframe.src = gameObj.iframeUrl;
+      const sessao = wallSessao;
+      iframe.addEventListener('load', () => {
+        if (sessao !== wallSessao) return;
+        wallExternoTimer = setTimeout(pararWallpapers, WALL_ESPERA_EXTERNO);
+      }, { once: true });
       container.appendChild(iframe);
 
       splashFadeTimeout = setTimeout(() => {
@@ -6408,6 +6579,7 @@
       if (/^warcraft/i.test(game.title)) return 'warcraft';
       if (/^powerslave$/i.test(game.title)) return 'powerslave';
       if (/^jazz jackrabbit$/i.test(game.title)) return 'jazz';
+      if (/^command & conquer$/i.test(game.title)) return 'cnc';
       return 'other';
     }
 
@@ -6432,6 +6604,11 @@
       showEmulatorControlsAlert();
 
       window.dispatchEvent(new CustomEvent('arcade:syncTouchMode'));
+      if (selectedGame && (selectedGame.iframeUrl || selectedGame.type === 'dos' || selectedGame.romPath)) {
+        iniciarWallpapers(Boolean(selectedGame.iframeUrl));
+      } else {
+        pararWallpapers();
+      }
       if (selectedGame && selectedGame.iframeUrl) {
         launchExternalIframeGame(selectedGame);
       } else if (selectedGame && selectedGame.type === 'dos') {
@@ -6455,6 +6632,7 @@
       clearTimeout(splashHideTimeout);
       clearExternalTabLaunchTimer();
       hideEmulatorControlsAlert();
+      pararWallpapers();
       if (window.__setGameExpanded) window.__setGameExpanded(false);
       if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
 
@@ -7798,11 +7976,39 @@
       knob.style.transform = 'translate3d(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px, 0px)';
     }
 
+    const isCnc = () => document.getElementById('emulatorModal').dataset.controls === 'cnc';
+
+    // Command & Conquer: o analógico empurra o cursor do mouse (mais longe = mais rápido)
+    let mouseVX = 0, mouseVY = 0, mouseFrame = null, mouseLast = 0;
+    function sendVMouse(data) {
+      const frame = document.getElementById('ejs-isolated-frame');
+      if (frame && frame.contentWindow) frame.contentWindow.postMessage(Object.assign({ type: 'ArcadeVMouse' }, data), '*');
+    }
+    function mouseStep(now) {
+      const dt = Math.max(0, Math.min(0.05, (now - mouseLast) / 1000));
+      mouseLast = now;
+      if (!mouseVX && !mouseVY) { mouseFrame = null; return; }
+      sendVMouse({ dx: mouseVX * dt, dy: mouseVY * dt });
+      mouseFrame = requestAnimationFrame(mouseStep);
+    }
+    function setMouseVelocity(dx, dy) {
+      const radius = analogBase.getBoundingClientRect().width / 2 || 1;
+      const dist = Math.hypot(dx, dy);
+      const dead = radius * deadzone.inner / 100;
+      if (dist <= dead) { mouseVX = 0; mouseVY = 0; return; }
+      const force = Math.min(1, (dist - dead) / Math.max(1, radius * 0.8 - dead));
+      const speed = 0.08 + 0.62 * force * force; // larguras de tela por segundo
+      mouseVX = (dx / dist) * speed;
+      mouseVY = (dy / dist) * speed;
+      if (mouseFrame === null) { mouseLast = performance.now(); mouseFrame = requestAnimationFrame(mouseStep); }
+    }
+
     // Recebe o deslocamento do dedo (em px da tela) e decide quais direções ficam ativas
     function applyStick(dx, dy) {
       const rect = analogBase.getBoundingClientRect();
       const scale = (rect.width / analogBase.offsetWidth) || 1;
       setKnobOffset(dx / scale, dy / scale);
+      if (isCnc()) { setMouseVelocity(dx, dy); return; }
       const dist = Math.hypot(dx, dy);
       const on = dist > (rect.width / 2) * deadzone.inner / 100;
       // Uma direção só entra se o dedo apontar o bastante para ela (evita diagonal sem querer)
@@ -7821,6 +8027,8 @@
     }
 
     function resetKnob() {
+      mouseVX = 0;
+      mouseVY = 0;
       psWeapon = 0;
       layer.classList.remove('is-active');
       knob.style.transform = 'translate3d(0, 0, 0)';
@@ -8077,6 +8285,15 @@
       const held = Boolean(nextHeld);
       rightClickMode = held;
       layer.classList.remove('is-ps-weapon');
+      // Command & Conquer: lilás segura o botão esquerdo (caixa de seleção)
+      if (isCnc()) {
+        layer.classList.remove('is-lilac-mode');
+        layer.classList.toggle('is-ps-weapon', held); // mesmo visual lilás
+        document.body.classList.remove('wargus-lilac-rightclick-active');
+        analogBase.setAttribute('aria-pressed', String(held));
+        sendVMouse({ left: held });
+        return;
+      }
       // PowerSlave: o lilás troca de arma e não usa clique direito
       if (isPowerSlave()) {
         clearDirKeys();
@@ -8122,7 +8339,7 @@
       layer.classList.toggle('is-disabled', !enabled);
       rightLayer.classList.toggle('is-disabled', !enabled);
       syncTouchToggleVisibility();
-      document.body.classList.toggle('wargus-lilac-rightclick-active', enabled && rightClickMode && !isPowerSlave());
+      document.body.classList.toggle('wargus-lilac-rightclick-active', enabled && rightClickMode && !isPowerSlave() && !isCnc());
       if (!enabled) {
         releaseAllTouchControls();
       }
@@ -8228,6 +8445,9 @@
 
     // Botões de fliperama / DOOM: ficam pressionados enquanto o dedo estiver neles
     const ARCADE_KEYS = {
+      // Command & Conquer
+      cn_h: { key: 'h', code: 'KeyH', keyCode: 72 },
+      cn_x: { key: 'x', code: 'KeyX', keyCode: 88 },
       // Jazz Jackrabbit
       jz_f1: { key: 'F1', code: 'F1', keyCode: 112 },
       jz_p: { key: 'p', code: 'KeyP', keyCode: 80 },
@@ -8271,7 +8491,7 @@
       frame.contentWindow.postMessage({
         type: 'ArcadeTouchKey',
         phase: isDown ? 'keydown' : 'keyup',
-        init: { key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode, location: spec.location || 0, repeat: Boolean(repeat), bubbles: true, cancelable: true }
+        init: { key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode, location: spec.location || 0, ctrlKey: Boolean(spec.ctrlKey), repeat: Boolean(repeat), bubbles: true, cancelable: true }
       }, '*');
     }
 
@@ -8375,6 +8595,21 @@
         Array.from(held.keys()).forEach((name) => setKey(name, false));
       };
 
+      // Command & Conquer: setor 0 = direita, seguindo no sentido horário até 7 = cima-direita
+      const CNC_AZUL = [4, 8, 2, 7, 3, 5, 1, 6];    // tecla 1 a 8
+      const CNC_AMARELO = [2, 8, 3, 7, 4, 5, 1, 6]; // Ctrl + 1 a 8
+      let cncDigit = 0;
+      const sendCnc = (n, withCtrl) => {
+        const num = { key: String(n), code: 'Digit' + n, keyCode: 48 + n, ctrlKey: withCtrl };
+        const ctrl = { key: 'Control', code: 'ControlLeft', keyCode: 17, location: 1 };
+        if (withCtrl) sendArcadeKey(Object.assign({ ctrlKey: true }, ctrl), true);
+        setTimeout(() => sendArcadeKey(num, true), 50);
+        setTimeout(() => {
+          sendArcadeKey(num, false);
+          if (withCtrl) setTimeout(() => sendArcadeKey(ctrl, false), 50);
+        }, 170);
+      };
+
       const move = (e) => {
         const r = base.getBoundingClientRect();
         const radius = r.width / 2 || 1;
@@ -8383,6 +8618,14 @@
         const dist = Math.hypot(dx, dy);
         const k = Math.min(1, (r.width * 0.29) / (dist || 1)) * (base.offsetWidth / r.width || 1);
         stick.style.transform = 'translate(' + (dx * k) + 'px, ' + (dy * k) + 'px)';
+
+        if (isCnc()) {
+          const sx = e.clientX - startX, sy = e.clientY - startY;
+          const sector = (Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) + 8) % 8;
+          cncDigit = Math.hypot(sx, sy) > radius * 0.25 ? (yellow ? CNC_AMARELO : CNC_AZUL)[sector] : 0;
+          stick.style.transform = 'translate(' + (dx * k) + 'px, ' + (dy * k) + 'px)';
+          return;
+        }
 
         const cfg = getDzProfile(yellow ? 'yellow' : 'blue');
         const distRatio = dist / radius;
@@ -8424,6 +8667,9 @@
         pointer = null;
         stick.style.transform = '';
         releaseKeys();
+        // A tecla sai ao soltar o dedo, então dá para corrigir a direção antes
+        if (isCnc() && cncDigit && e && e.type === 'pointerup') sendCnc(cncDigit, yellow);
+        cncDigit = 0;
         if (!moved && performance.now() - startAt < 260) {
           const now = performance.now();
           if (now - lastTap < 360) {
@@ -8440,12 +8686,13 @@
       };
 
       base.addEventListener('pointerdown', (e) => {
-        if (!isPowerSlave() || pointer !== null) return;
+        if ((!isPowerSlave() && !isCnc()) || pointer !== null) return;
         e.preventDefault(); e.stopPropagation();
         pointer = e.pointerId; startX = e.clientX; startY = e.clientY; startAt = performance.now(); moved = false;
         try { base.setPointerCapture(pointer); } catch (_) {}
+        cncDigit = 0;
         move(e);
-        if (yellow) {
+        if (yellow && isPowerSlave()) {
           clearTimeout(fireTimer);
           fireTimer = setTimeout(() => {
             if (pointer === null) return;
@@ -8588,7 +8835,7 @@
       e.preventDefault();
       const isArcade = document.getElementById('emulatorModal').dataset.controls === 'arcade';
       const isJazz = document.getElementById('emulatorModal').dataset.controls === 'jazz';
-      if ((isArcade || isJazz || isPowerSlave() ? e.targetTouches.length : e.touches.length) >= 2) {
+      if ((isArcade || isJazz || isCnc() || isPowerSlave() ? e.targetTouches.length : e.touches.length) >= 2) {
         clearDirKeys(); resetKnob(); primaryTouch = null;
         twoFingerDown = true; twoFingerStartTime = performance.now(); twoFingerMoved = false; rightClickFired = false;
         return;
@@ -8634,7 +8881,8 @@
         if (e.touches.length === 0) {
           if (!rightClickFired && (!twoFingerMoved || (performance.now() - twoFingerStartTime) < 350)) {
             const t = e.changedTouches[0];
-            if (t && !isPowerSlave()) sendRightClick(t.clientX, t.clientY);
+            if (isCnc()) sendVMouse({ rightClick: true });
+            else if (t && !isPowerSlave()) sendRightClick(t.clientX, t.clientY);
             rightClickFired = true;
           }
           twoFingerDown = false; resetKnob();
