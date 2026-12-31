@@ -3156,6 +3156,14 @@
     }
     /* === Perfis de controle: warcraft | arcade | other === */
     .arcade-left-matrix, .arcade-right-matrix { display: none; }
+    /* === Perfil NES 8Bits: analógico na esquerda; V, Enter, X e Z na direita === */
+    .nes-right-matrix { display: none; }
+    #emulatorModal[data-controls="nes"] #wargusPadsCluster,
+    #emulatorModal[data-controls="nes"] .wargus-right-matrix { display: none !important; }
+    #emulatorModal[data-controls="nes"] #wargusAnalogBase { margin-top: auto; }
+    #emulatorModal[data-controls="nes"] .nes-right-matrix { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; width: 100%; height: 100%; min-height: 0; }
+    .nes-group { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; flex: 0 1 auto; }
+    .nes-group .arcade-btn { flex: 0 1 76px; height: 76px; }
     /* === Perfil Jazz Jackrabbit === */
     .jazz-left-matrix, .jazz-right-matrix { display: none; }
     /* === Perfil Command & Conquer === */
@@ -3674,6 +3682,16 @@
           <button type="button" id="wargusShiftBtn" class="wargus-shift-btn" aria-pressed="false" aria-label="Shift Esquerdo (Shift: OFF)">Shift: OFF</button>
           <button type="button" id="wargusAltCBtn" class="wargus-altc-btn" aria-label="Atalho Alt+C">Alt+C</button>
           <button type="button" id="wargusAttackBtn" class="wargus-attack-btn" aria-label="Atacar (Tecla A)">⚔️</button>
+        </div>
+        <div class="nes-right-matrix">
+          <div class="nes-group">
+            <button type="button" class="arcade-btn arcade-coin" data-arcade-key="v" aria-label="Tecla V (Select)">V</button>
+            <button type="button" class="arcade-btn arcade-start" data-arcade-key="enter" aria-label="Tecla Enter (Start)">Enter</button>
+          </div>
+          <div class="nes-group">
+            <button type="button" class="arcade-btn arcade-yellow" data-arcade-key="x" aria-label="Tecla X (botão B)">X</button>
+            <button type="button" class="arcade-btn arcade-pink" data-arcade-key="z" aria-label="Tecla Z (botão A)">Z</button>
+          </div>
         </div>
         <div class="ps-right-matrix">
             <button type="button" class="arcade-btn arcade-start" data-arcade-key="ps_enter" aria-label="Enter">Enter</button>
@@ -6378,7 +6396,7 @@
             };
             // Fliperama, Metal Slugs e PrBoom usam os controles da própria página:
             // o Virtual Gamepad do emulador fica desligado (celular e PC)
-            if (${gameObj.core === 'prboom' || selectedPlatform === 'Fliperama' || selectedPlatform === 'Metal Slugs'}) {
+            if (${gameObj.core === 'nes' || gameObj.core === 'prboom' || selectedPlatform === 'Fliperama' || selectedPlatform === 'Metal Slugs'}) {
               window.EJS_defaultOptions['virtual-gamepad'] = 'disabled';
               // Aplica de novo ao iniciar: o EmulatorJS reexibe o gamepad em telas de toque
               // e uma configuração salva no navegador pode religá-lo
@@ -6587,6 +6605,7 @@
       if (/^powerslave$/i.test(game.title)) return 'powerslave';
       if (/^jazz jackrabbit$/i.test(game.title)) return 'jazz';
       if (/^command & conquer$/i.test(game.title)) return 'cnc';
+      if (game.core === 'nes') return 'nes';
       return 'other';
     }
 
@@ -7981,7 +8000,7 @@
       if (!spec || (isDown && activeKeys.has(name)) || (!isDown && !activeKeys.has(name))) return;
       if (isDown) activeKeys.add(name); else activeKeys.delete(name);
       // PowerSlave: envia só para o jogo, sem acionar atalhos da página
-      if (isPowerSlave()) { sendArcadeKey(spec, isDown); return; }
+      if (isPowerSlave() || isNes()) { sendArcadeKey(spec, isDown); return; }
       dispatchKeyEventToTargets(isDown ? 'keydown' : 'keyup', {
         key: spec.key, code: spec.code, keyCode: spec.keyCode, which: spec.keyCode,
         shiftKey: shiftLatched, bubbles: true, cancelable: true
@@ -8002,6 +8021,7 @@
     }
 
     const isCnc = () => document.getElementById('emulatorModal').dataset.controls === 'cnc';
+    const isNes = () => document.getElementById('emulatorModal').dataset.controls === 'nes';
 
     // Command & Conquer: o analógico empurra o cursor do mouse (mais longe = mais rápido)
     let mouseVX = 0, mouseVY = 0, mouseFrame = null, mouseLast = 0;
@@ -8307,7 +8327,7 @@
     }
 
     function setRightMouseHold(nextHeld, clientX, clientY) {
-      const held = Boolean(nextHeld);
+      const held = Boolean(nextHeld) && !isNes(); // NES não usa mouse
       rightClickMode = held;
       layer.classList.remove('is-ps-weapon');
       // Command & Conquer: lilás segura o botão esquerdo (caixa de seleção)
@@ -8858,9 +8878,11 @@
       const cluster = document.getElementById('wargusPadsCluster');
       if (cluster && cluster.contains(e.target)) return;
       e.preventDefault();
+      // NES: um segundo dedo no analógico não reinicia nem vira clique direito
+      if (isNes() && primaryTouch) return;
       const isArcade = document.getElementById('emulatorModal').dataset.controls === 'arcade';
       const isJazz = document.getElementById('emulatorModal').dataset.controls === 'jazz';
-      if ((isArcade || isJazz || isCnc() || isPowerSlave() ? e.targetTouches.length : e.touches.length) >= 2) {
+      if (!isNes() && (isArcade || isJazz || isCnc() || isPowerSlave() ? e.targetTouches.length : e.touches.length) >= 2) {
         clearDirKeys(); resetKnob(); primaryTouch = null;
         twoFingerDown = true; twoFingerStartTime = performance.now(); twoFingerMoved = false; rightClickFired = false;
         return;
