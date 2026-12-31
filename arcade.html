@@ -6878,62 +6878,80 @@
       }
     }
 
-    function requestParentNextMusic() {
-      stopStaticChatterAudio();
+    // === Histórico (até 3 músicas para voltar) e músicas já tocadas ===
+    const MUSIC_HISTORY_MAX = 3;
+    const musicHistory = [];
+    const playedTracks = new Set();
+    let lastTrack = null;
+
+    function registerTrack(idx) {
+      if (lastTrack !== null && idx !== lastTrack) {
+        musicHistory.push(lastTrack);
+        if (musicHistory.length > MUSIC_HISTORY_MAX) musicHistory.shift();
+      }
+      lastTrack = idx;
+      playedTracks.add(idx);
+    }
+
+    function observeCurrentTrack() {
       syncMusicIndexFromParent();
-      currentMusicIndex = (currentMusicIndex + 1) % MUSIC_PLAYLIST.length;
+      if (bgMusicPlaying) registerTrack(currentMusicIndex);
+    }
+    // Também registra as trocas automáticas (quando uma música termina)
+    setInterval(observeCurrentTrack, 1000);
+
+    // Toca exatamente a faixa pedida, sem deixar o index.html sortear
+    function playChosenTrack(idx) {
+      currentMusicIndex = lastTrack = idx;
+      playedTracks.add(idx);
       applyParentMusicState(true);
 
       if (!isEmbeddedInParent()) {
-        playLocalMusicTrack(currentMusicIndex, true);
+        playLocalMusicTrack(idx, true);
         return;
       }
 
       const parentWin = getParentAudioController();
-      let handledDirectly = false;
-      if (parentWin) {
-        try {
-          if (typeof parentWin.nextBgMusic === 'function') {
-            parentWin.nextBgMusic();
-            syncMusicIndexFromParent();
-            applyParentMusicState(true);
-            handledDirectly = true;
-          }
-        } catch (e) {}
-      }
+      const src = new URL(MUSIC_PLAYLIST[idx].src, window.location.href).href;
+      try {
+        parentWin.userPausedManually = false;
+        parentWin.pausedByEmulator = false;
+        if (typeof parentWin.loadPlaylistTrack === 'function') {
+          parentWin.loadPlaylistTrack(idx, true, true);
+          return;
+        }
+        if (parentWin.playlistPlayer) {
+          parentWin.playlistPlayer.src = src;
+          parentWin.playlistIndex = idx;
+          parentWin.playlistPlayer.play();
+          return;
+        }
+      } catch (e) {}
+      // Sem acesso direto: o index.html precisa tratar esta mensagem
+      postToParentAudio({ type: 'PLAY_BG_MUSIC_INDEX', index: idx, src });
+    }
 
-      if (!handledDirectly) {
-        postToParentAudio({ type: 'NEXT_BG_MUSIC' });
+    function requestParentNextMusic() {
+      stopStaticChatterAudio();
+      observeCurrentTrack();
+      const total = MUSIC_PLAYLIST.length;
+      if (playedTracks.size >= total) {
+        // Todas já tocaram: começa uma nova rodada
+        playedTracks.clear();
+        playedTracks.add(currentMusicIndex);
       }
+      let idx = (currentMusicIndex + 1) % total;
+      while (playedTracks.has(idx)) idx = (idx + 1) % total;
+      registerTrack(currentMusicIndex);
+      registerTrack(idx);
+      playChosenTrack(idx);
     }
 
     function requestParentPrevMusic() {
       stopStaticChatterAudio();
-      syncMusicIndexFromParent();
-      currentMusicIndex = (currentMusicIndex - 1 + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
-      applyParentMusicState(true);
-
-      if (!isEmbeddedInParent()) {
-        playLocalMusicTrack(currentMusicIndex, true);
-        return;
-      }
-
-      const parentWin = getParentAudioController();
-      let handledDirectly = false;
-      if (parentWin) {
-        try {
-          if (typeof parentWin.prevBgMusic === 'function') {
-            parentWin.prevBgMusic();
-            syncMusicIndexFromParent();
-            applyParentMusicState(true);
-            handledDirectly = true;
-          }
-        } catch (e) {}
-      }
-
-      if (!handledDirectly) {
-        postToParentAudio({ type: 'PREV_BG_MUSIC' });
-      }
+      observeCurrentTrack();
+      if (!musicHistory.length) return; // nada para voltar
+      playChosenTrack(musicHistory.pop());
     }
 
     function requestParentRestartMusic() {
@@ -6950,17 +6968,17 @@
       let handledDirectly = false;
       if (parentWin) {
         try {
-          if (typeof parentWin.loadPlaylistTrack === 'function') {
-            parentWin.userPausedManually = false;
-            parentWin.pausedByEmulator = false;
-            const targetIdx = typeof parentWin.playlistIndex === 'number' ? parentWin.playlistIndex : currentMusicIndex;
-            parentWin.loadPlaylistTrack(targetIdx, true, true);
-            handledDirectly = true;
-          } else if (parentWin.playlistPlayer) {
+          if (parentWin.playlistPlayer) {
             parentWin.userPausedManually = false;
             parentWin.pausedByEmulator = false;
             parentWin.playlistPlayer.currentTime = 0;
             parentWin.playlistPlayer.play();
+            handledDirectly = true;
+          } else if (typeof parentWin.loadPlaylistTrack === 'function') {
+            parentWin.userPausedManually = false;
+            parentWin.pausedByEmulator = false;
+            const targetIdx = typeof parentWin.playlistIndex === 'number' ? parentWin.playlistIndex : currentMusicIndex;
+            parentWin.loadPlaylistTrack(targetIdx, true, true);
             handledDirectly = true;
           }
         } catch (e) {}
