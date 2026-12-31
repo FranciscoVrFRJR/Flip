@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "app.memorizei.games",
-        "sha256_cert_fingerprints": ["1B:B4:8B:7E:61:E3:35:7A:BD:42:9C:C1:33:9C:C0:4C:1E:F1:F4:BC:0E:B9:C5:FE:8F:AA:93:3D:D1:F1:1F:0A"]
+        "package_name": "app.Memorizei.Games",
+        "sha256_cert_fingerprints": ["84:FB:34:90:A4:5A:3F:7E:AB:80:EF:51:61:FF:A3:15:F2:95:83:D4:8E:EF:14:CB:81:A5:B0:6A:F0:2A:03:8D"]
       }
     }]
