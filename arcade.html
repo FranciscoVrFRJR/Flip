@@ -8367,6 +8367,15 @@
         analogBase.setAttribute('aria-pressed', String(held));
         return;
       }
+      // DOOM: no modo lilás, segura a tecla S (correr) e não usa clique direito
+      if (isDoom()) {
+        layer.classList.toggle('is-lilac-mode', held);
+        document.body.classList.remove('wargus-lilac-rightclick-active');
+        analogBase.setAttribute('aria-pressed', String(held));
+        if (knob) knob.setAttribute('aria-pressed', String(held));
+        dispatchRawKey({ key: 's', code: 'KeyS', keyCode: 83 }, held);
+        return;
+      }
       layer.classList.toggle('is-lilac-mode', held);
       document.body.classList.toggle('wargus-lilac-rightclick-active', held && enabled);
       analogBase.setAttribute('aria-pressed', String(held));
