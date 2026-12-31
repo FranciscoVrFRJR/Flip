@@ -6394,9 +6394,9 @@
               'shader': 'disabled',
               'video_threaded': 'enabled'
             };
-            // Fliperama, Metal Slugs e PrBoom usam os controles da própria página:
+            // Fliperama, Metal Slugs, Mega Drive, GENESIS/SNES, NES e PrBoom usam os controles da própria página:
             // o Virtual Gamepad do emulador fica desligado (celular e PC)
-            if (${gameObj.core === 'nes' || gameObj.core === 'prboom' || selectedPlatform === 'Fliperama' || selectedPlatform === 'Metal Slugs'}) {
+            if (${gameObj.core === 'nes' || gameObj.core === 'prboom' || ['Fliperama', 'Metal Slugs', 'Mega Drive', 'GENESIS/SNES'].includes(selectedPlatform)}) {
               window.EJS_defaultOptions['virtual-gamepad'] = 'disabled';
               // Aplica de novo ao iniciar: o EmulatorJS reexibe o gamepad em telas de toque
               // e uma configuração salva no navegador pode religá-lo
@@ -6600,7 +6600,7 @@
     }
 
     function getControlProfile(game, platform) {
-      if (platform === 'Fliperama' || platform === 'Metal Slugs' || game.core === 'prboom') return 'arcade';
+      if (['Fliperama', 'Metal Slugs', 'Mega Drive', 'GENESIS/SNES'].includes(platform) || game.core === 'prboom') return 'arcade';
       if (/^warcraft/i.test(game.title)) return 'warcraft';
       if (/^powerslave$/i.test(game.title)) return 'powerslave';
       if (/^jazz jackrabbit$/i.test(game.title)) return 'jazz';
